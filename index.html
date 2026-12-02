@@ -6117,6 +6117,297 @@ function durakWin(fresh){if(fresh)DK.on=false;openWin('Дурак с Валет�
   if(n.id==='mihalych'){o.insertBefore(btn('♟ Сыграть в шахматы',()=>chessWin(true),'btn primary'),leave);o.insertBefore(btn('⛀ Сыграть в шашки',()=>draughtsWin(true),'btn primary'),leave)}
   else o.insertBefore(btn('🃏 Сыграть в дурака',()=>durakWin(true),'btn primary'),leave)}}
 
+// ================= ТЕХАССКИЙ ХОЛДЕМ (ПОКЕР) В БАРЕ: С БОТАМИ И РЕАЛЬНЫМИ ИГРОКАМИ, НА КРЫШКИ =================
+// Один игрок — «хозяин стола»: ведёт колоду, торговлю, ботов и вскрытие, рассылает состояние севшим.
+// Остальные игроки бара садятся за его стол и шлют действия хозяину (канал deal). Объявление столов — по bar (канал mob).
+// Пустые места занимают боты. Карты строятся как в дураке (.card), ставки — крышками (S.caps).
+const PSUITS=['♠','♣','♥','♦'];
+const pkLabel=r=>r===14?'A':r===13?'K':r===12?'Q':r===11?'J':String(r);
+const pkRed=c=>c.s==='♥'||c.s==='♦';
+const pkKey=c=>c.s+c.r;
+function pkDeck(){const d=[];for(const s of PSUITS)for(let r=2;r<=14;r++)d.push({s,r});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function pkCardEl(c,hidden){if(hidden||!c)return el('div','card back');const x=el('div','card'+(pkRed(c)?' r':''));x.append(el('span',null,pkLabel(c.r)),el('span',null,c.s));return x}
+const BOTNAMES=['Клык','Сыч','Хмурый','Рыжий','Тихон','Култык','Шалый','Доцент','Профессор','Беспалый','Леший','Крот'];
+// ---------- Оценка комбинации из 7 карт: [категория, тай-брейки...], сравнивается лексикографически ----------
+function pkStraightHigh(set){let h=[...set];if(set.has(14))h.push(1);h=[...new Set(h)].sort((a,b)=>b-a);for(const hi of h){let ok=true;for(let k=0;k<5;k++)if(!h.includes(hi-k)){ok=false;break}if(ok)return hi}return 0}
+function pkEval7(cards){const rc={},sc={},bySuit={};for(const c of cards){rc[c.r]=(rc[c.r]||0)+1;sc[c.s]=(sc[c.s]||0)+1;(bySuit[c.s]||(bySuit[c.s]=[])).push(c.r)}
+  let flush=null;for(const s in sc)if(sc[s]>=5)flush=s;
+  if(flush){const sf=pkStraightHigh(new Set(bySuit[flush]));if(sf)return [8,sf]}
+  const ranks=Object.keys(rc).map(Number),byCnt={};for(const r of ranks)(byCnt[rc[r]]||(byCnt[rc[r]]=[])).push(r);for(const k in byCnt)byCnt[k].sort((a,b)=>b-a);
+  const quad=byCnt[4]||[],trip=byCnt[3]||[],pair=byCnt[2]||[],all=ranks.slice().sort((a,b)=>b-a);
+  if(quad.length){const q=quad[0];return [7,q,all.filter(r=>r!==q)[0]||0]}
+  if(trip.length&&(trip.length>1||pair.length)){return [6,trip[0],trip.length>1?trip[1]:pair[0]]}
+  if(flush){return [5,...bySuit[flush].slice().sort((a,b)=>b-a).slice(0,5)]}
+  const st=pkStraightHigh(new Set(ranks));if(st)return [4,st];
+  if(trip.length){const t=trip[0];return [3,t,...all.filter(r=>r!==t).slice(0,2)]}
+  if(pair.length>=2){const [p1,p2]=pair;return [2,p1,p2,all.filter(r=>r!==p1&&r!==p2)[0]||0]}
+  if(pair.length===1){const p=pair[0];return [1,p,...all.filter(r=>r!==p).slice(0,3)]}
+  return [0,...all.slice(0,5)]}
+function pkCmp(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x-y}return 0}
+const PKCAT=['старшая карта','пара','две пары','тройка','стрит','флеш','фулл-хаус','каре','стрит-флеш'];
+function pkHandName(cards){return PKCAT[pkEval7(cards)[0]]}
+// ---------- Оценка силы руки ботом: грубая прикидка выигрыша (мини Монте-Карло) ----------
+function pkEquity(hole,board,nOpp,trials){trials=trials||(nOpp<=1?160:100);const dead=new Set([...hole,...board].map(pkKey));const base=pkDeck().filter(c=>!dead.has(pkKey(c)));let win=0;
+  for(let t=0;t<trials;t++){const d=base.slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+    let idx=0;const need=5-board.length;const comm=board.concat(d.slice(0,need));idx=need;const my=pkEval7(hole.concat(comm));let res=1;
+    for(let o=0;o<nOpp;o++){const oh=[d[idx++],d[idx++]];const c=pkCmp(my,pkEval7(oh.concat(comm)));if(c<0){res=0;break}if(c===0)res=Math.min(res,0.5)}
+    win+=res}
+  return win/trials}
+
+let PK=null;      // состояние у хозяина стола (null — не играем)
+let pkView=null;  // то, что рисуем (у хозяина строится из PK, у гостя — приходит от хозяина)
+let pkOpen=false; // открыто ли окно покера
+let pkBeaconT=null, pkTurnT=null, pkBotT=null;
+
+function pkEligible(){return PK.seats.map((s,i)=>i).filter(i=>{const s=PK.seats[i];return s&&!s.left&&!s.out&&s.stack>0})}
+function pkInHand(){return PK.seats.map((s,i)=>i).filter(i=>{const s=PK.seats[i];return s&&s.dealt&&!s.folded})}
+function pkCanAct(i){const s=PK.seats[i];return s&&s.dealt&&!s.folded&&!s.allin}
+function pkOrderFrom(start){const n=PK.seats.length,out=[];for(let k=1;k<=n;k++){const i=(start+k)%n;out.push(i)}return out}
+function pkNextOcc(start){for(const i of pkOrderFrom(start)){const s=PK.seats[i];if(s&&!s.left&&!s.out&&s.stack>0)return i}return start}
+
+// ---------- Хозяин: создание стола ----------
+function pkHostStart(bots,buyin){
+  const sb=Math.max(1,Math.round(buyin/100)),bb=sb*2;
+  const me={id:myPeerId()||'me',name:(S.name||'Вы').slice(0,16),bot:false,me:true,stack:buyin,bet:0,tot:0,folded:false,allin:false,dealt:false,acted:false,hole:[],out:false,left:false};
+  if(S.caps<buyin){log('Не хватает крышек на вход.','bad');return}
+  S.caps-=buyin;updateHud();dirty=true;
+  const seats=[me];const used=new Set();
+  for(let i=0;i<bots;i++){let nm;do{nm=BOTNAMES[Math.floor(Math.random()*BOTNAMES.length)]}while(used.has(nm)&&used.size<BOTNAMES.length);used.add(nm);
+    seats.push({id:'bot'+i,name:nm,bot:true,stack:buyin,bet:0,tot:0,folded:false,allin:false,dealt:false,acted:false,hole:[],out:false,left:false})}
+  PK={tid:'pk'+Math.random().toString(36).slice(2,8),host:true,mySeat:0,seats,board:[],pot:0,pots:[],deck:[],dealer:-1,street:0,betToMatch:0,minRaise:bb,toAct:-1,sb,bb,buyin,handNo:0,msg:'Садитесь — раздаю.',phase:'between',lastAgg:-1};
+  pkOpen=true;pkBeacon();if(pkBeaconT)clearInterval(pkBeaconT);pkBeaconT=setInterval(pkBeacon,4000);
+  setTimeout(pkDeal,700);pkRefresh();
+}
+function pkBeacon(){if(!PK||!PK.host||!room||!room.p2p||typeof mobSend!=='function')return;const seated=PK.seats.filter(s=>s&&!s.left).length,free=PK.seats.length<8;
+  try{mobSend({t:'pkb',tid:PK.tid,host:myPeerId(),m:M&&M.id,nm:(S.name||'Выживший').slice(0,16),sb:PK.sb,bb:PK.bb,buyin:PK.buyin,players:seated,free})}catch(e){}}
+
+// ---------- Раздача новой руки ----------
+function pkDeal(){if(!PK||!PK.host)return;const elig=pkEligible();
+  if(elig.length<2){PK.phase='between';PK.msg=elig.length?'Ждём ещё игроков или ботов для новой раздачи.':'За столом никого.';pkRefresh();return}
+  PK.deck=pkDeck();PK.board=[];PK.pot=0;PK.pots=[];PK.street=0;PK.handNo++;PK.phase='bet';PK.reveal=false;
+  for(const s of PK.seats){s.bet=0;s.tot=0;s.folded=false;s.allin=false;s.acted=false;s.hole=[];s.dealt=false;s.wonLast=0}
+  PK.dealer=pkNextOcc(PK.dealer<0?Math.floor(Math.random()*PK.seats.length):PK.dealer);
+  for(const i of elig)PK.seats[i].dealt=true;
+  const ring=pkOrderFrom(PK.dealer).filter(i=>elig.includes(i));
+  let sbI,bbI,firstI;
+  if(elig.length===2){sbI=PK.dealer;bbI=ring[0];firstI=PK.dealer}
+  else{sbI=ring[0];bbI=ring[1];firstI=ring[2%ring.length]}
+  for(let k=0;k<2;k++)for(const i of ring)PK.seats[i].hole.push(PK.deck.pop());
+  pkPost(sbI,PK.sb);pkPost(bbI,PK.bb);
+  PK.betToMatch=PK.bb;PK.minRaise=PK.bb;PK.lastAgg=bbI;
+  PK.toAct=firstI;PK.msg='Блайнды '+PK.sb+'/'+PK.bb+'. Ход: '+PK.seats[firstI].name;
+  pkRefresh();pkToActTick();
+}
+function pkPost(i,amt){const s=PK.seats[i];const a=Math.min(amt,s.stack);s.stack-=a;s.bet+=a;s.tot+=a;PK.pot+=a;if(s.stack===0)s.allin=true}
+
+// ---------- Переход хода / конец улицы ----------
+function pkNextToAct(from){for(const i of pkOrderFrom(from)){const s=PK.seats[i];if(!pkCanAct(i))continue;if(!s.acted||s.bet<PK.betToMatch)return i}return -1}
+function pkStreetDone(){return pkNextToAct(PK.toAct>=0?PK.toAct:PK.dealer)===-1}
+function pkAfterAction(){if(!PK||!PK.host)return;
+  const live=pkInHand();
+  if(live.length<=1){pkEndHand(live[0]);return}
+  const canAct=live.filter(i=>!PK.seats[i].allin);
+  if(canAct.length<=1&&pkAllMatched()){pkRunout();return}
+  const nxt=pkNextToAct(PK.toAct);
+  if(nxt===-1){pkNextStreet();return}
+  PK.toAct=nxt;PK.msg='Ход: '+PK.seats[nxt].name;pkRefresh();pkToActTick();
+}
+function pkAllMatched(){for(const i of pkInHand()){const s=PK.seats[i];if(!s.allin&&s.bet<PK.betToMatch)return false}return true}
+function pkNextStreet(){for(const s of PK.seats){s.bet=0;s.acted=false}PK.betToMatch=0;PK.minRaise=PK.bb;
+  if(PK.street===0){PK.deck.pop();PK.board.push(PK.deck.pop(),PK.deck.pop(),PK.deck.pop());PK.street=1}
+  else if(PK.street<3){PK.deck.pop();PK.board.push(PK.deck.pop());PK.street++}
+  else{pkRunout();return}
+  const live=pkInHand().filter(i=>!PK.seats[i].allin);
+  if(live.length<=1){pkRunout();return}
+  const first=pkOrderFrom(PK.dealer).find(i=>pkCanAct(i));PK.toAct=first;PK.lastAgg=-1;
+  PK.msg=['','Флоп','Тёрн','Ривер'][PK.street]+': '+PK.board.map(c=>pkLabel(c.r)+c.s).join(' ');pkRefresh();pkToActTick();
+}
+function pkRunout(){while(PK.street<3){if(PK.street===0){PK.deck.pop();PK.board.push(PK.deck.pop(),PK.deck.pop(),PK.deck.pop())}else{PK.deck.pop();PK.board.push(PK.deck.pop())}PK.street++}pkShowdown()}
+
+// ---------- Действия ----------
+function pkAct(i,act,amt){if(!PK||!PK.host||i!==PK.toAct)return;const s=PK.seats[i];if(!pkCanAct(i))return;clearTimeout(pkTurnT);
+  const toCall=PK.betToMatch-s.bet;
+  if(act==='fold'){s.folded=true;s.acted=true;PK.log1=s.name+': фолд'}
+  else if(act==='check'){if(toCall>0)return pkAct(i,'call');s.acted=true;PK.log1=s.name+': чек'}
+  else if(act==='call'){const a=Math.min(toCall,s.stack);s.stack-=a;s.bet+=a;s.tot+=a;PK.pot+=a;if(s.stack===0)s.allin=true;s.acted=true;PK.log1=s.name+(a<toCall?': ва-банк '+a:': колл '+a)}
+  else if(act==='raise'||act==='allin'){
+    let target=act==='allin'?s.bet+s.stack:Math.max(amt||0,PK.betToMatch+PK.minRaise);
+    target=Math.min(target,s.bet+s.stack);
+    const add=target-s.bet;if(add<=0)return;const raiseSize=target-PK.betToMatch;
+    s.stack-=add;s.bet+=add;s.tot+=add;PK.pot+=add;if(s.stack===0)s.allin=true;
+    if(target>PK.betToMatch){if(raiseSize>=PK.minRaise)PK.minRaise=raiseSize;PK.betToMatch=target;PK.lastAgg=i;for(const j of pkInHand())if(j!==i&&!PK.seats[j].allin)PK.seats[j].acted=false}
+    s.acted=true;PK.log1=s.name+(s.allin?': ва-банк '+target:': рейз до '+target)}
+  else return;
+  pkRefresh();pkAfterAction();
+}
+// авто-действие по таймеру (закрыл окно / отошёл / отвалился гость)
+function pkToActTick(){clearTimeout(pkTurnT);clearTimeout(pkBotT);if(!PK||!PK.host||PK.toAct<0)return;const i=PK.toAct,s=PK.seats[i];if(!s)return;
+  if(s.bot){pkBotT=setTimeout(()=>pkBotAct(i),800+Math.random()*700);return}
+  // человек: ход сам сделает через UI или сообщение; подстрахуемся авто-чеком/фолдом
+  pkTurnT=setTimeout(()=>{if(PK&&PK.host&&PK.toAct===i){const toCall=PK.betToMatch-s.bet;pkAct(i,toCall>0?'fold':'check')}},s.me?45000:30000);
+}
+function pkBotAct(i){if(!PK||!PK.host||PK.toAct!==i)return;const s=PK.seats[i];if(!s||s.bot!==true)return;
+  const opp=pkInHand().filter(j=>j!==i).length;const eq=pkEquity(s.hole,PK.board,Math.max(1,opp));
+  const toCall=PK.betToMatch-s.bet,potPlus=PK.pot;const odds=toCall>0?toCall/(potPlus+toCall):0;
+  const bluff=Math.random()<0.08;let act='check',amt=0;
+  if(toCall===0){if(eq>0.62||bluff){act='raise';amt=Math.min(s.bet+s.stack,PK.betToMatch+Math.max(PK.minRaise,Math.round(potPlus*(0.5+Math.random()*0.5))))}else act='check'}
+  else{if(eq<odds-0.04&&!bluff){act='fold'}
+    else if(eq>0.78||(eq>0.6&&Math.random()<0.5)){act='raise';amt=Math.min(s.bet+s.stack,PK.betToMatch+Math.max(PK.minRaise,Math.round(potPlus*(0.6+Math.random()*0.6))))}
+    else act='call'}
+  if(act==='raise'&&amt<=PK.betToMatch)act='call';
+  pkAct(i,act,amt);
+}
+
+// ---------- Вскрытие и дележ банка (с сайд-потами) ----------
+function pkShowdown(){PK.reveal=true;PK.phase='showdown';const live=pkInHand();
+  // уровни ставок для сайд-потов
+  const contrib=PK.seats.map(s=>s&&s.dealt?s.tot:0);const levels=[...new Set(PK.seats.filter(s=>s&&s.dealt&&s.tot>0).map(s=>s.tot))].sort((a,b)=>a-b);
+  let prev=0;const results=[];const scores={};for(const i of live)scores[i]=pkEval7(PK.seats[i].hole.concat(PK.board));
+  for(const lv of levels){let pot=0;for(let i=0;i<PK.seats.length;i++){const s=PK.seats[i];if(!s||!s.dealt)continue;const c=Math.min(s.tot,lv)-Math.min(s.tot,prev);pot+=c}
+    const elig=live.filter(i=>PK.seats[i].tot>=lv);if(!elig.length){prev=lv;continue}
+    let best=-1,winners=[];for(const i of elig){const c=best<0?1:pkCmp(scores[i],scores[winners[0]]);if(best<0||c>0){winners=[i];best=i}else if(c===0)winners.push(i)}
+    const share=Math.floor(pot/winners.length);let rem=pot-share*winners.length;
+    for(const w of winners){const g=share+(rem>0?1:0);if(rem>0)rem--;PK.seats[w].stack+=g;PK.seats[w].wonLast=(PK.seats[w].wonLast||0)+g}
+    prev=lv}
+  const names=live.map(i=>PK.seats[i].name+' ('+pkHandName(PK.seats[i].hole.concat(PK.board))+')');
+  const winTxt=PK.seats.filter(s=>s.wonLast>0).map(s=>s.name+' +'+s.wonLast).join(', ');
+  PK.msg='Вскрытие: '+names.join(', ')+'. Банк забирает: '+(winTxt||'—');
+  pkSettleMe();pkRefresh();if(pkBeaconT)pkBeacon();setTimeout(pkBetween,3600);
+}
+function pkEndHand(winI){PK.phase='showdown';if(winI!=null){const s=PK.seats[winI];s.stack+=PK.pot;s.wonLast=PK.pot;PK.msg=s.name+' забирает банк '+PK.pot+' (все спасовали).'}PK.pot=0;
+  pkSettleMe();pkRefresh();setTimeout(pkBetween,2200);
+}
+function pkBetween(){if(!PK||!PK.host)return;
+  // выбывшие без крышек
+  for(const s of PK.seats)if(s&&!s.left&&s.stack<=0&&!s.me)s.out=true;
+  if(PK.seats[PK.mySeat]&&PK.seats[PK.mySeat].stack<=0){PK.seats[PK.mySeat].out=true;PK.msg='Вы проиграли весь стек. Можно докупиться (встать и сесть заново).'}
+  // пополнить ботов, чтобы игра не замирала (новый бай-ин, как будто «докупились»)
+  for(const s of PK.seats)if(s&&s.bot&&s.out){s.out=false;s.stack=PK.buyin}
+  PK.phase='between';pkRefresh();
+  if(pkEligible().length>=2&&!(PK.seats[PK.mySeat]&&PK.seats[PK.mySeat].out))setTimeout(pkDeal,1500);
+  else pkRefresh();
+}
+// синхронизируем крышки живого игрока со стеком за столом
+function pkSettleMe(){if(!PK)return;const s=PK.seats[PK.mySeat];if(!s)return;const delta=s.stack-(PK._lastStack==null?s.stack:PK._lastStack);PK._lastStack=s.stack;}
+
+// ---------- Вид для отрисовки (у хозяина — для своего места, и для рассылки гостям) ----------
+function pkViewFor(seat){const pub={tid:PK.tid,board:PK.board.slice(),pot:PK.pot+PK.seats.reduce((a,s)=>a+(s&&s.dealt?0:0),0),street:PK.street,toAct:PK.toAct,dealer:PK.dealer,mySeat:seat,sb:PK.sb,bb:PK.bb,phase:PK.phase,betToMatch:PK.betToMatch,minRaise:PK.minRaise,buyin:PK.buyin,msg:PK.msg,handNo:PK.handNo,
+    seats:PK.seats.map((s,i)=>s?{name:s.name,bot:s.bot,stack:s.stack,bet:s.bet,folded:s.folded,allin:s.allin,dealt:s.dealt,out:s.out,left:s.left,me:i===seat,wonLast:s.wonLast||0,
+      hole:(i===seat||(PK.reveal&&s.dealt&&!s.folded))?s.hole.slice():(s.dealt?[null,null]:[])}:null)};
+  // банк для показа: сумма всех tot ещё не разложенных + текущий pot
+  return pub}
+function pkRefresh(){if(!PK)return;
+  if(PK.host){pkView=pkViewFor(PK.mySeat);
+    for(let i=0;i<PK.seats.length;i++){const s=PK.seats[i];if(s&&!s.bot&&!s.me&&!s.left)pkSend(s.id,{t:'pks',tid:PK.tid,view:pkViewFor(i)})}}
+  if(pkOpen)pkWin();
+}
+function pkSend(to,obj){if(!room||!to)return;try{const r=room.emit('deal',{...obj,to,nm:(S.name||'').slice(0,16)});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+
+// ---------- Окно покера ----------
+function pkWin(){if(!pkView){return}openWin('Техасский холдем',b=>{
+  const v=pkView;
+  // борд и банк
+  const pot=v.pot;
+  const info=el('div','gstat','Банк: '+pot+' крыш. · блайнды '+v.sb+'/'+v.bb+' · рука №'+v.handNo);
+  const board=el('div','cards');for(let k=0;k<5;k++)board.append(v.board[k]?pkCardEl(v.board[k]):el('div','card back'));
+  const seatsWrap=el('div','list');
+  v.seats.forEach((s,i)=>{if(!s||s.left)return;const r=el('div','row'+((s.folded||s.out)?' done':''));
+    const tags=[];if(i===v.dealer)tags.push('D');if(s.allin)tags.push('ва-банк');if(s.out)tags.push('вылетел');
+    const gw=el('div','grow');gw.append(el('div','t',(s.me?'► ':'')+s.name+(s.bot?' 🤖':'')+(tags.length?' · '+tags.join(' '):'')+(i===v.toAct&&v.phase==='bet'?'  ⏳':'')));
+    gw.append(el('div','s','Стек: '+s.stack+(s.bet>0?' · в кону: '+s.bet:'')+(s.wonLast>0?' · выиграл +'+s.wonLast:'')));
+    const hc=el('div','cards');hc.style.cssText='gap:3px;margin:0';
+    if(s.hole&&s.hole.length)for(const c of s.hole)hc.append(c?pkCardEl(c):el('div','card back'));
+    r.append(gw,hc);seatsWrap.append(r)});
+  b.append(info,el('div','sec','Общие карты'),board,el('div','gstat',v.msg||''),el('div','sec','За столом'),seatsWrap);
+  // действия, когда наш ход
+  const me=v.seats[v.mySeat];const myTurn=v.phase==='bet'&&v.toAct===v.mySeat&&me&&me.dealt&&!me.folded&&!me.allin;
+  const acts=el('div','startrow');
+  if(myTurn){const toCall=v.betToMatch-me.bet;
+    acts.append(btn('Фолд',()=>pkDo('fold'),'btn'));
+    acts.append(btn(toCall>0?'Колл '+Math.min(toCall,me.stack):'Чек',()=>pkDo(toCall>0?'call':'check'),'btn primary'));
+    if(me.stack>toCall){const minT=v.betToMatch+v.minRaise;const potT=Math.min(me.bet+me.stack,v.betToMatch+Math.max(v.minRaise,pot));
+      if(minT<me.bet+me.stack)acts.append(btn('Рейз '+minT,()=>pkDo('raise',minT),'btn'));
+      if(potT>minT)acts.append(btn('Пот '+potT,()=>pkDo('raise',potT),'btn'));
+      acts.append(btn('Ва-банк '+(me.bet+me.stack),()=>pkDo('allin'),'btn'))}
+    b.append(el('div','muted small','Ваш ход.'));}
+  else if(v.phase==='bet')b.append(el('div','muted small','Ждём ход: '+(v.seats[v.toAct]?v.seats[v.toAct].name:'…')));
+  b.append(acts);
+  // управление столом
+  const ctl=el('div','startrow');ctl.style.marginTop='10px';
+  ctl.append(btn('Встать из-за стола',pkLeave,'btn'));
+  if(PK&&PK.host&&me&&me.out)ctl.append(btn('Докупиться и сесть ('+PK.buyin+')',()=>{if(S.caps<PK.buyin){log('Не хватает крышек.','bad');return}S.caps-=PK.buyin;updateHud();dirty=true;me.out=false;PK.seats[PK.mySeat].stack=PK.buyin;PK.seats[PK.mySeat].out=false;PK.msg='Вы докупились.';if(pkEligible().length>=2)setTimeout(pkDeal,1000);pkRefresh()},'btn primary'));
+  b.append(ctl);
+})}
+function pkDo(act,amt){if(!PK)return;if(PK.host){pkAct(PK.mySeat,act,amt)}else{pkSend(PK.hostId,{t:'pka',tid:PK.tid,act,amt})}}
+
+// ---------- Лобби в баре (у Валета): создать стол или сесть за чужой ----------
+const pkTables={}; // tid -> {host,m,nm,sb,bb,buyin,players,free,t}
+function pkLobby(){openWin('Техасский холдем',b=>{
+  b.append(el('p','muted small','Техасский холдем на крышки. Садитесь за стол: пустые места займут боты, а живые игроки из бара могут подсесть. Хозяин стола ведёт раздачу.'));
+  // доступные столы других игроков
+  const now2=Date.now();for(const k in pkTables)if(now2-pkTables[k].t>9000)delete pkTables[k];
+  const list=Object.values(pkTables).filter(x=>x.m===(M&&M.id)&&x.free&&x.host!==myPeerId());
+  b.append(el('div','sec','Столы в баре'));
+  if(!list.length)b.append(el('div','muted small','Открытых чужих столов рядом нет. Создайте свой — другие увидят его и подсядут.'));
+  for(const tb of list){const r=el('div','row');const gw=el('div','grow');gw.append(el('div','t','Стол «'+tb.nm+'»'),el('div','s','блайнды '+tb.sb+'/'+tb.bb+' · игроков: '+tb.players));
+    r.append(gw,btn('Подсесть ('+tb.buyin+')',()=>pkJoin(tb),'btn primary',S.caps<tb.buyin));b.append(r)}
+  b.append(el('div','sec','Свой стол'));
+  b.append(el('div','muted small','Бай-ин — крышки, которые вы кладёте на стол. Блайнды = бай-ин/100 и /50.'));
+  const buyRow=el('div','startrow');let buy=200;const buys=[200,500,1000,Math.max(100,Math.min(S.caps,5000))];
+  const botRow=el('div','startrow');let bots=3;
+  const mk=()=>{buyRow.replaceChildren(el('span','small','Бай-ин: '));for(const v of [...new Set(buys)].filter(v=>v>=100)){const bb=btn(v+' крыш.',()=>{buy=v;mk()},buy===v?'btn primary':'btn',S.caps<v);buyRow.append(bb)}
+    botRow.replaceChildren(el('span','small','Ботов: '));for(const n of [1,2,3,5]){botRow.append(btn(String(n),()=>{bots=n;mk()},bots===n?'btn primary':'btn'))}};
+  mk();b.append(buyRow,botRow);
+  b.append(btn('Создать стол и сесть',()=>{if(S.caps<buy){log('Не хватает крышек.','bad');return}closeWin();pkHostStart(bots,buy)},'btn primary',S.caps<100));
+})}
+function pkJoin(tb){if(S.caps<tb.buyin){log('Не хватает крышек.','bad');return}
+  PK={host:false,hostId:tb.host,tid:tb.tid,buyin:tb.buyin,mySeat:-1};pkView=null;pkOpen=true;
+  S.caps-=tb.buyin;updateHud();dirty=true;
+  pkSend(tb.host,{t:'pkj',tid:tb.tid,buyin:tb.buyin,nm:(S.name||'Выживший').slice(0,16)});
+  log('Подсаживаемся за стол «'+tb.nm+'»…','sys');
+  openWin('Техасский холдем',b=>b.append(el('p',null,'Садимся за стол…')));
+}
+// гость покидает стол: хозяин вернёт стек; если связь пропала — вернём внесённый бай-ин
+function pkLeave(){const wasHost=PK&&PK.host;const refundSeat=PK&&PK.host&&PK.seats[PK.mySeat];
+  if(PK&&!PK.host){pkSend(PK.hostId,{t:'pkl',tid:PK.tid});const back=pkView&&pkView.seats[pkView.mySeat]?pkView.seats[pkView.mySeat].stack:PK.buyin;S.caps+=Math.max(0,back|0);updateHud();dirty=true;log('Вы встали из-за стола. Крышки возвращены: '+(back|0),'sys')}
+  if(wasHost){const s=PK.seats[PK.mySeat];if(s){S.caps+=Math.max(0,s.stack|0);updateHud();dirty=true;log('Вы закрыли стол. Крышки со стола: '+(s.stack|0),'sys')}
+    for(let i=0;i<PK.seats.length;i++){const p=PK.seats[i];if(p&&!p.bot&&!p.me&&!p.left)pkSend(p.id,{t:'pkend',tid:PK.tid,back:p.stack})}}
+  pkStop();closeWin();
+}
+function pkStop(){PK=null;pkView=null;pkOpen=false;clearInterval(pkBeaconT);clearTimeout(pkTurnT);clearTimeout(pkBotT);pkBeaconT=null}
+
+// ---------- Хозяин принимает гостя ----------
+function pkHostJoin(from,buyin,name){if(!PK||!PK.host)return;
+  if(PK.seats.filter(s=>s&&!s.left).length>=8){pkSend(from,{t:'pkno',tid:PK.tid});return}
+  // занять место бота либо добавить новое
+  let seat=PK.seats.findIndex(s=>s&&s.bot&&!s.dealt);
+  const player={id:from,name:(name||'Гость').slice(0,16),bot:false,me:false,stack:Math.max(1,buyin|0),bet:0,tot:0,folded:false,allin:false,dealt:false,acted:false,hole:[],out:false,left:false};
+  if(seat>=0)PK.seats[seat]=player;else{PK.seats.push(player);seat=PK.seats.length-1}
+  PK.msg=player.name+' подсел(а) за стол.';log(player.name+' подсел(а) за ваш покерный стол.','sys');
+  pkSend(from,{t:'pkseat',tid:PK.tid,seat});pkBeacon();pkRefresh();
+  if(PK.phase==='between'&&pkEligible().length>=2)setTimeout(pkDeal,1200);
+}
+
+// ---------- Приём сообщений покера (канал deal — личные, mob — объявления столов) ----------
+{const _od=onDeal;onDeal=function(msg){const d=msg.data;if(d&&typeof d==='object'&&d.to===myPeerId()&&typeof d.t==='string'&&d.t[0]==='p'&&d.t[1]==='k'){const from=msg.peer;
+    switch(d.t){
+      case 'pkj':pkHostJoin(from,d.buyin,typeof d.nm==='string'?cleanText(d.nm,16):'Гость');return;
+      case 'pka':if(PK&&PK.host){const i=PK.seats.findIndex(s=>s&&s.id===from);if(i>=0&&i===PK.toAct)pkAct(i,d.act,+d.amt||0)}return;
+      case 'pkl':if(PK&&PK.host){const i=PK.seats.findIndex(s=>s&&s.id===from);if(i>=0){PK.seats[i].left=true;PK.seats[i].folded=true;PK.seats[i].out=true;PK.msg=PK.seats[i].name+' встал(а) из-за стола.';if(PK.toAct===i)pkAfterAction();else pkRefresh()}}return;
+      case 'pkseat':if(PK&&!PK.host&&d.tid===PK.tid){PK.mySeat=d.seat|0;log('Вы за столом, место '+(PK.mySeat+1)+'.','good')}return;
+      case 'pks':if(PK&&!PK.host&&d.tid===PK.tid&&d.view){PK.mySeat=d.view.mySeat;pkView=d.view;if(pkOpen)pkWin()}return;
+      case 'pkno':if(PK&&!PK.host){log('За столом нет мест.','bad');S.caps+=PK.buyin;updateHud();dirty=true;pkStop();closeWin()}return;
+      case 'pkend':if(PK&&!PK.host){const back=Math.max(0,d.back|0);S.caps+=back;updateHud();dirty=true;log('Хозяин закрыл стол. Крышки возвращены: '+back,'sys');pkStop();closeWin()}return;
+    }
+    return}
+  return _od(msg)}}
+{const _om=onMob;onMob=function(msg){const d=msg.data;if(d&&d.t==='pkb'&&typeof d.tid==='string'){pkTables[d.tid]={host:msg.peer,m:d.m,nm:(typeof d.nm==='string'?cleanText(d.nm,16):'Выживший'),sb:d.sb|0,bb:d.bb|0,buyin:d.buyin|0,players:d.players|0,free:!!d.free,t:Date.now()};return}
+  return _om(msg)}}
+
+// ---------- Кнопка у Картёжника Валета в баре ----------
+{const _nd=npcDialog;npcDialog=function(n){_nd(n);if(n.id!=='valet')return;const o=ov.querySelector('.opts');if(!o)return;const leave=o.lastElementChild;
+  o.insertBefore(btn('🂡 Техасский холдем (покер)',()=>{if(PK){pkOpen=true;pkWin()}else pkLobby()},'btn primary'),leave)}}
+
 // ================= ЭТАП 6: ГОЛОС В РЕАЛЬНОМ ВРЕМЕНИ =================
 // Пока кнопка рации зажата (V / М или 🎙), голос уходит кусочками по 0,2 с — собеседники слышат почти сразу (~0,5 с).
 // «📻 Рация: все / комната» — с эффектом рации (узкая полоса, хрип, шипение, щелчки). «🗣 Голос: рядом» — обычный голос,
