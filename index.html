@@ -6017,6 +6017,34 @@ const GSTK={stake:0};
 function stakeRow(onPick){const r=el('div','startrow');for(const v of [0,50,100,200])r.append(btn(v?v+' крыш.':'На интерес',()=>{if(v&&S.caps<v){log('Не хватает крышек.','bad');return}GSTK.stake=v;if(v){S.caps-=v;updateHud();dirty=true}onPick()},'btn',v>0&&S.caps<v));return r}
 function gameOver(res,who){const v=GSTK.stake;if(res==='win'){if(v){S.caps+=v*2;updateHud()}log('🏆 Победа над '+who+'!'+(v?' +'+v*2+' крышек.':''),'good')}else if(res==='draw'){if(v){S.caps+=v;updateHud()}log('🤝 Ничья с '+who+'.'+(v?' Ставка возвращена.':''),'sys')}else log('😞 '+who+' выиграл.'+(v?' Ставка '+v+' крышек проиграна.':''),'bad');GSTK.stake=0;dirty=true}
 const gst=document.createElement('style');gst.textContent='.gb{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,400px);aspect-ratio:1;margin:8px auto;border:3px solid #5a3a1a;border-radius:6px;overflow:hidden}.gb button{border:0;padding:0;margin:0;font-size:min(7vw,30px);line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}.gb .pw{color:#fbf3e0;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 1px #000;font-family:"Segoe UI Symbol","DejaVu Sans",serif}.gb .pb{color:#14100c;text-shadow:0 0 2px rgba(255,240,210,.7);font-family:"Segoe UI Symbol","DejaVu Sans",serif}.gb .l{background:#e8d4a8}.gb .d{background:#8a5a32}.gb .sel{box-shadow:inset 0 0 0 3px #ffd84a}.gb .tg{box-shadow:inset 0 0 0 3px #6ad040}.gb .lm{box-shadow:inset 0 0 0 3px rgba(80,160,255,.7)}.gstat{text-align:center;font:600 13px var(--mono);color:#ffe08a;min-height:20px}.ck{width:78%;height:78%;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.4)}.ck.w{background:#f4ecd8}.ck.b{background:#2a2420}.ck.k::after{content:"♛";display:block;font-size:min(5vw,20px);color:#c89020;text-align:center;line-height:1.6}.cards{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0}.card{width:44px;height:62px;border-radius:6px;background:#fbf6ea;border:1px solid #8a7a5a;font:700 15px var(--mono);color:#1a1a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer}.card.r{color:#c02020}.card.back{background:repeating-linear-gradient(45deg,#6a2a1a,#6a2a1a 4px,#8a3a22 4px,#8a3a22 8px);cursor:default}.card.dim{opacity:.45}.tbl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:70px;margin:6px 0;padding:6px;background:rgba(40,80,40,.35);border-radius:10px}.pair{position:relative;width:60px;height:70px}.pair .card{position:absolute}.pair .card+.card{left:14px;top:8px}';document.head.append(gst);
+// Мини-игры на телефоне: доска/карты подгоняются по высоте, в альбомном режиме — две колонки
+{const gmob=document.createElement('style');gmob.textContent=
+'@media (pointer:coarse){'+
+ '.gb{width:min(92vw,76vh,440px)}'+
+ '.gb button{font-size:min(10vw,9vh,36px)}'+
+ '.ck.k::after{font-size:min(6vw,5.2vh,22px)}'+
+ '.card{width:50px;height:70px;font-size:16px}'+
+ '.startrow button{padding:10px 14px}'+
+'}'+
+'@media (pointer:coarse) and (orientation:landscape){'+
+ // доска в две колонки: слева доска по высоте, справа статус и кнопки
+ '.win .body:has(>.gb){display:grid;grid-template-columns:auto minmax(150px,1fr);gap:8px 18px;align-content:center;justify-content:start}'+
+ '.win .body:has(>.gb)>.gb{grid-column:1;margin:0}'+
+ '.win .body:has(>.gb)>:not(.gb){grid-column:2;align-self:center}'+
+ '.gb{width:min(52vw,80vh,460px)}'+
+ // карты компактнее по высоте
+ '.card{width:min(10vw,8.4vh,52px);height:min(14vw,11.8vh,74px);font-size:min(3.2vw,2.7vh,16px)}'+
+ '.pair{width:44px;height:54px}.pair .card+.card{left:12px;top:6px}'+
+ // покерный стол по высоте
+ '.win .body:has(>.pk-table){display:grid;grid-template-columns:auto minmax(200px,1fr);gap:4px 14px;align-content:start}'+
+ '.win .body:has(>.pk-table)>.pk-head{grid-column:1/-1}'+
+ '.win .body:has(>.pk-table)>.pk-table{grid-column:1;width:min(46vw,76vh);max-width:none;aspect-ratio:1/0.82;min-height:0;margin:0}'+
+ '.win .body:has(>.pk-table)>:not(.pk-head):not(.pk-table){grid-column:2}'+
+ '.pk-table.lone{width:min(90vw,82vh)!important}'+
+ '.pk-log{max-height:30vh}'+
+ '.slm .rc span{font-size:min(6vw,30px);line-height:min(9vh,44px);height:min(9vh,44px)}'+
+'}';
+document.head.append(gmob);}
 
 // ---------- ШАХМАТЫ ----------
 const CH={b:null,sel:null,moves:[],last:null,ply:0,over:false};
@@ -6356,60 +6384,73 @@ function pkStyleInject(){if(document.getElementById('pkCSS'))return;const st=doc
 '.pk-log .ln{font-size:12px;color:#cdbf9f;padding:1px 0}'+
 '.pk-log .win{color:#8fe08f;font-weight:600}'+
 '.pk-log .hand{color:#8a7d60;text-align:center;border-top:1px solid #2e2820;margin-top:4px;padding-top:4px}'+
-'.pk-log .street{color:#f2b65c}.pk-log .show{color:#b7cbe0}';
+'.pk-log .street{color:#f2b65c}.pk-log .show{color:#b7cbe0}'+
+// компактная раскладка для телефона (без овала): соперники плашками, ничего не налезает
+'.pk-comm{display:flex;flex-direction:column;align-items:center;gap:7px;background:radial-gradient(ellipse at 50% 40%,#2f5d3a,#1c3d26);border:1px solid #0e2415;border-radius:14px;padding:10px;box-shadow:inset 0 0 24px rgba(0,0,0,.45)}'+
+'.pk-opps{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}'+
+'.pk-opp{background:rgba(26,22,16,.93);border:1px solid #3a3327;border-radius:10px;padding:5px 7px;min-width:96px;max-width:150px;text-align:center}'+
+'.pk-opp.turn{border-color:#f2b65c;animation:pkPulse 1s ease-in-out infinite alternate}'+
+'.pk-opp.fold{opacity:.45}'+
+'.pk-cwrap{display:flex;flex-direction:column;gap:8px}'+
+'@media (orientation:landscape){.pk-cwrap{flex-direction:row;align-items:flex-start}.pk-cwrap>.pk-cl{flex:1 1 52%;min-width:0}.pk-cwrap>.pk-cr{flex:1 1 48%;min-width:0;max-height:calc(100vh - 110px);overflow:auto}}';
   document.head.appendChild(st)}
 function pkWin(){if(!pkView)return;pkStyleInject();openWin('Техасский холдем',b=>{
-  const v=pkView;b.parentElement.style.maxWidth='600px';b.parentElement.style.width='min(600px,96vw)';
-  // шапка
-  const head=el('div','pk-head');head.append(el('div','sec',(v.name||'Стол')+' · рука №'+v.handNo));head.append(el('div','pk-blinds','БЛАЙНДЫ '+v.sb+'/'+v.bb));b.append(head);
-  // стол
-  const table=el('div','pk-table'),felt=el('div','pk-felt');
-  const center=el('div','pk-center');center.append(el('div','pk-pot','Банк: '+v.pot+' 🪙'));
-  const boardEl=el('div','pk-board');for(let k=0;k<5;k++)boardEl.append(pkMiniCard(v.board[k],!v.board[k],34));center.append(boardEl);
-  table.append(felt,center);
-  // места
-  const present=[];v.seats.forEach((s,i)=>{if(s&&!s.left)present.push(i)});const N=present.length;const myPos=Math.max(0,present.indexOf(v.mySeat));
-  const anchorOf={},used={};present.forEach((si,k)=>{const rel=(k-myPos+N)%N;let a=Math.round(rel*9/N)%9;while(used[a])a=(a+1)%9;used[a]=1;anchorOf[si]=a});
-  present.forEach(i=>{const s=v.seats[i],a=anchorOf[i];const sd=el('div','pk-seat'+(s.me?' me':'')+((s.folded||s.out)?' fold':'')+(i===v.toAct&&v.phase==='bet'?' turn':''));
-    sd.style.left=PKPOS[a][0]+'%';sd.style.top=PKPOS[a][1]+'%';
-    const panel=el('div','pk-panel');const nm=el('div','pk-nm');nm.textContent=(s.bot?'🤖 ':'')+s.name;
-    if(i===v.dealer){const d=el('span','pk-badge pk-d','D');nm.append(d)}if(s.allin){const d=el('span','pk-badge pk-ai','ва-банк');nm.append(d)}if(s.wonLast>0){const d=el('span','pk-badge pk-w','+'+s.wonLast);nm.append(d)}
-    const stk=el('div','pk-st','🪙 '+s.stack+(s.out?' · вылетел':''));
-    const hole=el('div','pk-hole');if(s.hole&&s.hole.length)for(const c of s.hole)hole.append(pkMiniCard(c,!c,s.me?26:22));
-    panel.append(nm,stk,hole);sd.append(panel);
-    if(s.bet>0){const be=el('div','pk-bet','🪙 '+s.bet);sd.append(be)}
-    table.append(sd)});
-  // пустые места
-  for(let a=0;a<9;a++){if(used[a])continue;const sd=el('div','pk-seat');sd.style.left=PKPOS[a][0]+'%';sd.style.top=PKPOS[a][1]+'%';sd.append(el('div','pk-empty','Сесть'));table.append(sd)}
-  b.append(table);
-  // статус раздачи
-  b.append(el('div','gstat',v.msg||''));
-  // ваша комбинация
+  const v=pkView;const compact=(typeof coarse==='function'&&coarse());
+  if(!compact){b.parentElement.style.maxWidth='620px';b.parentElement.style.width='min(620px,96vw)'}
   const me=v.seats[v.mySeat];
-  if(me&&me.hole&&me.hole[0]){const you=el('div','pk-you');const cc=el('div','pk-hole');cc.style.margin='0';for(const c of me.hole)cc.append(pkMiniCard(c,false,40));
-    const all=me.hole.concat(v.board.filter(Boolean));const info=el('div');const line=el('div');line.append(el('b',null,'Ваша рука: '),document.createTextNode(pkHandName(all)));info.append(line);
-    const dr=pkDraws(all);if(dr.length)info.append(el('div','muted small','Собирается: '+dr.join(', ')));
-    you.append(cc,info);b.append(you)}
-  // действия
   const myTurn=v.phase==='bet'&&v.toAct===v.mySeat&&me&&me.dealt&&!me.folded&&!me.allin;
-  const acts=el('div','startrow');
-  if(myTurn){const toCall=v.betToMatch-me.bet;
+  // --- общие блоки ---
+  const buildStatus=()=>el('div','gstat',v.msg||'');
+  const buildYou=()=>{if(!(me&&me.hole&&me.hole[0]))return null;const you=el('div','pk-you');const cc=el('div','pk-hole');cc.style.margin='0';for(const c of me.hole)cc.append(pkMiniCard(c,false,44));
+    const all=me.hole.concat(v.board.filter(Boolean));const info=el('div');const line=el('div');line.append(el('b',null,'Ваша рука: '),document.createTextNode(pkHandName(all)));info.append(line);
+    const dr=pkDraws(all);if(dr.length)info.append(el('div','muted small','Собирается: '+dr.join(', ')));you.append(cc,info);return you};
+  const buildActions=()=>{if(myTurn){const acts=el('div','startrow');const toCall=v.betToMatch-me.bet;
     acts.append(btn('Фолд',()=>pkDo('fold'),'btn'));
     acts.append(btn(toCall>0?'Колл '+Math.min(toCall,me.stack):'Чек',()=>pkDo(toCall>0?'call':'check'),'btn primary'));
     if(me.stack>toCall){const minT=v.betToMatch+v.minRaise,potT=Math.min(me.bet+me.stack,v.betToMatch+Math.max(v.minRaise,v.pot));
       if(minT<me.bet+me.stack)acts.append(btn('Рейз '+minT,()=>pkDo('raise',minT),'btn'));
       if(potT>minT)acts.append(btn('Пот '+potT,()=>pkDo('raise',potT),'btn'));
-      acts.append(btn('Ва-банк '+(me.bet+me.stack),()=>pkDo('allin'),'btn'))}
-    b.append(acts);}
-  else if(v.phase==='bet')b.append(el('div','muted small','Ход: '+(v.seats[v.toAct]?v.seats[v.toAct].name:'…')));
-  // лог
-  const logBox=el('div','pk-log');const L=v.log||[];if(!L.length)logBox.append(el('div','ln','Пока пусто.'));
-  L.slice().reverse().forEach(e=>{const ln=el('div','ln '+(e.k||''));ln.textContent=e.t;logBox.append(ln)});
-  b.append(el('div','sec','Лог стола'),logBox);
-  // управление
-  const ctl=el('div','startrow');ctl.style.marginTop='10px';ctl.append(btn('Встать из-за стола',pkLeave,'btn'));
-  if(PK&&PK.host&&me&&me.out)ctl.append(btn('Докупиться ('+PK.buyin+')',()=>{if(S.caps<PK.buyin){log('Не хватает крышек.','bad');return}S.caps-=PK.buyin;updateHud();dirty=true;PK.seats[PK.mySeat].stack=PK.buyin;PK.seats[PK.mySeat].out=false;PK.msg='Вы докупились.';if(pkEligible().length>=2)setTimeout(pkDeal,1000);pkRefresh()},'btn primary'));
-  b.append(ctl);
+      acts.append(btn('Ва-банк '+(me.bet+me.stack),()=>pkDo('allin'),'btn'))}return acts}
+    if(v.phase==='bet')return el('div','muted small','Ход: '+(v.seats[v.toAct]?v.seats[v.toAct].name:'…'));return el('div')};
+  const buildLog=()=>{const w=el('div');w.append(el('div','sec','Лог стола'));const logBox=el('div','pk-log');const L=v.log||[];if(!L.length)logBox.append(el('div','ln','Пока пусто.'));
+    L.slice().reverse().forEach(e=>{const ln=el('div','ln '+(e.k||''));ln.textContent=e.t;logBox.append(ln)});w.append(logBox);return w};
+  const buildCtl=()=>{const ctl=el('div','startrow');ctl.style.marginTop='10px';ctl.append(btn('Встать из-за стола',pkLeave,'btn'));
+    if(PK&&PK.host&&me&&me.out)ctl.append(btn('Докупиться ('+PK.buyin+')',()=>{if(S.caps<PK.buyin){log('Не хватает крышек.','bad');return}S.caps-=PK.buyin;updateHud();dirty=true;PK.seats[PK.mySeat].stack=PK.buyin;PK.seats[PK.mySeat].out=false;PK.msg='Вы докупились.';if(pkEligible().length>=2)setTimeout(pkDeal,1000);pkRefresh()},'btn primary'));return ctl};
+  const buildComm=cw=>{const comm=el('div','pk-comm');comm.append(el('div','pk-pot','Банк: '+v.pot+' 🪙'));const bd=el('div','pk-board');for(let k=0;k<5;k++)bd.append(pkMiniCard(v.board[k],!v.board[k],cw));comm.append(bd);return comm};
+  const buildOpps=()=>{const opps=el('div','pk-opps');v.seats.forEach((s,i)=>{if(!s||s.left||s.me)return;const op=el('div','pk-opp'+((s.folded||s.out)?' fold':'')+(i===v.toAct&&v.phase==='bet'?' turn':''));
+    const nm=el('div','pk-nm');nm.textContent=(s.bot?'🤖 ':'')+s.name;
+    if(i===v.dealer)nm.append(el('span','pk-badge pk-d','D'));if(s.allin)nm.append(el('span','pk-badge pk-ai','ва-банк'));if(s.wonLast>0)nm.append(el('span','pk-badge pk-w','+'+s.wonLast));
+    const stk=el('div','pk-st','🪙 '+s.stack+(s.bet>0?' · ставка '+s.bet:'')+(s.out?' · вылетел':''));
+    const hole=el('div','pk-hole');if(s.hole&&s.hole.length)for(const c of s.hole)hole.append(pkMiniCard(c,!c,20));
+    op.append(nm,stk,hole);opps.append(op)});return opps};
+  // шапка
+  const head=el('div','pk-head');head.append(el('div','sec',(v.name||'Стол')+' · рука №'+v.handNo));head.append(el('div','pk-blinds','БЛАЙНДЫ '+v.sb+'/'+v.bb));b.append(head);
+  if(compact){
+    // ТЕЛЕФОН: без овала — соперники плашками, ничего не налезает
+    const wrap=el('div','pk-cwrap');
+    const left=el('div','pk-cl');left.append(buildComm(42),buildOpps());
+    const right=el('div','pk-cr');right.append(buildStatus());const you=buildYou();if(you)right.append(you);right.append(buildActions(),buildLog());
+    wrap.append(left,right);b.append(wrap,buildCtl());
+  } else {
+    // ПК: овальный стол с местами по кругу
+    const table=el('div','pk-table'),felt=el('div','pk-felt');
+    const center=el('div','pk-center');center.append(el('div','pk-pot','Банк: '+v.pot+' 🪙'));
+    const boardEl=el('div','pk-board');for(let k=0;k<5;k++)boardEl.append(pkMiniCard(v.board[k],!v.board[k],34));center.append(boardEl);
+    table.append(felt,center);
+    const present=[];v.seats.forEach((s,i)=>{if(s&&!s.left)present.push(i)});const N=present.length;const myPos=Math.max(0,present.indexOf(v.mySeat));
+    const anchorOf={},used={};present.forEach((si,k)=>{const rel=(k-myPos+N)%N;let a=Math.round(rel*9/N)%9;while(used[a])a=(a+1)%9;used[a]=1;anchorOf[si]=a});
+    present.forEach(i=>{const s=v.seats[i],a=anchorOf[i];const sd=el('div','pk-seat'+(s.me?' me':'')+((s.folded||s.out)?' fold':'')+(i===v.toAct&&v.phase==='bet'?' turn':''));
+      sd.style.left=PKPOS[a][0]+'%';sd.style.top=PKPOS[a][1]+'%';
+      const panel=el('div','pk-panel');const nm=el('div','pk-nm');nm.textContent=(s.bot?'🤖 ':'')+s.name;
+      if(i===v.dealer)nm.append(el('span','pk-badge pk-d','D'));if(s.allin)nm.append(el('span','pk-badge pk-ai','ва-банк'));if(s.wonLast>0)nm.append(el('span','pk-badge pk-w','+'+s.wonLast));
+      const stk=el('div','pk-st','🪙 '+s.stack+(s.out?' · вылетел':''));
+      const hole=el('div','pk-hole');if(s.hole&&s.hole.length)for(const c of s.hole)hole.append(pkMiniCard(c,!c,s.me?26:22));
+      panel.append(nm,stk,hole);sd.append(panel);
+      if(s.bet>0)sd.append(el('div','pk-bet','🪙 '+s.bet));
+      table.append(sd)});
+    for(let a=0;a<9;a++){if(used[a])continue;const sd=el('div','pk-seat');sd.style.left=PKPOS[a][0]+'%';sd.style.top=PKPOS[a][1]+'%';sd.append(el('div','pk-empty','Сесть'));table.append(sd)}
+    b.append(table,buildStatus());const you=buildYou();if(you)b.append(you);b.append(buildActions(),buildLog(),buildCtl());
+  }
 })}
 function pkDo(act,amt){if(!PK)return;if(PK.host){pkAct(PK.mySeat,act,amt)}else{pkSend(PK.hostId,{t:'pka',tid:PK.tid,act,amt})}}
 
