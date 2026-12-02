@@ -2148,7 +2148,7 @@ function onDeal(msg){const d=msg.data;if(!d||typeof d!=='object'||!S||d.to!==myP
 function pvpHit(pe,dmg){dealSend(pe.peer,{t:'hit',dmg:Math.round(Math.min(150,dmg)),m:M.id});floatText(pe.x,pe.y-.9,Math.round(dmg),'#ff9a7a');emit(6,{x:pe.x,y:pe.y-.3,v:3,life:.5,size:2,color:'#7a1a14',type:'blood',g:6,vz:2,z:.4});sfx.hit(pe.x,pe.y)}
 
 // ================= АДМИН =================
-const ADMIN_HASH='166c4762bd3c43577439b884d4db0f7f9d0abd30270b277a37d066d7bdc1da8b';
+const ADMIN_HASH='835d6dc88b708bc646d6db82c853ef4182fabbd4a8de59c213f2b5ab3ae7d9be';
 async function shaHex(s){const h=await crypto.subtle.digest('SHA-256',enc.encode(s));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function adminEntry(b){b.append(el('div','sec','Админ-доступ'));
   if(S.admin){b.append(el('p','small','Вы администратор. Админ-панель — во вкладке «Админ».'));const r=el('div','startrow');r.append(btn('Открыть админ-панель',()=>openTab('admin'),'btn primary'),btn('Выйти из режима админа',()=>{S.admin=false;S.god=false;dirty=true;sendPresence();openTab('settings')}));b.append(r);return}
