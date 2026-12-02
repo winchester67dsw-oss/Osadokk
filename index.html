@@ -6145,16 +6145,21 @@ function pkEval7(cards){const rc={},sc={},bySuit={};for(const c of cards){rc[c.r
   return [0,...all.slice(0,5)]}
 function pkCmp(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x-y}return 0}
 const PKCAT=['старшая карта','пара','две пары','тройка','стрит','флеш','фулл-хаус','каре','стрит-флеш'];
-function pkHandName(cards){return PKCAT[pkEval7(cards)[0]]}
+function pkHandName(cards){const s=pkEval7(cards);if(s[0]===8&&s[1]===14)return 'флеш-рояль';return PKCAT[s[0]]}
 // лог стола: кто что делает
 function pkLog(text,kind){if(!PK)return;(PK.log||(PK.log=[])).push({t:text,k:kind||'act'});if(PK.log.length>80)PK.log.splice(0,PK.log.length-80)}
-// собирающиеся комбинации (дро) — до ривера
+// собирающиеся комбинации (дро) — только то, что реально улучшит текущую руку, до ривера
 function pkDraws(cards){const out=[];if(!cards||cards.length<2||cards.length>=7)return out;
-  const sc={};for(const c of cards)sc[c.s]=(sc[c.s]||0)+1;if(Object.values(sc).some(n=>n===4))out.push('флеш-дро');
-  const set=new Set(cards.map(c=>c.r));const r=[...set];if(set.has(14))r.push(1);const p=new Set(r);
-  let oesd=false,gut=false;for(let lo=1;lo<=11;lo++){let run=true;for(let k=0;k<4;k++)if(!p.has(lo+k)){run=false;break}if(run)oesd=true}
-  if(!oesd)for(let lo=1;lo<=10;lo++){let cnt=0;for(let k=0;k<5;k++)if(p.has(lo+k))cnt++;if(cnt===4)gut=true}
-  if(oesd)out.push('стрит-дро');else if(gut)out.push('неполный стрит-дро');return out}
+  const made=pkEval7(cards)[0];
+  const sc={};for(const c of cards)sc[c.s]=(sc[c.s]||0)+1;let fs=null;for(const s in sc)if(sc[s]===4)fs=s;
+  if(fs&&made<5)out.push('флеш-дро ('+fs+')'); // 4 к флешу, и флеша ещё нет
+  if(made<4){ // стрит-дро показываем, только если стрита ещё нет
+    const set=new Set(cards.map(c=>c.r));const base=[...set];if(set.has(14))base.push(1);const p=new Set(base);
+    let outs=0; // сколько РАЗНЫХ достоинств достраивают стрит
+    for(let cand=2;cand<=14;cand++){if(set.has(cand))continue;const pp=new Set(p);pp.add(cand);if(cand===14)pp.add(1);
+      let ok=false;for(let lo=1;lo<=10;lo++){let run=true;for(let k=0;k<5;k++)if(!pp.has(lo+k)){run=false;break}if(run){ok=true;break}}if(ok)outs++}
+    if(outs>=2)out.push('двусторонний стрит-дро');else if(outs===1)out.push('неполный стрит-дро (гатшот)');}
+  return out}
 // ---------- Оценка силы руки ботом: грубая прикидка выигрыша (мини Монте-Карло) ----------
 function pkEquity(hole,board,nOpp,trials){trials=trials||(nOpp<=1?160:100);const dead=new Set([...hole,...board].map(pkKey));const base=pkDeck().filter(c=>!dead.has(pkKey(c)));let win=0;
   for(let t=0;t<trials;t++){const d=base.slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
