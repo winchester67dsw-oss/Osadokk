@@ -5990,10 +5990,10 @@ function slotEval(line,lineBet){let base=null,n=0;for(const s of line){if(s==='�
 const SLOT={free:0,busy:false,bet:20};
 function slotWin(){openWin('Однорукий бандит',b=>{const st=el('style');st.textContent='.slm{background:linear-gradient(#3a2414,#1a0f08);border:3px solid #c8a048;border-radius:14px;padding:12px;text-align:center}.slm .rl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px auto;max-width:330px}.slm .rc{background:#f2e8d0;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;box-shadow:inset 0 0 10px rgba(0,0,0,.4)}.slm .rc span{color:#d89a00;text-shadow:0 0 3px rgba(120,60,0,.5);font-size:28px;line-height:44px;height:44px;transition:background .2s}.slm .rc span.win{background:rgba(255,200,60,.55);box-shadow:inset 0 0 0 2px #e8a020}.slm .res{font:700 16px var(--mono);color:#ffe08a;min-height:22px}.slm .pt{font:11px var(--mono);color:#c8b890;text-align:left;margin-top:8px}';b.append(st);
   const m=el('div','slm');const rl=el('div','rl');const cols=[];for(let i=0;i<SLOT_N;i++){const c=el('div','rc');for(let j=0;j<SLOT_N;j++)c.append(el('span','',slotPick()));rl.append(c);cols.push(c)}
-  const res=el('div','res',(SLOT.free?'Бесплатных вращений: '+SLOT.free:'Делайте ставку!')+' · Сегодня осталось: '+slotLeft()+'/'+SLOT_DAY);const bets=el('div','startrow');
+  const res=el('div','res',(SLOT.free?'Бесплатных вращений: '+SLOT.free:'Делайте ставку!'));const bets=el('div','startrow');
   const drawBets=()=>{bets.replaceChildren();for(const v of [20,40,100,400]){bets.append(btn(v+' кр.',()=>{SLOT.bet=v;drawBets()},SLOT.bet===v?'btn primary':'btn'))}};drawBets();
   const spinB=btn('🎰 Крутить',()=>spin(),'btn primary');
-  function spin(){if(SLOT.busy)return;if(slotLeft()<=0){res.textContent='На сегодня всё: не больше '+SLOT_DAY+' вращений в сутки. Новые — после 00:00 по Москве.';return}const free=SLOT.free>0;const bet=free?(SLOT.fbet||SLOT.bet):SLOT.bet;if(!free&&S.caps<bet){res.textContent='Не хватает крышек.';return}if(free)SLOT.free--;else S.caps-=bet;slotUse();updateHud();SLOT.busy=true;spinB.disabled=true;
+  function spin(){if(SLOT.busy)return;const free=SLOT.free>0;const bet=free?(SLOT.fbet||SLOT.bet):SLOT.bet;if(!free&&S.caps<bet){res.textContent='Не хватает крышек.';return}if(free)SLOT.free--;else S.caps-=bet;updateHud();SLOT.busy=true;spinB.disabled=true;
     for(const c of cols)for(const s of c.children)s.classList.remove('win');
     const fin=[];for(let i=0;i<SLOT_N;i++){const col=[];for(let j=0;j<SLOT_N;j++)col.push(slotPick());fin.push(col)}const t0=performance.now();sfx.click&&sfx.click();
     const tick=()=>{const t=performance.now()-t0;cols.forEach((c,i)=>{const stop=500+i*280;const sp=c.children;if(t<stop){for(const s of sp)s.textContent=slotPick()}else for(let j=0;j<SLOT_N;j++)sp[j].textContent=fin[i][j]});
@@ -6002,7 +6002,7 @@ function slotWin(){openWin('Однорукий бандит',b=>{const st=el('st
       const rad=fin.flat().filter(s=>s==='☢').length;let msg='';
       if(total>0){S.caps+=total;msg='Выигрыш: '+total+' крышек! ('+parts.join(', ')+')';log('🎰 '+msg,'good');if(total>=bet*15)zoneMsg('🎰 '+S.name+' сорвал(а) куш в баре: '+total+' крышек!',true)}
       if(rad>=3){const f=rad>=5?10:rad===4?6:3;if(!SLOT.free)SLOT.fbet=bet;SLOT.free+=f;msg+=(msg?' · ':'')+'☢ ×'+rad+': бесплатных вращений +'+f+'!';for(const c of cols)for(const s of c.children)if(s.textContent==='☢')s.classList.add('win')}
-      res.textContent=(msg||'Пусто. Ещё разок?')+' · Сегодня осталось: '+slotLeft()+'/'+SLOT_DAY;if(SLOT.free)res.textContent+=' · Бесплатных: '+SLOT.free;SLOT.busy=false;spinB.disabled=false;spinB.textContent=SLOT.free?'🎰 Бесплатное вращение':'🎰 Крутить';updateHud();dirty=true};requestAnimationFrame(tick)}
+      res.textContent=(msg||'Пусто. Ещё разок?');if(SLOT.free)res.textContent+=' · Бесплатных: '+SLOT.free;SLOT.busy=false;spinB.disabled=false;spinB.textContent=SLOT.free?'🎰 Бесплатное вращение':'🎰 Крутить';updateHud();dirty=true};requestAnimationFrame(tick)}
   m.append(el('div','sec','☢ ОДНОРУКИЙ БАНДИТ ☢'),rl,res,bets,spinB);
   const pt=el('div','pt');pt.innerHTML='4 ряда — 4 линии, ставка делится на них поровну. Выплата за 3 / 4 подряд слева (× ставка на линию):<br>'+SLOTSYM.filter(s=>s[2]).map(s=>s[0]+' '+s[2].join(' / ')).join(' &nbsp; ')+'<br>⭐ — джокер, заменяет любой символ. ☢ — 3 / 4 / 5+ в любом месте: 3 / 6 / 10 бесплатных вращений.';m.append(pt);b.append(m)})}
 playJuke=function(){slotWin()};
@@ -6885,11 +6885,7 @@ function profBtn(nm){const pid=profPid(nm);if(!pid)return null;const b=btn('📟
 {const _rc=renderChat;renderChat=function(){_rc();try{if(chatEl.hidden)return;for(const b of chatList.querySelectorAll('.m > b')){if(b._pb)continue;b._pb=1;const nm=b.textContent.replace(/: $/,'');if(nm==='Зона')continue;b.style.cursor='pointer';b.title='Открыть профиль';b.onclick=()=>{const pid=profPid(nm);if(!pid){log('Профиль «'+nm+'» не найден.','sys');return}if(S&&pid===S.pid)openTab('profile');else profileWin(pid,nm)}}}catch(e){}}}
 // ================= v40: БОЛЬНИЦА, ПОГОДА, КУСТЫ, УКРЫТИЯ, ПРИЦЕЛ, БАЛАНС ОРУЖИЯ, КПК =================
 
-// ---------- Тотализатор: не больше 20 вращений в сутки (сутки — по Москве, бесплатные вращения тоже считаются) ----------
-const SLOT_DAY=20;
-const slotDayKey=()=>Math.floor((Date.now()+3*3600e3)/864e5);
-function slotLeft(){if(!S)return 0;const k=slotDayKey();if(!S.slotD||S.slotD.d!==k)S.slotD={d:k,n:0};return Math.max(0,SLOT_DAY-S.slotD.n)}
-function slotUse(){slotLeft();S.slotD.n++;dirty=true}
+// ---------- Тотализатор: без лимита вращений ----------
 
 // ---------- Баланс оружия: у каждого ствола своя сильная сторона ----------
 // b — разброс от отдачи за выстрел (кучность очереди), w — износ (меньше 1 — надёжнее)
