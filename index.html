@@ -10468,6 +10468,14 @@ function tutTick(){if(!TUT.on||!TUT.box)return;if(!S||!M){tutStop();return}
   r.append(btn('Пройти обучение заново',()=>{closeWin();tutStart()}));box.append(r,el('p','muted small','Короткие подсказки по управлению, показателям, добыче и снаряжению.'));b.append(box)}}
 
 // ================= v76: ЗИМНИЙ ИВЕНТ «СНЕЖНЫЙ НАКАТ» =================
+// Локальная копия игры (localhost — проверка перед загрузкой на сайт) ничего не пишет в общую базу:
+// ни рейтинг, ни профили, ни присутствие онлайн. Читать можно. Чтобы всё-таки записать вручную: window.OSD_LIVE=true.
+if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&typeof loadMqtt==='function'){
+  // глушим publish у класса клиента — сразу для всех клиентов (облако, комната онлайна), в том числе уже созданных
+  const dry=c=>{let p=c&&Object.getPrototypeOf(c);while(p&&!Object.prototype.hasOwnProperty.call(p,'publish'))p=Object.getPrototypeOf(p);if(!p||p.__dry)return;const pub=p.publish;p.__dry=1;
+    p.publish=function(t,msg,o,cb){if(window.OSD_LIVE)return pub.call(this,t,msg,o,cb);if(typeof o==='function')cb=o;if(cb)setTimeout(()=>cb(),0);return this}};
+  const _lm=loadMqtt;loadMqtt=function(){return _lm.apply(this,arguments).then(m=>{if(!m||m.__dry)return m;const w=Object.create(m);w.__dry=1;w.connect=function(){const c=m.connect.apply(m,arguments);dry(c);return c};return w})};
+  try{if(typeof cloudP!=='undefined'&&cloudP)cloudP.then(cs=>cs.forEach(dry))}catch(e){}}
 // «Листопад» закрыт и лежит в архиве (уровень игрока сохраняется). Новый ивент: 50 уровней, 5 зимних мутантов,
 // новогодние предметы, ледяные ящики и мешки, комплект «Снежный накат» и 4 бесплатные аватарки.
 // Пока идёт ивент: на улице лежит и падает снег, костры горят в железных бочках, жители тепло одеты и стоят под навесами,
@@ -10901,6 +10909,41 @@ async function wAvaSet(k){if(!S)return;if(!S.pid)S.pid=Math.random().toString(36
 {const _iv=TABVIEW.inv;invView=TABVIEW.inv=function(b){_iv(b);try{if(!S)return;if(S.avaPre&&S.pid)AVA.ok.set(S.pid,WAVA(S.avaPre));const box=b.querySelector('.avabox');if(!box)return;const big=box.querySelector('img.avabig');if(S.avaPre&&big)big.src=WAVA(S.avaPre);
   const row=el('div','wava');row.append(el('div','muted small','❄ Бесплатные зимние аватарки (видны всем сразу, без проверки):'));for(let k=1;k<=4;k++){const im=document.createElement('img');im.src=WAVA(k);im.alt='Аватарка '+k;if(S.avaPre===k)im.className='on';im.onclick=()=>{wAvaSet(k).then(()=>openTab('inv'))};row.append(im)}
   if(S.avaPre)row.append(btn('Снять',()=>{wAvaSet(0).then(()=>openTab('inv'))}));box.after(row)}catch(e){}}}
+
+// ================= v77: АДМИН — ВСЕ ВЕЩИ ИГРЫ ПРЯМО В РЮКЗАКЕ =================
+// Только для администратора, вкладка «Рюкзак»: внизу — каталог всех вещей игры по разделам (оружие, броня, голова…) и поиск по названию;
+// «+1» / «+10» выдаёт вещь себе. У выбранной вещи — «🗑 Удалить 1» и «🗑 Удалить все» (надетое сначала снимается).
+const ADMCAT=[['weapon','Оружие',['weapon']],['body','Броня',['body']],['head','Голова',['head']],['face','Лицо',['face']],['hands','Руки',['hands']],['back','Спина',['back']],
+  ['light','Фонари',['light']],['art','Артефакты',['art']],['amulet','Амулеты',['amulet']],['ammo','Патроны',['ammo']],['use','Расходники',['use']],['res','Материалы',['res','junk','trophy']],
+  ['det','Детекторы и модули',['det','mod']],['quest','Сюжетные',['quest']]];
+let admBagCat='weapon',admBagQ='',admBagOpen=true;
+const admScroller=n=>{for(;n;n=n.parentElement)if(n.scrollHeight>n.clientHeight+4&&getComputedStyle(n).overflowY!=='visible')return n;return null};
+// перерисовать рюкзак, оставив прокрутку на месте
+function admReopen(){const h=document.querySelector('.admbag');const sc=admScroller(h);const top=sc?sc.scrollTop:0;openTab('bag');const s2=admScroller(document.querySelector('.admbag'));if(s2)s2.scrollTop=top}
+function admTake(id,all){const it=ITEMS[id];if(!it||!S.inv[id])return;const q=all?S.inv[id]:1;
+  if(all||freeQty(id)<1){for(const [k,v] of Object.entries(S.eq)){if(k==='active'||k==='lastGun')continue;if(v===id)S.eq[k]=null;else if(Array.isArray(v)&&v.includes(id))S.eq[k]=v.map(x=>x===id?null:x)}}
+  S.inv[id]-=q;if(S.inv[id]<=0){delete S.inv[id];if(BAG.sel===id)BAG.sel=null;if(invSel===id)invSel=null}statCache=null;dirty=true;try{saveLocal()}catch(e){}try{updateHud()}catch(e){}log('🗑 Удалено: '+it.n+(q>1?' ×'+q:''),'sys')}
+function admBagBox(){const box=el('div','admbag');const head=el('button','admhead',(admBagOpen?'▾':'▸')+' 🛠 Все вещи игры (админ)');head.onclick=()=>{admBagOpen=!admBagOpen;admReopen()};box.append(head);if(!admBagOpen)return box;
+  const si=document.createElement('input');si.type='text';si.placeholder='Поиск по названию: например, АК, бинт, шлем';si.value=admBagQ;si.className='admq';box.append(si);
+  const cb=el('div','cats');const mark=()=>cb.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',!admBagQ.trim()&&y.dataset.k===admBagCat));
+  for(const [k,n] of ADMCAT){const x=el('button',null,n);x.dataset.k=k;x.onclick=()=>{admBagCat=k;admBagQ='';si.value='';mark();fill()};cb.append(x)}box.append(cb);mark();
+  const note=el('div','muted small');const list=el('div','bagg admlist');box.append(note,list);
+  const fill=()=>{list.replaceChildren();const q=admBagQ.trim().toLowerCase();const kinds=(ADMCAT.find(c=>c[0]===admBagCat)||ADMCAT[0])[2];
+    const ids=Object.keys(ITEMS).filter(id=>q?ITEMS[id].n.toLowerCase().includes(q):kinds.includes(ITEMS[id].k)).sort((a,b)=>ITEMS[a].n.localeCompare(ITEMS[b].n,'ru'));
+    note.textContent=(q?'Найдено: ':'Вещей в разделе: ')+ids.length+' · «+1» — выдать себе'+(ids.length>120?' (показаны первые 120 — уточните поиск)':'');
+    for(const id of ids.slice(0,120)){const it=ITEMS[id];const n=it.k==='ammo'?100:['res','use','junk','trophy'].includes(it.k)?10:1;const card=el('div','admcard');card.style.borderBottom='3px solid '+((RAR[it.r|0]||[])[1]||'#4a3c28');
+      card.append(iconCanvas(id,44),el('span',null,it.n));if(S.inv[id])card.append(el('span','q','×'+S.inv[id]));const bt=el('div','admbt');
+      const give=k=>{add(id,k);statCache=null;try{saveLocal()}catch(e){}log('🛠 Выдано: '+it.n+(k>1?' ×'+k:''),'good');admReopen()};
+      bt.append(btn('+1',()=>give(1)));if(n>1)bt.append(btn('+'+n,()=>give(n)));card.append(bt);list.append(card)}};
+  si.oninput=()=>{admBagQ=si.value;mark();fill()};fill();return box}
+{const _bv=TABVIEW.bag;TABVIEW.bag=function(b){_bv(b);try{if(!isAdm())return;
+  const id=BAG.sel;const a=b.querySelector('.bagd .acts');if(a&&id&&S.inv[id]){a.append(btn('🗑 Удалить 1',()=>{admTake(id,false);admReopen()}));
+    if(S.inv[id]>1||eqSlotsOf(id).length)a.append(btn('🗑 Удалить все ('+S.inv[id]+')',()=>{if(confirm('Удалить «'+ITEMS[id].n+'» ×'+S.inv[id]+'? Надетое будет снято.')){admTake(id,true);admReopen()}}))}
+  b.append(admBagBox())}catch(e){console.error(e)}}}
+{const st=document.createElement('style');st.textContent='.admbag{margin-top:14px;padding-top:10px;border-top:1px solid #4a3c28}.admbag .admhead{all:unset;cursor:pointer;font-weight:700;color:#ffd27a;display:block;padding:4px 0}'+
+  '.admbag .admq{width:100%;max-width:420px;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:9px 11px;color:var(--fg);font:inherit;margin:6px 0 8px}.admbag .cats{flex-wrap:wrap;margin-bottom:6px}'+
+  '.admlist .admcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:9px;border:1px solid #4a3c28;background:rgba(30,24,16,.75);color:#ebe1cc;font:11px var(--sans,sans-serif);min-height:92px;text-align:center}'+
+  '.admlist .q{position:absolute;top:3px;right:5px;font:700 11px var(--mono);color:#f2b65c}.admbt{display:flex;gap:4px;margin-top:auto}.admbt .btn{padding:3px 9px;font-size:12px;min-height:0}';document.head.append(st)}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
