@@ -10944,6 +10944,218 @@ function admBagBox(){const box=el('div','admbag');const head=el('button','admhea
   '.admbag .admq{width:100%;max-width:420px;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:9px 11px;color:var(--fg);font:inherit;margin:6px 0 8px}.admbag .cats{flex-wrap:wrap;margin-bottom:6px}'+
   '.admlist .admcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:9px;border:1px solid #4a3c28;background:rgba(30,24,16,.75);color:#ebe1cc;font:11px var(--sans,sans-serif);min-height:92px;text-align:center}'+
   '.admlist .q{position:absolute;top:3px;right:5px;font:700 11px var(--mono);color:#f2b65c}.admbt{display:flex;gap:4px;margin-top:auto}.admbt .btn{padding:3px 9px;font-size:12px;min-height:0}';document.head.append(st)}
+// ================= v78: ОБНУЛЕНИЕ АККАУНТОВ (04.12.2026) И НАДЁЖНОЕ ХРАНЕНИЕ =================
+// Все старые аккаунты убраны, остался только Архив07Рус. Аккаунты теперь лежат в новом разделе облака (acc2),
+// поэтому старые копии, если их где-то ещё отправит устаревшая версия игры, больше не подхватываются.
+// Полная копия базы до обнуления — backup/osadok-backup-2026-12-04.json в папке игры.
+const ACC_KEEP=['архив07рус'],ACC_NS='osadok/v1/acc2/',REG_P='osadok/v1/reg/';
+(function(){const F='osadok_wipe_20261204';try{if(localStorage.getItem(F))return;
+  for(const k of Object.keys(localStorage)){if(k.startsWith('osadok_save_')&&k!==LS&&!ACC_KEEP.includes(k.slice(12)))localStorage.removeItem(k)}
+  const a=accounts();for(const k of Object.keys(a))if(!ACC_KEEP.includes(k))delete a[k];setAccounts(a);
+  const s=JSON.parse(localStorage.getItem('osadok_session')||'null');if(s&&!ACC_KEEP.includes(String(s.login||'').toLowerCase()))localStorage.removeItem('osadok_session');
+  localStorage.setItem(F,'1')}catch(e){}})();
+accTopic=async function(login){return ACC_NS+(await sha('osadok-account:'+login.toLowerCase())).replace(/[^A-Za-z0-9]/g,'').slice(0,40)};
+// ---- реестр аккаунтов: логин, имя персонажа, уровень, когда создан и когда заходил (виден админу). Пароли не хранятся нигде.
+async function regPut(){if(!ACC.login||!ACC.topic||!S)return;try{if(!S.regAt){S.regAt=Date.now();dirty=true}
+  await cloudPut(REG_P+ACC.topic.split('/').pop(),{v:1,at:Date.now(),ct:'1',l:ACC.login,n:String(S.name||'').slice(0,16),lv:S.lvl|0,c:S.regAt})}catch(e){}}
+{const _as=afterStart;afterStart=async function(){const r=await _as.apply(this,arguments);regPut();return r}}
+setInterval(()=>{if(S&&ACC.login&&!document.hidden)regPut()},10*60*1000);
+// ---- хранитель: раз в 6 часов на каждом устройстве сверяет копии аккаунтов на обоих серверах и дописывает недостающие/устаревшие.
+// Бесплатные серверы иногда стирают сохранённое — пока хоть у одного осталась копия, аккаунт восстановится.
+async function cloudScan(prefixes,wait){const cs=await cloud();const got=new Map(),hs=[];
+  cs.forEach((c,i)=>{const h=(tp,buf)=>{if(!prefixes.some(p=>tp.startsWith(p)))return;const s=dec.decode(buf);if(!s)return;let at=0;try{at=+JSON.parse(s).at||0}catch(e){return}
+    let g=got.get(tp);if(!g){g={s:null,at:-1,b:{}};got.set(tp,g)}g.b[i]=at;if(at>g.at){g.at=at;g.s=s}};hs.push([c,h]);c.on('message',h);
+    const sub=()=>{for(const p of prefixes)c.subscribe(p+'#',{qos:0})};c.connected?sub():c.once('connect',sub)});
+  await new Promise(r=>setTimeout(r,wait||10000));for(const [c,h] of hs){c.removeListener('message',h);for(const p of prefixes)try{c.unsubscribe(p+'#')}catch(e){}}return {cs,got}}
+async function accKeeper(force){try{const last=+localStorage.getItem('osadok_keeper')||0;if(!force&&Date.now()-last<6*3600e3)return null;localStorage.setItem('osadok_keeper',String(Date.now()));
+  const {cs,got}=await cloudScan([ACC_NS,REG_P],10000);let fixed=0;
+  for(const [tp,g] of got){if(!g.s)continue;cs.forEach((c,i)=>{if(c.connected&&(g.b[i]==null||g.b[i]<g.at)){c.publish(tp,g.s,{retain:true,qos:1});fixed++}})}
+  return {topics:got.size,fixed}}catch(e){return null}}
+setTimeout(()=>{if(!inClaude())accKeeper()},30000+Math.random()*30000);
+// ---- админ: список аккаунтов, резервная копия всей базы и восстановление из файла
+function admDl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function admAccList(q){q.replaceChildren(el('p','muted small','Собираю список с серверов… (10 секунд)'));const {got}=await cloudScan([ACC_NS,REG_P],10000);
+  const regs=[...got].filter(([t])=>t.startsWith(REG_P)).map(([t,g])=>{let d={};try{d=JSON.parse(g.s)}catch(e){}return {k:t.slice(REG_P.length),...d}});
+  const accs=new Set([...got.keys()].filter(t=>t.startsWith(ACC_NS)).map(t=>t.slice(ACC_NS.length)));
+  const fmt=t=>t?new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+  q.replaceChildren(el('p','small','Аккаунтов в облаке: '+accs.size+' · в списке логинов: '+regs.length+'. Пароли не хранятся нигде — их знает только сам игрок.'));
+  const l=el('div','list');for(const r of regs.sort((a,b)=>(b.at||0)-(a.at||0))){const row=el('div','row');const gw=el('div','grow');
+    gw.append(el('div','t',r.l||'?'),el('div','s','персонаж: '+(r.n||'—')+' · ур. '+(r.lv|0)+' · создан '+fmt(r.c)+' · заходил '+fmt(r.at)+(accs.has(r.k)?'':' · ⚠ сохранения в облаке нет')));row.append(gw);l.append(row)}
+  const noReg=[...accs].filter(k=>!regs.some(r=>r.k===k)).length;if(noReg)l.append(el('p','muted small','Ещё аккаунтов без записи в списке: '+noReg+' (логин появится, когда игрок зайдёт в игру).'));q.append(l)}
+async function admBackup(q){q.replaceChildren(el('p','muted small','Скачиваю всю базу с серверов… (15 секунд)'));const {got}=await cloudScan(['osadok/'],15000);const topics={};for(const [t,g] of got)if(g.s)topics[t]=g.s;
+  const d=new Date().toISOString().slice(0,10);admDl('osadok-backup-'+d+'.json',JSON.stringify({v:2,at:Date.now(),topics}));q.replaceChildren(el('p','small','Готово: '+Object.keys(topics).length+' записей сохранено в файл osadok-backup-'+d+'.json.'))}
+function admRestore(q){const fi=document.createElement('input');fi.type='file';fi.accept='.json,application/json';fi.onchange=async()=>{const f=fi.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(e){q.replaceChildren(el('p','bad','Файл не читается.'));return}
+    const T={};for(const [t,v] of Object.entries(j.topics||{})){const ss=typeof v==='string'?[v]:Object.values(v);let best=null,ba=-1;for(const s of ss){let at=0;try{at=+JSON.parse(s).at||0}catch(e){continue}if(at>ba){ba=at;best=s}}if(best)T[t]={s:best,at:ba}}
+    if(!confirm('Восстановить из файла '+Object.keys(T).length+' записей? Записи, которые на серверах новее, останутся как есть.'))return;
+    q.replaceChildren(el('p','muted small','Сверяю с серверами…'));const {cs,got}=await cloudScan(['osadok/'],12000);let n=0;
+    for(const [t,v] of Object.entries(T))cs.forEach((c,i)=>{const g=got.get(t);const cur=g&&g.b[i];if(c.connected&&(cur==null||cur<v.at)){c.publish(t,v.s,{retain:true,qos:1});n++}});
+    q.replaceChildren(el('p','small','Восстановлено записей: '+n+'.'))};fi.click()}
+if(typeof TABVIEW.admin==='function'){const _av=TABVIEW.admin;TABVIEW.admin=b=>{if(!S||!S.admin){_av(b);return}const sec=el('div');sec.append(el('div','sec','💾 Аккаунты игроков и резервная копия'));const q=el('div');
+  sec.append(btn('Список аккаунтов',()=>admAccList(q),'btn primary'),btn('Скачать резервную копию базы',()=>admBackup(q),'btn'),btn('Восстановить из файла',()=>admRestore(q),'btn'),
+    btn('Проверить копии на серверах',async()=>{q.replaceChildren(el('p','muted small','Сверяю копии аккаунтов… (10 секунд)'));const r=await accKeeper(true);q.replaceChildren(el('p','small',r?'Проверено записей: '+r.topics+', дописано копий: '+r.fixed+'.':'Не удалось связаться с серверами.'))},'btn'),q);b.append(sec);_av(b)}}
+// ================= v79: НОВОГОДНЯЯ ЁЛКА НА ПЛОЩАДИ РЖАВОГО КОЛОКОЛА =================
+// Стоит рядом с местом появления новичков (клетка 26,12), пока идёт «Снежный накат». E у ёлки — окно ёлки:
+// каждый может повесить до 5 светящихся игрушек (видны всем) и оставить под ёлкой до 3 подарков — конкретному игроку или любому.
+const XT={m:'hub',x:26,y:12,cx:26.5,cy:12.7},XT_T='osadok/v1/xtree/',XT_MAX=5,XT_GMAX=3;
+const XTREE={orn:new Map(),gifts:new Map(),claims:new Map(),ver:1,sub:false};
+const XORN_T=[['ball','Шар'],['star','Звезда'],['icicle','Сосулька'],['bell','Колокольчик'],['candy','Леденец']];
+const XORN_C=[['#ff4a4a','красная'],['#ffcc33','золотая'],['#4aa8ff','синяя'],['#4ae07a','зелёная'],['#c47aff','фиолетовая'],['#eef4ff','серебряная']];
+const xtHere=()=>WIN.on&&M&&M.id===XT.m&&!M.interior;
+async function xtSub(){if(XTREE.sub||inClaude())return;XTREE.sub=true;try{const cs=await cloud();for(const c of cs){
+  c.on('message',(tp,buf)=>{if(!tp.startsWith(XT_T))return;const parts=tp.slice(XT_T.length).split('/');let d=null;if(buf&&buf.length){try{d=JSON.parse(dec.decode(buf))}catch(e){return}}xtApply(parts,d)});
+  const sub=()=>c.subscribe(XT_T+'#',{qos:0});c.connected?sub():c.once('connect',sub)}}catch(e){XTREE.sub=false}}
+function xtApply(parts,d){const [k,a,b]=parts;
+  if(k==='o'){if(!d||!Array.isArray(d.o))XTREE.orn.delete(a);else{const o=d.o.filter(x=>Array.isArray(x)&&x.length>=4).slice(0,XT_MAX).map(([u,v,t,c])=>[Math.max(-1,Math.min(1,+u||0)),Math.max(0,Math.min(1,+v||0)),XORN_T.some(z=>z[0]===t)?t:'ball',XORN_C.some(z=>z[0]===c)?c:'#ff4a4a']);
+    const old=XTREE.orn.get(a);if(!old||(old.at||0)<=(d.at||0))XTREE.orn.set(a,{n:cleanText(String(d.n||''),16)||'Выживший',o,at:d.at||0})}}
+  else if(k==='g'){if(!d||!d.i)XTREE.gifts.delete(a);else XTREE.gifts.set(a,{id:a,f:cleanText(String(d.f||''),16),fp:String(d.fp||''),to:cleanText(String(d.to||''),16),i:d.i,c:Math.max(0,d.c|0),msg:cleanText(String(d.msg||''),80),at:d.at||0})}
+  else if(k==='c'&&a&&b){let m=XTREE.claims.get(a);if(!m){m=new Map();XTREE.claims.set(a,m)}if(d)m.set(b,{at:d.at||0,n:cleanText(String(d.n||''),16)});else m.delete(b)}
+  XTREE.ver++}
+async function xtPublish(sub,pkt){XT_T&&xtApply(sub.split('/'),pkt);if(pkt)return cloudPut(XT_T+sub,pkt);const cs=await cloud();for(const c of cs){const go=()=>c.publish(XT_T+sub,'',{retain:true,qos:1});c.connected?go():c.once('connect',go)}}
+{const _as=afterStart;afterStart=async function(){const r=await _as.apply(this,arguments);xtSub();return r}}
+{const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);try{xtSub()}catch(e){}return r}}
+// ёлка — препятствие
+{const _st=solidTile;solidTile=function(x,y){if(x===XT.x&&y===XT.y&&xtHere())return true;return _st(x,y)}}
+// ---------- рисунок ёлки (2D): X,Y — низ ствола, H — высота в пикселях ----------
+const xtHalf=v=>{const tier=Math.min(3,Math.floor(v*4)),f=v*4-tier;return (1-v)*.4+(1-f)*.07*(1-v)};
+function xtOrnPos(X,Y,H,u,v){const th=H*.12,ch=H*.8;return [X+u*xtHalf(v)*H*.92,Y-th-v*ch]}
+function xtDrawOrn(c,x,y,t,col,s,tw){c.save();c.shadowColor=col;c.shadowBlur=8*s*tw;c.fillStyle=col;c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.6*s;
+  if(t==='star'){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=(i%2?1.4:3.2)*s;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath();c.fill()}
+  else if(t==='icicle'){c.beginPath();c.moveTo(x-1.4*s,y-2*s);c.lineTo(x+1.4*s,y-2*s);c.lineTo(x,y+4.5*s);c.closePath();c.fill()}
+  else if(t==='bell'){c.beginPath();c.moveTo(x-2.4*s,y+2*s);c.quadraticCurveTo(x-2.2*s,y-2.6*s,x,y-2.6*s);c.quadraticCurveTo(x+2.2*s,y-2.6*s,x+2.4*s,y+2*s);c.closePath();c.fill();c.beginPath();c.arc(x,y+2.4*s,.8*s,0,7);c.fill()}
+  else if(t==='candy'){c.lineWidth=1.3*s;c.strokeStyle=col;c.beginPath();c.moveTo(x+1*s,y+3.5*s);c.lineTo(x+1*s,y-1*s);c.arc(x-.2*s,y-1*s,1.2*s,0,Math.PI,true);c.stroke();c.shadowBlur=0;c.strokeStyle='#fff';c.lineWidth=.5*s;for(let i=0;i<3;i++){c.beginPath();c.moveTo(x+.4*s,y+i*1.3*s);c.lineTo(x+1.6*s,y+i*1.3*s-.6*s);c.stroke()}}
+  else{c.beginPath();c.arc(x,y,2.4*s,0,7);c.fill();c.shadowBlur=0;c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(x-.8*s,y-.8*s,.7*s,0,7);c.fill()}c.restore()}
+function xtDrawTree(c,X,Y,H,tm,opts={}){const th=H*.12,ch=H*.8,s=opts.s||1;
+  c.save();c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(X,Y,H*.34,H*.07,0,0,7);c.fill();
+  c.fillStyle='#5a3a22';c.fillRect(X-H*.04,Y-th-2,H*.08,th+2);
+  for(let i=0;i<4;i++){const v0=i/4,v1=(i+1)/4+.05,yb=Y-th-v0*ch,yt=Y-th-Math.min(1,v1)*ch,w=xtHalf(v0)*H+H*.03;
+    const g=c.createLinearGradient(X-w,0,X+w,0);g.addColorStop(0,'#1e4a2c');g.addColorStop(.5,'#2e6a3e');g.addColorStop(1,'#163a22');c.fillStyle=g;
+    c.beginPath();c.moveTo(X-w,yb);for(let k=0;k<=6;k++){const xx=X-w+k*w/3;c.lineTo(xx,yb+(k%2?H*.025:0))}c.lineTo(X,yt);c.closePath();c.fill();
+    if(WIN.on){c.fillStyle='rgba(235,242,250,.85)';c.beginPath();c.moveTo(X-w,yb);for(let k=0;k<=6;k++){c.lineTo(X-w+k*w/3,yb+(k%2?H*.025:0))}c.lineTo(X+w*.7,yb-H*.035);c.quadraticCurveTo(X,yb-H*.06,X-w*.7,yb-H*.035);c.closePath();c.fill()}}
+  // гирлянда
+  c.lineWidth=.6*s;for(let i=0;i<3;i++){const v=.18+i*.26;const [x0,y0]=xtOrnPos(X,Y,H,-1,v),[x1,y1]=xtOrnPos(X,Y,H,1,v+.08);c.strokeStyle='rgba(60,40,20,.6)';c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(X,(y0+y1)/2+H*.06,x1,y1);c.stroke();
+    for(let k=1;k<8;k++){const q=k/8,xx=(1-q)*(1-q)*x0+2*(1-q)*q*X+q*q*x1,yy=(1-q)*(1-q)*y0+2*(1-q)*q*((y0+y1)/2+H*.06)+q*q*y1;const on=(Math.floor(tm/400)+k+i)%3===0;c.fillStyle=on?['#ffe680','#ff8080','#80d0ff'][(k+i)%3]:'rgba(255,240,200,.35)';c.save();if(on){c.shadowColor=c.fillStyle;c.shadowBlur=6*s}c.beginPath();c.arc(xx,yy,1.1*s,0,7);c.fill();c.restore()}}
+  // звезда на макушке
+  xtDrawOrn(c,X,Y-th-ch-H*.02,'star',tm,'#ffd84a',s*1.6,1+.3*Math.sin(tm/300));
+  // игрушки игроков
+  let i=0;for(const [pid,r] of XTREE.orn)for(const [u,v,t,col] of r.o){i++;const [x,y]=xtOrnPos(X,Y,H,u,v);const tw=.6+.4*Math.sin(tm/350+i*1.7+(pid.charCodeAt(0)||0));xtDrawOrn(c,x,y,t,col,s,tw);if(opts.mine&&pid===S.pid){c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=.8;c.beginPath();c.arc(x,y,4.6*s,0,7);c.stroke()}}
+  // подарки у подножия
+  const n=Math.min(8,XTREE.gifts.size);const cols=['#d83a3a','#3a7ad8','#e8b83a','#3ab86a','#b84ad8'];for(let k=0;k<n;k++){const gx=X+(k%2?1:-1)*(H*.12+Math.floor(k/2)*H*.07),gy=Y+H*.01+(k%3)*H*.012,w=H*.07;
+    c.fillStyle=cols[k%5];c.fillRect(gx-w/2,gy-w,w,w);c.fillStyle='#f4ead0';c.fillRect(gx-w*.08,gy-w,w*.16,w);c.fillRect(gx-w/2,gy-w*.58,w,w*.16)}
+  c.restore()}
+// ---------- мир 2D: ёлка рисуется в слое земли и ещё раз поверх игрока, если он стоит за ней ----------
+const XT_H=108;
+{const _dt=drawTilesCached;drawTilesCached=function(c,x0,y0,x1,y1,t){_dt(c,x0,y0,x1,y1,t);try{if(xtHere())xtDrawTree(c,XT.cx*T,XT.cy*T,XT_H,now)}catch(e){}}}
+{const _af=drawAutumnFx;drawAutumnFx=function(c){try{if(xtHere()&&S){const X=XT.cx*T,Y=XT.cy*T;if(P.y<XT.cy&&Math.abs(P.x-XT.cx)<1.4&&P.y>XT.cy-3.6){c.save();c.globalAlpha=.85;xtDrawTree(c,X,Y,XT_H,now);c.restore()}
+    }}catch(e){}return _af(c)}}
+// свечение игрушек и гирлянды поверх ночной темноты + подсказка
+function xtGlow(c,X,Y,H,tm){const th=H*.12,ch=H*.8;c.save();c.globalCompositeOperation='lighter';
+  const halo=(x,y,r,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
+  halo(X,Y-th-ch*.45,H*.75,'rgba(255,200,120,.22)',1);
+  for(let i=0;i<3;i++){const v=.18+i*.26;const [x0,y0]=xtOrnPos(X,Y,H,-1,v),[x1,y1]=xtOrnPos(X,Y,H,1,v+.08);for(let k=1;k<8;k++){if((Math.floor(tm/400)+k+i)%3)continue;const q=k/8,xx=(1-q)*(1-q)*x0+2*(1-q)*q*X+q*q*x1,yy=(1-q)*(1-q)*y0+2*(1-q)*q*((y0+y1)/2+H*.06)+q*q*y1;halo(xx,yy,6,['#ffe680','#ff8080','#80d0ff'][(k+i)%3],.9)}}
+  halo(X,Y-th-ch-H*.02,16,'#ffd84a',.8+.2*Math.sin(tm/300));
+  let i=0;for(const [pid,r] of XTREE.orn)for(const [u,v,t,col] of r.o){i++;const [x,y]=xtOrnPos(X,Y,H,u,v);const tw=.6+.4*Math.sin(tm/350+i*1.7+(pid.charCodeAt(0)||0));halo(x,y,9,col,.55+.45*tw)}
+  c.globalAlpha=1;c.globalCompositeOperation='source-over';
+  xtDrawOrn(c,X,Y-th-ch-H*.02,'star',tm,'#ffd84a',1.6,1);i=0;for(const [pid,r] of XTREE.orn)for(const [u,v,t,col] of r.o){i++;const [x,y]=xtOrnPos(X,Y,H,u,v);c.globalAlpha=.75;xtDrawOrn(c,x,y,t,col,1,1)}c.restore()}
+{const _nt=nvgTint;nvgTint=function(c,W,H){const r=_nt.apply(this,arguments);try{if(xtHere()&&S&&!(typeof B3!=='undefined'&&B3&&B3.on)){const X=XT.cx*T,Y=XT.cy*T;const cyc=timeLock==='day'?.5:timeLock==='night'?0:(typeof realCyc==='function'?realCyc():(Date.now()/1000%5760)/5760);if(darkLevel(cyc)>.15)xtGlow(c,X,Y,XT_H,now);
+    if(Math.hypot(P.x-XT.cx,P.y-XT.cy)<2.6){label(c,X,Y-XT_H*.98-6,(coarse()?'ДЕЛО':'E')+' — украсить ёлку'+(XTREE.gifts.size?' · 🎁 '+XTREE.gifts.size:''),'#ffe9a8')}}}catch(e){}return r}}
+{const _in=interact;interact=function(){if(!paused&&S&&xtHere()&&Math.hypot(P.x-XT.cx,P.y-XT.cy)<2.4){xtWin();return}return _in.apply(this,arguments)}}
+// ---------- мир 3D ----------
+const XT3={tree:null,orn:null,ver:-1,mats:[]};
+if(typeof build3DMap==='function'){const _bm=build3DMap;build3DMap=function(m){_bm(m);XT3.tree=null;XT3.ver=-1;if(!WIN.on||m.id!==XT.m||m.interior||typeof WORLD==='undefined')return;try{
+  const g=new THREE.Group();g.position.set(XT.cx,0,XT.cy);const tr=mesh3(gCyl(.12,.15,.5,8),mat3('#5a3a22'));tr.position.y=.25;g.add(tr);
+  const green=mat3('#2a5a36'),snowm=mat3('#e4ecf4');for(let i=0;i<4;i++){const r=1.05-i*.22,h=.9-i*.08,y=.45+i*.55;const cone=new THREE.Mesh(new THREE.ConeGeometry(r,h,10),green);cone.position.y=y+h/2;cone.castShadow=true;g.add(cone);
+    const sn=new THREE.Mesh(new THREE.ConeGeometry(r*.55,h*.45,10),snowm);sn.position.y=y+h*.78;g.add(sn)}
+  const star=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),new THREE.MeshBasicMaterial({color:'#ffd84a'}));star.position.y=2.95;star.name='xstar';g.add(star);
+  try{const pl=new THREE.PointLight('#ffd08a',1.2,6,2);pl.position.y=1.6;g.add(pl)}catch(e){}
+  XT3.orn=new THREE.Group();g.add(XT3.orn);WORLD.add(g);XT3.tree=g;if(B3&&B3.hgt)B3.hgt[XT.y*m.w+XT.x]=2.8}catch(e){console.error(e)}}}
+function xt3Orn(){const G=XT3.orn;for(const ch of [...G.children]){G.remove(ch);if(ch.geometry)ch.geometry.dispose()}XT3.mats=[];let i=0;
+  for(const [pid,r] of XTREE.orn)for(const [u,v,t,col] of r.o){i++;const y=.55+v*2.15,rad=(1-v)*.98+.06,a=u*Math.PI+(hash2(i,pid.length)>.5?Math.PI:0);
+    const geo=t==='star'?new THREE.OctahedronGeometry(.07,0):t==='icicle'?new THREE.ConeGeometry(.035,.16,6):t==='bell'?new THREE.ConeGeometry(.06,.09,8):new THREE.SphereGeometry(.06,10,8);
+    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col}));m.position.set(Math.sin(a)*rad,y,Math.cos(a)*rad);if(t==='icicle')m.rotation.x=Math.PI;G.add(m);
+    const halo=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.copy(m.position);G.add(halo);XT3.mats.push([halo.material,i])}
+  const n=Math.min(8,XTREE.gifts.size),cols=['#d83a3a','#3a7ad8','#e8b83a','#3ab86a','#b84ad8'];for(let k=0;k<n;k++){const a=k/8*Math.PI*2+.4,b=new THREE.Mesh(new THREE.BoxGeometry(.22,.2,.22),mat3(cols[k%5]));b.position.set(Math.sin(a)*1.05,.1,Math.cos(a)*1.05);b.rotation.y=a;G.add(b)}}
+if(typeof sync3==='function'){const _s3=sync3;sync3=function(dt,t){_s3(dt,t);try{if(!XT3.tree||!XT3.tree.parent)return;if(XT3.ver!==XTREE.ver){XT3.ver=XTREE.ver;xt3Orn()}
+  for(const [m,i] of XT3.mats)m.opacity=.18+.3*(.5+.5*Math.sin(t*2.6+i*1.7));const st=XT3.tree.getObjectByName('xstar');if(st)st.rotation.y=t}catch(e){}}}
+// ---------- окно ёлки ----------
+let xtSel={t:'ball',c:'#ff4a4a'};
+function xtMine(){const r=XTREE.orn.get(S.pid);return r?r.o.slice():[]}
+async function xtSaveMine(list){if(!S.pid){S.pid=Math.random().toString(36).slice(2,12);dirty=true}try{await xtPublish('o/'+S.pid,{v:1,at:Date.now(),ct:'1',n:S.name,o:list})}catch(e){log('Не удалось связаться с сервером — игрушка повесится, когда появится связь.','bad')}}
+function xtCanGet(g){return g&&g.fp!==S.pid&&(!g.to||g.to.toLowerCase()===String(S.name).toLowerCase())}
+async function xtOpen(gid,back){const g=XTREE.gifts.get(gid);if(!g)return;if(!back&&!xtCanGet(g)){log('Этот подарок не для вас.','bad');return}
+  const me=S.pid;try{await xtPublish('c/'+gid+'/'+me,{v:1,at:Date.now(),ct:'1',n:S.name})}catch(e){log('Нет связи с сервером. Попробуйте ещё раз.','bad');return}
+  await new Promise(r=>setTimeout(r,2500));const cl=[...(XTREE.claims.get(gid)||new Map())].sort((a,b)=>a[1].at-b[1].at||(a[0]<b[0]?-1:1));
+  if(!XTREE.gifts.has(gid)||!cl.length||cl[0][0]!==me){const w=cl[0]&&cl[0][0]!==me?cl[0][1].n:'кто-то';log('🎁 Этот подарок уже забрал(а) '+w+'.','bad');xtPublish('c/'+gid+'/'+me,null).catch(()=>{});return}
+  for(const [id,q] of Object.entries(g.i||{}))if(ITEMS[id])add(id,Math.max(1,q|0));S.caps+=g.c|0;statCache=null;dirty=true;try{saveLocal()}catch(e){}
+  xtPublish('g/'+gid,null).catch(()=>{});setTimeout(()=>xtPublish('c/'+gid+'/'+me,null).catch(()=>{}),4000);
+  const what=Object.entries(g.i||{}).map(([id,q])=>(ITEMS[id]?ITEMS[id].n:id)+(q>1?' ×'+q:'')).concat(g.c?[g.c+' крышек']:[]).join(', ');
+  log(back?'🎁 Вы забрали свой подарок обратно: '+what:'🎁 Подарок от '+g.f+': '+what+(g.msg?' · «'+g.msg+'»':''),'good');try{sfx.level()}catch(e){}}
+async function xtGive(id,q,caps,to,msg){const it=ITEMS[id];q=Math.max(0,q|0);caps=Math.max(0,caps|0);
+  if(!id&&!caps){log('Положите в подарок вещь или крышки.','bad');return false}
+  if(id&&(!it||it.k==='quest'||q<1||freeQty(id)<q)){log('Столько свободных «'+(it?it.n:id)+'» нет (надетое не дарится).','bad');return false}
+  if(caps>S.caps){log('Не хватает крышек.','bad');return false}
+  if([...XTREE.gifts.values()].filter(g=>g.fp===S.pid).length>=XT_GMAX){log('Под ёлкой уже лежат '+XT_GMAX+' ваших подарка — подождите, пока их заберут.','bad');return false}
+  if(!S.pid){S.pid=Math.random().toString(36).slice(2,12);dirty=true}const gid=rid()+rid();const i=id?{[id]:q}:{};
+  if(id)take(id,q);S.caps-=caps;statCache=null;dirty=true;
+  try{await xtPublish('g/'+gid,{v:1,at:Date.now(),ct:'1',f:S.name,fp:S.pid,to:String(to||'').trim().slice(0,16),i,c:caps,msg:String(msg||'').trim().slice(0,80)})}
+  catch(e){if(id)add(id,q);S.caps+=caps;XTREE.gifts.delete(gid);log('Нет связи с сервером — подарок не положен, вещи остались у вас.','bad');return false}
+  try{saveLocal()}catch(e){}log('🎁 Подарок положен под ёлку'+(to?' для '+to:'')+'.','good');return true}
+function xtWin(){xtSub();openWin('🎄 Новогодняя ёлка',b=>{
+  b.append(el('p','muted small','Повесьте свои светящиеся игрушки (до '+XT_MAX+') — их видят все игроки. Под ёлку можно положить подарок конкретному игроку или любому, кто первым откроет.'));
+  const wrap=el('div','xtwrap');const cv=document.createElement('canvas');const W=300,H=340,d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;cv.style.cssText='width:'+W+'px;height:'+H+'px;border-radius:12px;background:radial-gradient(#1c2a4a,#0a1020);cursor:crosshair;flex:none';
+  const X=W/2,Y=H-22,TH=300;let raf=0;const draw=()=>{if(!cv.isConnected){cancelAnimationFrame(raf);return}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);xtDrawTree(c,X,Y,TH,performance.now(),{s:2.4,mine:true});raf=requestAnimationFrame(draw)};raf=requestAnimationFrame(draw);
+  const side=el('div','xtside');wrap.append(cv,side);b.append(wrap);
+  const mine=xtMine();side.append(el('div','sec','Моя игрушка ('+mine.length+' из '+XT_MAX+')'));
+  const tr=el('div','startrow');for(const [k,n] of XORN_T){const x=btn(n,()=>{xtSel.t=k;tr.querySelectorAll('button').forEach(y=>y.classList.toggle('primary',y===x))},'btn'+(xtSel.t===k?' primary':''));tr.append(x)}side.append(tr);
+  const cr=el('div','xtcols');for(const [col,n] of XORN_C){const x=document.createElement('button');x.title=n;x.className='xtcol'+(xtSel.c===col?' on':'');x.style.background=col;x.onclick=()=>{xtSel.c=col;cr.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x))};cr.append(x)}side.append(cr);
+  side.append(el('p','small','Выберите игрушку и цвет, затем нажмите на ёлку — туда она и повесится.'));
+  if(mine.length)side.append(btn('Снять мои игрушки',async()=>{await xtSaveMine([]);xtWin()},'btn'));
+  cv.onclick=async e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const th=TH*.12,ch=TH*.8;const v=(Y-th-my)/ch;if(v<.04||v>.95){log('Повесьте игрушку на ветки ёлки.','bad');return}
+    const u=(mx-X)/(xtHalf(v)*TH*.92);if(Math.abs(u)>1){log('Повесьте игрушку на ветки ёлки.','bad');return}const list=xtMine();if(list.length>=XT_MAX){log('У вас уже '+XT_MAX+' игрушек на ёлке. Снимите старые, чтобы повесить новые.','bad');return}
+    list.push([Math.round(u*1000)/1000,Math.round(v*1000)/1000,xtSel.t,xtSel.c]);await xtSaveMine(list);log('🎄 Игрушка повешена на ёлку!','good');xtWin()};
+  const who=[...XTREE.orn.values()].filter(r=>r.o.length).map(r=>r.n);side.append(el('p','muted small',who.length?'Ёлку украсили: '+who.join(', '):'Ёлку ещё никто не украсил — будьте первым!'));
+  // подарки
+  b.append(el('div','sec','🎁 Подарки под ёлкой ('+XTREE.gifts.size+')'));const gl=el('div','list');
+  const gifts=[...XTREE.gifts.values()].sort((a,b)=>(b.at||0)-(a.at||0));if(!gifts.length)gl.append(el('p','muted small','Под ёлкой пока пусто.'));
+  for(const g of gifts){const row=el('div','row');const gw=el('div','grow');gw.append(el('div','t','🎁 от '+(g.f||'?')+' — '+(g.to?'для '+g.to:'любому')),el('div','s',(g.msg?'«'+g.msg+'» · ':'')+'содержимое — сюрприз'));row.append(gw);
+    if(g.fp===S.pid)row.append(btn('Забрать обратно',async()=>{await xtOpen(g.id,true);xtWin()}));else if(xtCanGet(g))row.append(btn('Открыть',async()=>{await xtOpen(g.id,false);xtWin()},'btn primary'));else row.append(el('span','muted small','не для вас'));gl.append(row)}b.append(gl);
+  b.append(el('div','sec','Оставить подарок'));const f=el('div','xtgift');const sel=document.createElement('select');sel.append(new Option('— без вещи, только крышки —',''));
+  for(const id of Object.keys(S.inv).filter(id=>ITEMS[id]&&ITEMS[id].k!=='quest'&&freeQty(id)>0).sort((a,c)=>ITEMS[a].n.localeCompare(ITEMS[c].n,'ru')))sel.append(new Option(ITEMS[id].n+' (есть '+freeQty(id)+')',id));
+  const inp=(ph,type,w)=>{const i=document.createElement('input');i.type=type;i.placeholder=ph;i.style.width=w;return i};const qi=inp('кол-во','number','70px');qi.value='1';qi.min='1';const ci=inp('крышки','number','80px');ci.min='0';const ti=inp('кому (имя персонажа) — пусто = любому','text','260px');ti.maxLength=16;const mi=inp('пожелание (необязательно)','text','260px');mi.maxLength=80;
+  f.append(sel,qi,ci,ti,mi,btn('Положить под ёлку',async()=>{const ok=await xtGive(sel.value,sel.value?+qi.value||1:0,+ci.value||0,ti.value,mi.value);if(ok)xtWin()},'btn primary'));b.append(f)})}
+{const st=document.createElement('style');st.textContent='.xtwrap{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.xtside{flex:1;min-width:220px}.xtcols{display:flex;gap:6px;margin:8px 0}.xtcol{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;box-shadow:0 0 8px currentColor}.xtcol.on{border-color:#fff;transform:scale(1.15)}'+
+  '.xtgift{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.xtgift select,.xtgift input{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 9px;color:var(--fg);font:inherit}';document.head.append(st)}
+// ================= v80: 3D-ИКОНКИ ДЛЯ ВСЕХ ПРЕДМЕТОВ (+ прежний вариант в настройках) =================
+// Режимы: '3d' — у всех вещей объёмная иконка (вещи без 3D-модели «выдавливаются» из своей картинки в объём);
+// 'old' — как было раньше; 'flat' — все иконки плоские.
+const ICM_K='osadok_icons';const icMode=()=>{const m=localStorage.getItem(ICM_K);return m==='old'||m==='flat'?m:'3d'};
+const X3={cache:new Map(),q:[],busy:0,r:null,fail:0};
+function x3Need(id){return window.IT3D&&(!(IT3D.W[id]||IT3D.I[id])||ICON2D.has(id))}
+function x3Render(src){const TH=window.THREE;if(!TH)return null;
+  if(!X3.r){X3.r=new TH.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});X3.r.setPixelRatio(1);X3.r.setSize(128,128);if('outputColorSpace' in X3.r&&TH.SRGBColorSpace)X3.r.outputColorSpace=TH.SRGBColorSpace}
+  const sc=new TH.Scene();sc.add(new TH.HemisphereLight('#ffffff','#4a4238',1.5));const key=new TH.DirectionalLight('#fff4e0',2.2);key.position.set(2,3,4);sc.add(key);const rim=new TH.DirectionalLight('#bcd2ff',.8);rim.position.set(-3,1,-2);sc.add(rim);
+  const cam=new TH.PerspectiveCamera(28,1,.1,30);cam.position.set(0,0,3.9);cam.lookAt(0,0,0);
+  const tex=new TH.CanvasTexture(src);if('colorSpace' in tex&&TH.SRGBColorSpace)tex.colorSpace=TH.SRGBColorSpace;tex.anisotropy=4;
+  const geo=new TH.PlaneGeometry(1.9,1.9);const g=new TH.Group();const n=14,D=.2,mats=[];
+  for(let i=0;i<n;i++){const front=i===n-1,back=i===0;const m=new TH.MeshBasicMaterial({map:tex,alphaTest:.45,side:TH.DoubleSide,color:front?'#ffffff':back?'#8a8a8a':'#5c5c5c'});mats.push(m);const p=new TH.Mesh(geo,m);p.position.z=-D/2+D*i/(n-1);g.add(p)}
+  g.rotation.set(.26,-.46,.04);sc.add(g);X3.r.render(sc,cam);
+  const out=document.createElement('canvas');out.width=out.height=128;out.getContext('2d').drawImage(X3.r.domElement,0,0);
+  geo.dispose();tex.dispose();mats.forEach(m=>m.dispose());return out}
+function x3Empty(c){try{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>40&&++n>12)return false;return true}catch(e){return false}}
+function x3Pump(){const t0=performance.now();while(X3.q.length&&performance.now()-t0<12){const [id,c,base,tries]=X3.q.shift();let out=X3.cache.get(id);
+    if(out===undefined){const st=C3.st;C3.st=0;let src;try{src=base(id,64)}finally{C3.st=st}
+      if(x3Empty(src)){if(tries<6)setTimeout(()=>{X3.q.push([id,c,base,tries+1]);x3Kick()},700);continue}
+      try{out=x3Render(src)}catch(e){console.warn('x3',e);out=null;if(++X3.fail>3){X3.off=1}}X3.cache.set(id,out)}
+    if(out&&c&&icMode()==='3d'){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.drawImage(out,0,0,c.width,c.height)}}
+  if(X3.q.length)setTimeout(x3Pump,30);else X3.busy=0}
+function x3Kick(){if(!X3.busy){X3.busy=1;setTimeout(x3Pump,0)}}
+{const _ic=iconCanvas;iconCanvas=function(id,size=40){const m=icMode();
+  if(m==='flat'||(m==='3d'&&ITEMS[id]&&!X3.off&&C3.st===2&&x3Need(id))){const st=C3.st;C3.st=0;let c;try{c=_ic(id,size)}finally{C3.st=st}
+    if(m==='3d'){const out=X3.cache.get(id);if(out){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.drawImage(out,0,0,c.width,c.height)}else if(out===undefined){X3.q.push([id,c,_ic,0]);x3Kick()}}return c}
+  return _ic(id,size)}}
+{const _sv=TABVIEW.settings;TABVIEW.settings=b=>{_sv(b);const box=el('div');box.append(el('div','sec','Иконки предметов'));const r=el('div','startrow');
+  const opts=[['3d','🧊 Объёмные 3D'],['old','Как раньше'],['flat','Плоские 2D']];
+  for(const [k,n] of opts){const x=btn(n,()=>{localStorage.setItem(ICM_K,k);r.querySelectorAll('button').forEach(y=>y.classList.toggle('primary',y===x));log('Иконки: '+n.replace('🧊 ','')+'. Откройте рюкзак — увидите новый вид.','good')},'btn'+(icMode()===k?' primary':''));r.append(x)}
+  box.append(r,el('p','muted small','«Объёмные 3D» — у всех вещей трёхмерные иконки. «Как раньше» — прежний вид. «Плоские 2D» — классические рисованные иконки.'));b.append(box)}}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
