@@ -9261,8 +9261,8 @@ setInterval(()=>{if(!S||!M||rrSt()!==5||M.id!=='chem')return;const r=rtFor('chem
     else if(st>=1&&st<7)add('📜 «Что дальше?»',()=>{closeWin();log('Степан: «'+RR_STEPS[st]+'»')},'btn')}
   if(n.id==='rr_lida'){if(st===3)add('«Идём, я выведу тебя»',()=>{closeWin();S.rr.hp=100;S.rr.amb=0;LIDA.m=null;rrSet(4,'Лида идёт за вами. Доведите её до Ржавого Колокола — и не отходите далеко.')});
     else if(st>=7){const day=Math.floor(Date.now()/864e5);if((S.rr.gift|0)<day)add('🎁 «Как ты, Лида?»',()=>{closeWin();S.rr.gift=day;add2()});}}
-  if(n.id==='zoya'&&st===6&&has('rr_med',3))add('📦 Отдать ящики лекарств',()=>{closeWin();take('rr_med',3);S.caps+=1500;gainXp(3000);S.inv.medkit=(S.inv.medkit|0)+3;S.inv.bandage=(S.inv.bandage|0)+5;S.rr.zfix=1;S.rr.done=Date.now();
-    rrSet(7,'«Последний рейс» пройден! Бабка Зоя: «Спас ты нас. Теперь и помереть можно — но не сегодня, у меня пирог в печи». Награда: 1500 крышек, 3000 опыта, 3 аптечки, 5 бинтов. Лида теперь живёт в Колоколе.');updateHud()})}}
+  if(n.id==='zoya'&&st===6&&has('rr_med',3))add('📦 Отдать ящики лекарств',()=>{closeWin();take('rr_med',3);S.caps+=15000;gainXp(3000);S.inv.medkit=(S.inv.medkit|0)+3;S.inv.bandage=(S.inv.bandage|0)+5;S.rr.zfix=1;S.rr.done=Date.now();
+    rrSet(7,'«Последний рейс» пройден! Бабка Зоя: «Спас ты нас. Теперь и помереть можно — но не сегодня, у меня пирог в печи». Награда: 15000 крышек, 3000 опыта, 3 аптечки, 5 бинтов. Лида теперь живёт в Колоколе.');updateHud()})}}
 function add2(){add('medkit',1);dirty=true;log('Лида: «Держи, на всякий случай». Получена аптечка (раз в сутки).','good')}
 // шаг квеста — и во вкладке «Задания»
 {const _qv=TABVIEW.quests;TABVIEW.quests=function(b){_qv(b);const st=rrSt();if(st<1)return;const box=el('div');box.append(el('div','sec','📜 Сюжет: «Последний рейс»'),el('p','small',st>=7?'Пройден. Лида живёт в Ржавом Колоколе.':'Шаг '+st+' из 6: '+RR_STEPS[st]));b.prepend(box)}}
@@ -9306,8 +9306,8 @@ function rrReset(){const st=rrSt();if(st<1||st>=7||(M&&(M.arena||M.train)))retur
     b.append(el('p','small','— Живая?.. Лидка-то? — Степан приподнимается на локте и тут же жалеет об этом. — Ох… А ящики? Все три?'),
       el('p','small','— Ну ты даёшь. Я двадцать лет баранку кручу, а такого рейса не помню. Обычно из таких рейсов привозят только водителя. По частям.'),
       el('p','small','— Держи. Это всё, что я не пропил и не потерял в кювете. Водка — не для питья, а для дезинфекции. Ну… в основном.'),
-      btn('Взять',()=>{closeWin();S.rr.thx=Date.now();S.caps+=800;gainXp(1500);add('vodka',2);add('stim',2);dirty=true;
-        log('Степан: «Спасибо, сталкер. Как встану на ноги — будет ещё дело. Не пропадай.» Награда: 800 крышек, 1500 опыта, 2 водки, 2 стимулятора.','good');
+      btn('Взять',()=>{closeWin();S.rr.thx=Date.now();S.caps+=8000;gainXp(1500);add('vodka',2);add('stim',2);dirty=true;
+        log('Степан: «Спасибо, сталкер. Как встану на ноги — будет ещё дело. Не пропадай.» Награда: 8000 крышек, 1500 опыта, 2 водки, 2 стимулятора.','good');
         try{rrLidaPlace()}catch(e){}updateHud();try{saveLocal()}catch(e){}},'btn primary'))})},'btn primary'),o.lastElementChild)}}
 // после разговора — Степан ждёт, пока заживёт нога
 {const _lp=rrLidaPlace;rrLidaPlace=function(){_lp();if(rrSt()>=7)RR_STEPAN.lines=S&&S.rr&&S.rr.thx?['Нога заживает. Как встану — будет дело.','Не пропадай, сталкер.']:['Ну что там? Лида?..','Ящики дошли?']}}
@@ -9550,7 +9550,7 @@ async function dsKillMityai(){DSS.anim=true;const m=pos(MITYAI);await dsWalk(m[0
   S.ds.pass=1;S.ds.st=26;const o=dsPos('office');enterMap('cb9_4',o[0]-1.2,o[1]+.5);Object.assign(DS_SHRAM,{map:'cb9_4',x:o[0],y:o[1]});P.a=0;await dsWait(500);await dsFade(false,'',700);
   dsSay(DS_SHRAM,'Слышал уже. Быстро ты. Мне такие нужны.');await dsWait(1800);await dsFly('🪶',pos(DS_SHRAM),[P.x,P.y],700);
   dsSay(DS_SHRAM,'Долг Степана списан. А это тебе. Носи с гордостью. Или со стыдом — нам без разницы.');await dsWait(1500);DSS.anim=false;
-  gainXp(4000);S.caps+=1500;add2('ds_patch');Object.assign(S.ds,{end:'crow',crow:1});dsSet(99,'«Долг Степана» пройден. Вы теперь свой у Воронов. Награда: 4000 опыта, 1500 крышек, нашивка Воронов — Вороны не нападают первыми, пока вы никого из них не раните.');updateHud()}
+  gainXp(4000);S.caps+=15000;add2('ds_patch');Object.assign(S.ds,{end:'crow',crow:1});dsSet(99,'«Долг Степана» пройден. Вы теперь свой у Воронов. Награда: 4000 опыта, 15000 крышек, нашивка Воронов — Вороны не нападают первыми, пока вы никого из них не раните.');updateHud()}
 // ---------- разговоры ----------
 function dsTalk(title,paras,btns){openWin(title,b=>{for(const p of paras)b.append(el('p','small',p));const r=el('div');r.style.cssText='display:flex;flex-direction:column;gap:6px;margin-top:8px';for(const x of btns)r.append(x);b.append(r)})}
 function dsGo(fn){return ()=>{closeWin();if(!DSS.anim)fn()}}
@@ -9561,7 +9561,7 @@ function dsGo(fn){return ()=>{closeWin();if(!DSS.anim)fn()}}
       log(mn()+': «Сам не свой, говоришь? Будешь тут сам не свой, когда…» — дверь бара распахивается от пинка.','sys');dsScene()},'btn');
     if(st===25&&!D.mdead)add('🔪 Убрать Митяя',dsGo(dsKillMityai),'btn');
     if(st===34)add('📜 «Шрама больше нет»',()=>{closeWin();dsTalk(MITYAI.n,['— Слыхал, слыхал! Весь Колокол гудит. Книгу Шрама — в огонь! Да половина нашего народа теперь тебе по гроб жизни обязана. Ну, по гроб — это я загнул. До ужина точно.','— Скинулись тут всем миром. И Степан передал — из сундука Шрама, говорит. Тот бы не одобрил. Тем лучше.'],
-      [btn('Взять',()=>{closeWin();gainXp(5000);S.caps+=2500;add2('vest');Object.assign(S.ds,{end:'force',war:Date.now()+7*864e5,drink:1});dsSet(99,'«Долг Степана» пройден! Награда: 5000 опыта, 2500 крышек, бронежилет «Модуль-3». И одна бесплатная выпивка в баре. Но Вороны злы — неделю в Заречном налетают стаей.');updateHud()},'btn primary')])});
+      [btn('Взять',()=>{closeWin();gainXp(5000);S.caps+=25000;add2('vest');Object.assign(S.ds,{end:'force',war:Date.now()+7*864e5,drink:1});dsSet(99,'«Долг Степана» пройден! Награда: 5000 опыта, 25000 крышек, бронежилет «Модуль-3». И одна бесплатная выпивка в баре. Но Вороны злы — неделю в Заречном налетают стаей.');updateHud()},'btn primary')])});
     if(D.drink===1)add('🍺 «Налей»',()=>{closeWin();D.drink=2;add2v();log(mn()+': «За того, кто сжёг книгу! Первая — за счёт заведения. Вторая — тоже, но ты не привыкай».','good')});
     if(TESTROOM){add('🧪 Тест: начать «Долг Степана»',()=>{closeWin();S.rr=Object.assign(S.rr||{},{st:7,seen:1,thx:Date.now()-2*864e5});dsClearEnemies();S.ds={mdead:D.mdead};dirty=true;dsScene()},'btn');
       add('🧪 Тест: сбросить всё (и Митяя вернуть)',()=>{closeWin();dsClearEnemies();for(const k of ['ds_tag','ds_pack','ds_patch'])if(S.inv[k])take(k,S.inv[k]);S.ds={};DS_LIE.clear();DS_SWAY.clear();DSF.t=0;dsMityai();dirty=true;dsHud();log('Тест: «Долг Степана» сброшен, Митяй на месте.','sys')},'btn');
@@ -9793,7 +9793,7 @@ const NR_STEP2={id:'nr_stepan',map:'-',x:0,y:0,a:-Math.PI/2,n:'Водитель 
 setInterval(()=>{try{if(NR_ON&&S&&nrSt()===6){const e=nrPath()[nrPath().length-1];const p=rrFree(MAPS.wild,e[0],e[1],1,3);Object.assign(NR_STEP2,{map:'wild',x:p[0],y:p[1]})}else NR_STEP2.map='-'}catch(x){}},700);
 {const _nd=npcDialog;npcDialog=function(n){_nd(n);if(!NR_ON||!S||n.id!=='nr_stepan'||nrSt()!==6)return;const o=ov.querySelector('.opts');if(!o)return;
   o.insertBefore(btn('📜 «Доехали»',()=>{closeWin();nrTalk('Водитель Степан',['— Доехали… — Степан гладит капот, как собаку. — Знаешь, сколько лет Колокол ждал эту дорогу? Вот и я не знаю. Много.','— За рекой ждут наши. Теперь у Колокола будет свой караван. Гоша — мой кум — будет возить товар прямо к нам. Мимо Воронов. Пусть подавятся.'],
-    [btn('Отлично',()=>{closeWin();gainXp(6000);S.caps+=3000;S.nr.trader=1;nrSet(99,'«Новый маршрут» пройден! Награда: 6000 опыта, 3000 крышек. В Ржавом Колоколе теперь торгует Караванщик Гоша — товары из-за реки.');updateHud()},'btn primary')])},'btn primary'),o.lastElementChild)}}
+    [btn('Отлично',()=>{closeWin();gainXp(6000);S.caps+=30000;S.nr.trader=1;nrSet(99,'«Новый маршрут» пройден! Награда: 6000 опыта, 30000 крышек. В Ржавом Колоколе теперь торгует Караванщик Гоша — товары из-за реки.');updateHud()},'btn primary')])},'btn primary'),o.lastElementChild)}}
 // ---------- вкладка «Задания» ----------
 {const _qv=TABVIEW.quests;TABVIEW.quests=function(b){_qv(b);if(!NR_ON)return;const st=nrSt();if(st<1)return;const box=el('div');box.append(el('div','sec','📜 Сюжет: «Новый маршрут»'),el('p','small',NR_STEPS[st]));if(st<99)box.append(btn('✖ Отменить квест',()=>nrCancel(),'btn'));b.prepend(box)}}
 
@@ -11211,7 +11211,12 @@ const RQ_BRING=[['scrap',6,12,0],['rag',4,8,0],['hide',3,6,0],['tail',4,8,0],['f
 const RQ_TK={kill:['Охота: ','Зачистка: ','Заказ на ','Отстрел: ','Беда с ','Чистим округу: '],bring:['Нужно: ','Заказ: ','Ищу: ','Срочно нужно: ','Скупаю: '],fetch:['Тайник: ','Схрон: ','Закладка: ','Заначка: '],deliver:['Посылка: ','Передачка: ','Доставка: ','Свёрток для: '],explore:['Разведка: ','Вылазка: ','Проверка: ','Осмотреться: ']};
 const RQ_WHY2=['Житья от них нет.','Вчера опять утащили человека.','Караван не может пройти.','Заказчик платит щедро.','Дети боятся выходить на улицу.','Мне за это голову снимут, если не сделаем.','Надо проредить, пока не расплодились.','Хочу спать спокойно.','Старые долги — надо отработать.','Слышал, ты в этом мастер.','Только без лишнего шума.','Один уже не вернулся. Будь осторожен.'];
 const RQ_BRW=['Для дела.','Не спрашивайте зачем.','Заплачу честно.','Срочно, пока цены не выросли.','На зиму запасаемся.','Мастерская встала без этого.','Обещал другу — выручай.','К празднику надо успеть.','Лекарь просил.','Чем быстрее, тем лучше.'];
-function rqRew(q,base,L){const mul=1+L*.09,j=.85+Math.random()*.35;q.rew=Object.assign(q.rew||{},{caps:Math.round((20+base*.6)*mul*j),xp:Math.round((30+base*.5)*mul*j)})}
+function rqRew(q,base,L){const mul=1+L*.09,j=.85+Math.random()*.35;q.rew=Object.assign(q.rew||{},{caps:Math.round((20+base*.6)*mul*j)*PRICE_X,xp:Math.round((30+base*.5)*mul*j)});q.x10=1}
+// награды крышками за задания НПС ×10 — вслед за ценами
+for(const q of Object.values(QUESTS))if(q&&q.rew&&q.rew.caps&&!q.x10){q.rew.caps*=PRICE_X;q.x10=1}
+function rqX10(){try{const rq=rqInit();const all=[...(rq.act||[])];for(const o of Object.values(rq.off||{}))if(o&&o.list)all.push(...o.list);for(const q of all)if(q&&q.rew&&!q.x10){q.rew.caps=(q.rew.caps|0)*PRICE_X;q.x10=1}}catch(e){}}
+{const _as=afterStart;afterStart=async function(){const r=await _as.apply(this,arguments);rqX10();return r}}
+{const _rr=rqReward;rqReward=function(q){if(q&&q.rew&&!q.x10){q.rew.caps=(q.rew.caps|0)*PRICE_X;q.x10=1}return _rr.apply(this,arguments)}}
 function rqKey(q){return q.type+':'+(q.mob||q.item||q.to||q.map||'')+(q.type==='fetch'?'@'+Math.round((q.x||0)/6)+','+Math.round((q.y||0)/6):'')}
 {const _g=genRQ;genRQ=function(giver){const rq=rqInit(),L=S.lvl;rq.keys=rq.keys||[];let q=null;
   for(let tr=0;tr<16;tr++){const c=_g(giver);
@@ -11223,6 +11228,7 @@ function rqKey(q){return q.type+':'+(q.mob||q.item||q.to||q.map||'')+(q.type==='
       const name=c.type==='kill'?EN[c.mob].n:c.type==='bring'?ITEMS[c.item].n:(c.t||'').replace(/^[^:]*:\s*/,'');if(RQ_TK[c.type])c.t=pickR(RQ_TK[c.type])+name;
       if(c.type==='kill'&&Math.random()<.5&&!/Убейте/.test(c.d.split('.')[0]))c.d=pickR(RQ_WHY2)+' '+c.d}catch(e){}
     q=c;if(!rq.keys.includes(rqKey(c)))break;rq.recent.pop()}
+  if(q&&q.rew&&!q.x10){q.rew.caps=(q.rew.caps|0)*PRICE_X;q.x10=1}
   rq.keys.push(rqKey(q));if(rq.keys.length>6)rq.keys.shift();return q}}
 // ================= v82: НОВОГОДНЯЯ ПЛОЩАДЬ, ФОНАРИ, ГИРЛЯНДЫ, ЗАСТАВКА И КПК =================
 const NY={lamps:[[5.5,10.5],[9.5,10.5],[27.5,10.5],[31.5,10.5],[5.5,17.5],[9.5,17.5],[27.5,18.5],[31.5,18.5],[17.5,13.4],[22.5,13.4],[17.5,16.6],[22.5,16.6]],snow:[[14.5,27.4],[36.5,12.5],[2.5,13.5],[23.5,27.4]],blds:null,cols:['#ff4a4a','#ffd24a','#4ab0ff','#5aff8a','#ff7ae0']};
