@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Осадок</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0c0a08"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Осадок"><script>if(location.protocol==="http:"&&!/^(localhost|127\.|\[::1\])/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash);window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;window.dispatchEvent(new Event("osadok-installable"))});if("serviceWorker" in navigator&&/^https:|^http:\/\/localhost/.test(location.href))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});window.OSADOK_BUILD="1793620000";if(/^https:/.test(location.href))addEventListener("load",function(){fetch(location.pathname+"?cb="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=/OSADOK_BUILD="(\d+)"/.exec(t);if(!m||m[1]===window.OSADOK_BUILD)return;var k="osadok_upd_"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}var q=location.search.replace(/[?&]v=\d+/,"").replace(/^&/,"?");location.replace(location.pathname+(q?q+"&":"?")+"v="+m[1]+location.hash)}).catch(function(){})});</script><style>*{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}</style><script>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Осадок</title><meta name="description" content="Онлайн-выживание после последнего дождя. Новогодняя ёлка, подарки и зимний ивент «Снежный накат»."><meta property="og:title" content="Осадок — новогоднее обновление"><meta property="og:description" content="Украшай ёлку светящимися игрушками, оставляй подарки другим выжившим, проходи зимний ивент «Снежный накат»."><meta property="og:image" content="https://osadokgame.ru/og-newyear.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0c0a08"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Осадок"><script>if(location.protocol==="http:"&&!/^(localhost|127\.|\[::1\])/.test(location.hostname))location.replace("https://"+location.host+location.pathname+location.search+location.hash);window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;window.dispatchEvent(new Event("osadok-installable"))});if("serviceWorker" in navigator&&/^https:|^http:\/\/localhost/.test(location.href))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});window.OSADOK_BUILD="1793620000";if(/^https:/.test(location.href))addEventListener("load",function(){fetch(location.pathname+"?cb="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=/OSADOK_BUILD="(\d+)"/.exec(t);if(!m||m[1]===window.OSADOK_BUILD)return;var k="osadok_upd_"+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}var q=location.search.replace(/[?&]v=\d+/,"").replace(/^&/,"?");location.replace(location.pathname+(q?q+"&":"?")+"v="+m[1]+location.hash)}).catch(function(){})});</script><style>*{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}</style><script>
 (function(){
   function rr(x,y,w,h,r){var a=[0,0,0,0];if(r==null)r=0;if(typeof r==='number')a=[r,r,r,r];else if(r.length){var v=[];for(var i=0;i<r.length;i++)v.push(typeof r[i]==='number'?r[i]:(r[i]&&r[i].x)||0);a=v.length===1?[v[0],v[0],v[0],v[0]]:v.length===2?[v[0],v[1],v[0],v[1]]:v.length===3?[v[0],v[1],v[2],v[1]]:v}
     var m=Math.min(Math.abs(w),Math.abs(h))/2;for(var j=0;j<4;j++)a[j]=Math.max(0,Math.min(a[j],m));
@@ -10996,7 +10996,7 @@ if(typeof TABVIEW.admin==='function'){const _av=TABVIEW.admin;TABVIEW.admin=b=>{
 // ================= v79: НОВОГОДНЯЯ ЁЛКА НА ПЛОЩАДИ РЖАВОГО КОЛОКОЛА =================
 // Стоит рядом с местом появления новичков (клетка 26,12), пока идёт «Снежный накат». E у ёлки — окно ёлки:
 // каждый может повесить до 5 светящихся игрушек (видны всем) и оставить под ёлкой до 3 подарков — конкретному игроку или любому.
-const XT={m:'hub',x:26,y:12,cx:26.5,cy:12.7},XT_T='osadok/v1/xtree/',XT_MAX=5,XT_GMAX=3;
+const XT={m:'hub',x:20,y:14,cx:20,cy:14.85},XT_T='osadok/v1/xtree/',XT_MAX=5,XT_GMAX=3;
 const XTREE={orn:new Map(),gifts:new Map(),claims:new Map(),ver:1,sub:false};
 const XORN_T=[['ball','Шар'],['star','Звезда'],['icicle','Сосулька'],['bell','Колокольчик'],['candy','Леденец']];
 const XORN_C=[['#ff4a4a','красная'],['#ffcc33','золотая'],['#4aa8ff','синяя'],['#4ae07a','зелёная'],['#c47aff','фиолетовая'],['#eef4ff','серебряная']];
@@ -11014,7 +11014,7 @@ async function xtPublish(sub,pkt){XT_T&&xtApply(sub.split('/'),pkt);if(pkt)retur
 {const _as=afterStart;afterStart=async function(){const r=await _as.apply(this,arguments);xtSub();return r}}
 {const _sg=startGame;startGame=function(){const r=_sg.apply(this,arguments);try{xtSub()}catch(e){}return r}}
 // ёлка — препятствие
-{const _st=solidTile;solidTile=function(x,y){if(x===XT.x&&y===XT.y&&xtHere())return true;return _st(x,y)}}
+{const _st=solidTile;solidTile=function(x,y){if((x===XT.x||x===XT.x-1)&&y===XT.y&&xtHere())return true;return _st(x,y)}}
 // ---------- рисунок ёлки (2D): X,Y — низ ствола, H — высота в пикселях ----------
 const xtHalf=v=>{const tier=Math.min(3,Math.floor(v*4)),f=v*4-tier;return (1-v)*.4+(1-f)*.07*(1-v)};
 function xtOrnPos(X,Y,H,u,v){const th=H*.12,ch=H*.8;return [X+u*xtHalf(v)*H*.92,Y-th-v*ch]}
@@ -11067,7 +11067,7 @@ if(typeof build3DMap==='function'){const _bm=build3DMap;build3DMap=function(m){_
     const sn=new THREE.Mesh(new THREE.ConeGeometry(r*.55,h*.45,10),snowm);sn.position.y=y+h*.78;g.add(sn)}
   const star=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),new THREE.MeshBasicMaterial({color:'#ffd84a'}));star.position.y=2.95;star.name='xstar';g.add(star);
   try{const pl=new THREE.PointLight('#ffd08a',1.2,6,2);pl.position.y=1.6;g.add(pl)}catch(e){}
-  XT3.orn=new THREE.Group();g.add(XT3.orn);WORLD.add(g);XT3.tree=g;if(B3&&B3.hgt)B3.hgt[XT.y*m.w+XT.x]=2.8}catch(e){console.error(e)}}}
+  XT3.orn=new THREE.Group();g.add(XT3.orn);WORLD.add(g);XT3.tree=g;if(B3&&B3.hgt){B3.hgt[XT.y*m.w+XT.x]=2.8;B3.hgt[XT.y*m.w+XT.x-1]=2.8}}catch(e){console.error(e)}}}
 function xt3Orn(){const G=XT3.orn;for(const ch of [...G.children]){G.remove(ch);if(ch.geometry)ch.geometry.dispose()}XT3.mats=[];let i=0;
   for(const [pid,r] of XTREE.orn)for(const [u,v,t,col] of r.o){i++;const y=.55+v*2.15,rad=(1-v)*.98+.06,a=u*Math.PI+(hash2(i,pid.length)>.5?Math.PI:0);
     const geo=t==='star'?new THREE.OctahedronGeometry(.07,0):t==='icicle'?new THREE.ConeGeometry(.035,.16,6):t==='bell'?new THREE.ConeGeometry(.06,.09,8):new THREE.SphereGeometry(.06,10,8);
@@ -11156,6 +11156,140 @@ function x3Kick(){if(!X3.busy){X3.busy=1;setTimeout(x3Pump,0)}}
   const opts=[['3d','🧊 Объёмные 3D'],['old','Как раньше'],['flat','Плоские 2D']];
   for(const [k,n] of opts){const x=btn(n,()=>{localStorage.setItem(ICM_K,k);r.querySelectorAll('button').forEach(y=>y.classList.toggle('primary',y===x));log('Иконки: '+n.replace('🧊 ','')+'. Откройте рюкзак — увидите новый вид.','good')},'btn'+(icMode()===k?' primary':''));r.append(x)}
   box.append(r,el('p','muted small','«Объёмные 3D» — у всех вещей трёхмерные иконки. «Как раньше» — прежний вид. «Плоские 2D» — классические рисованные иконки.'));b.append(box)}}
+// ================= v81: ЧАСТИ ЗИМНИХ МУТАНТОВ, РЮКЗАК «СУГРОБ», ТАЙНИКИ, ЦЕНЫ ×10, СЛУЧАЙНЫЕ ЗАДАНИЯ =================
+Object.assign(ITEMS,{
+  w_tail:{n:'Ледяной хвост',k:'trophy',p:14,r:1,d:'Хвост снежной крысы, весь в инее. Нужен для рюкзака «Сугроб», скупщики тоже берут.'},
+  w_feather:{n:'Перо метельницы',k:'trophy',p:30,r:2,d:'Лёгкое голубое перо, звенит на морозе. Идёт на рюкзак «Сугроб».'},
+  w_fang:{n:'Клык ледяного волка',k:'trophy',p:45,r:2,d:'Прозрачный, как сосулька, и острый, как бритва.'},
+  w_pelt:{n:'Шкура ледяного волка',k:'trophy',p:55,r:2,d:'Густой серебристый мех. Не промокает и не мёрзнет.'},
+  w_heart:{n:'Промёрзшее сердце',k:'trophy',p:80,r:3,d:'Сердце отморозка, покрытое кристаллами льда. Говорят, ещё бьётся.'},
+  w_claw:{n:'Коготь шатуна',k:'trophy',p:150,r:3,d:'Огромный ледяной коготь. Трофей для самых смелых.'},
+  w_bpelt:{n:'Шкура шатуна',k:'trophy',p:240,r:4,d:'Белоснежная шкура ледяного шатуна. Главная часть рюкзака «Сугроб».'},
+  wpack:{n:'Рюкзак «Сугроб»',k:'back',ev:1,r:4,cap:50,st:{maxHp:20,capsPct:10,regen:1},p:3200,d:'Ивентовый рюкзак «Снежного наката». Подбит шкурой шатуна, швы светятся ледяным светом. Вместительный и тёплый.'}});
+// у каждого зимнего мутанта — свои части
+{const R=(id,a,b)=>{const L=EN[id]&&EN[id].loot;if(!L)return;const i=L.findIndex(e=>e[0]===a);if(i>=0)L.splice(i,1);if(b)L.push(b)};
+  R('wrat','tail',['w_tail',.55]);R('wrat','hide',null);
+  R('wowl','fang',['w_feather',.6]);
+  R('wwolf','fang',['w_fang',.55]);R('wwolf','hide',['w_pelt',.45]);
+  R('wzomb','rag',['w_heart',.35]);EN.wzomb&&EN.wzomb.loot.push(['rag',.3]);
+  R('wbear','hide',['w_bpelt',1,2]);R('wbear','fang',['w_claw',.85,2])}
+RECIPES.push({cat:'Снаряжение',out:'wpack',q:1,need:{w_bpelt:2,w_pelt:4,w_feather:6,w_heart:2,w_tail:8},bench:1,craft:4});
+// рюкзак в наградах ивента: уровень 27 (вместо двух ледяных ящиков); кто уже прошёл 27 — получит при входе
+if(EVR[26]&&EVR[26].item==='wbox')EVR[26]={item:'wpack',q:1};
+{const _as=afterStart;afterStart=async function(){const r=await _as.apply(this,arguments);try{if(S&&S.ev&&S.ev.id&&(S.ev.lvl|0)>=27&&!S.wpackGot){S.wpackGot=1;add('wpack',1);log('🎒 Награда «Снежного наката» за 27 уровень: рюкзак «Сугроб»!','good');dirty=true}}catch(e){}return r}}
+{const _er=evReward;evReward=function(l){if(EVR[l-1]&&EVR[l-1].item==='wpack'){if(S.wpackGot){S.caps+=1000;log('🎒 Рюкзак «Сугроб» уже у вас — вместо него 1000 крышек.','good');return}S.wpackGot=1}return _er.apply(this,arguments)}}
+// иконки
+Object.assign(WPAINT,{
+  w_tail:c=>{c.lineCap='round';c.strokeStyle='#5a7aa8';c.lineWidth=7;c.beginPath();c.moveTo(10,50);c.bezierCurveTo(20,20,44,56,54,14);c.stroke();c.strokeStyle='#bcd8f4';c.lineWidth=3.4;c.beginPath();c.moveTo(10,50);c.bezierCurveTo(20,20,44,56,54,14);c.stroke();c.fillStyle='#e8f4ff';for(const [x,y] of [[18,36],[30,42],[42,32],[50,22]]){c.beginPath();c.moveTo(x,y-3);c.lineTo(x+1.5,y);c.lineTo(x,y+3);c.lineTo(x-1.5,y);c.closePath();c.fill()}},
+  w_feather:c=>{c.save();c.translate(32,32);c.rotate(-.7);c.fillStyle=lg(c,-8,0,8,0,'#bfe4ff','#4a8ad8');c.beginPath();c.moveTo(0,-27);c.quadraticCurveTo(13,-8,4,24);c.lineTo(-4,24);c.quadraticCurveTo(-13,-8,0,-27);c.fill();c.strokeStyle='#e8f6ff';c.lineWidth=1.4;c.beginPath();c.moveTo(0,-26);c.lineTo(0,29);c.stroke();c.strokeStyle='rgba(30,60,120,.5)';c.lineWidth=.8;for(let i=-20;i<20;i+=4){c.beginPath();c.moveTo(0,i);c.lineTo(-8,i+5);c.moveTo(0,i);c.lineTo(8,i+5);c.stroke()}c.restore()},
+  w_fang:c=>{c.fillStyle=lg(c,20,0,44,0,'#ffffff','#9ac8f0');c.beginPath();c.moveTo(18,10);c.quadraticCurveTo(32,4,46,10);c.quadraticCurveTo(42,34,30,56);c.quadraticCurveTo(26,30,18,10);c.fill();c.strokeStyle='#3a5a8a';c.lineWidth=1.2;c.stroke();c.fillStyle='rgba(90,180,255,.7)';c.beginPath();c.moveTo(28,44);c.lineTo(31,56);c.lineTo(34,44);c.fill();c.fillStyle='rgba(255,255,255,.8)';c.fillRect(24,14,3,18)},
+  w_pelt:c=>{c.fillStyle=lg(c,0,8,0,58,'#c8d4e4','#6a7a94');c.beginPath();c.moveTo(14,10);c.lineTo(24,16);c.lineTo(40,16);c.lineTo(50,10);c.lineTo(52,26);c.lineTo(58,34);c.lineTo(48,40);c.lineTo(46,56);c.lineTo(32,50);c.lineTo(18,56);c.lineTo(16,40);c.lineTo(6,34);c.lineTo(12,26);c.closePath();c.fill();c.strokeStyle='#3a4a64';c.lineWidth=1.2;c.stroke();const R=pRnd(41);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.8;for(let i=0;i<40;i++){const x=14+R()*36,y=18+R()*32;c.beginPath();c.moveTo(x,y);c.lineTo(x+1.5,y+3);c.stroke()}},
+  w_heart:c=>{c.fillStyle=rg(c,26,24,2,30,'#d84a5a','#5a0a1a');c.beginPath();c.moveTo(32,54);c.bezierCurveTo(4,36,8,10,24,12);c.bezierCurveTo(30,12,32,18,32,20);c.bezierCurveTo(32,18,34,12,40,12);c.bezierCurveTo(56,10,60,36,32,54);c.fill();c.strokeStyle='#2a0610';c.lineWidth=1.2;c.stroke();c.fillStyle='rgba(180,230,255,.85)';for(const [x,y,s] of [[18,22,6],[40,20,5],[30,38,7],[46,32,4]]){c.beginPath();c.moveTo(x,y-s);c.lineTo(x+s*.6,y);c.lineTo(x,y+s);c.lineTo(x-s*.6,y);c.closePath();c.fill()}},
+  w_claw:c=>{for(let i=0;i<3;i++){c.save();c.translate(18+i*13,50);c.rotate(-.25+i*.25);c.fillStyle=lg(c,-5,0,5,0,'#eaf4ff','#7aa8d8');c.beginPath();c.moveTo(-5,0);c.quadraticCurveTo(-6,-26,6,-40);c.quadraticCurveTo(2,-22,5,0);c.closePath();c.fill();c.strokeStyle='#2a4a74';c.lineWidth=1;c.stroke();c.restore()}c.fillStyle='#4a3a2a';rrp(c,10,48,44,10,4);c.fill()},
+  w_bpelt:c=>{c.fillStyle=lg(c,0,4,0,60,'#ffffff','#a8c0dc');c.beginPath();c.moveTo(10,6);c.lineTo(22,14);c.lineTo(42,14);c.lineTo(54,6);c.lineTo(56,24);c.lineTo(62,32);c.lineTo(52,40);c.lineTo(52,58);c.lineTo(32,52);c.lineTo(12,58);c.lineTo(12,40);c.lineTo(2,32);c.lineTo(8,24);c.closePath();c.fill();c.strokeStyle='#4a6a94';c.lineWidth=1.3;c.stroke();c.fillStyle='rgba(120,190,255,.5)';c.beginPath();c.ellipse(32,32,9,13,0,0,7);c.fill();const R=pRnd(7);c.strokeStyle='rgba(80,110,160,.45)';c.lineWidth=.8;for(let i=0;i<50;i++){const x=10+R()*44,y=14+R()*40;c.beginPath();c.moveTo(x,y);c.lineTo(x+1.5,y+3);c.stroke()}},
+  wpack:c=>{c.fillStyle='#1a2a4a';rrp(c,12,8,6,40,3);c.fill();rrp(c,46,8,6,40,3);c.fill();c.fillStyle=lg(c,0,8,0,60,'#4a6ab8','#1a2a5a');rrp(c,14,10,36,48,9);c.fill();c.strokeStyle='#0a1430';c.lineWidth=1.4;c.stroke();
+    c.fillStyle=lg(c,0,34,0,54,'#3a58a4','#16224c');rrp(c,19,34,26,18,5);c.fill();c.stroke();c.fillStyle='#f4f8ff';c.beginPath();c.moveTo(14,18);c.quadraticCurveTo(20,8,32,9);c.quadraticCurveTo(44,8,50,18);c.quadraticCurveTo(40,15,32,17);c.quadraticCurveTo(22,15,14,18);c.fill();
+    c.save();c.shadowColor='#6ae8ff';c.shadowBlur=6;c.strokeStyle='#8af0ff';c.lineWidth=1.3;c.setLineDash([2.4,1.8]);rrp(c,17,22,30,10,4);c.stroke();c.beginPath();c.moveTo(19,43);c.lineTo(45,43);c.stroke();c.restore();c.fillStyle='#c8e8ff';for(const [x,y] of [[24,27],[40,27]])circ(c,x,y,1.6)}});
+// ---------- тайники: проще правила ----------
+ITEMS.stashkit.d='Ящик с кодовым замком. Нажмите «Использовать» на открытой земле — и личный тайник закопан. Лопата не нужна (кит уже с совком).';
+ITEMS.shovel.d='Пригодится в хозяйстве. Для тайника больше не обязательна.';
+buryStash=function(){S.stashes=S.stashes||[];const lim=Math.max(2,rankOf(S.lvl)+1);
+  if(M.interior){log('Тайник закапывают на улице, а не в помещении.','bad');return}
+  if(S.stashes.length>=lim){log('Тайников уже '+S.stashes.length+' из '+lim+'. Больше откроется на следующем ранге (каждые 10 уровней). Старый тайник можно опустошить и выкопать.','bad');return}
+  const tx=Math.floor(P.x),ty=Math.floor(P.y),c=M.g[ty]&&M.g[ty][tx];if(!c||solidTile(tx,ty)||'~WAOIj'.includes(c)){log('Здесь не закопать — отойдите на свободную землю.','bad');return}
+  if(M.exits&&M.exits.some(e=>P.x>=e.x-1&&P.x<=e.x+e.w+1&&P.y>=e.y-1&&P.y<=e.y+e.h+1)){log('Слишком близко к проходу — отойдите на пару шагов.','bad');return}
+  if(typeof npcsHere==='function'&&npcsHere().some(n=>Math.hypot(n.x+.5-P.x,n.y+.5-P.y)<1.6)){log('Рядом с жителем закапывать не стоит — отойдите.','bad');return}
+  if(nearStash(1.5)){log('Здесь уже есть ваш тайник.','bad');return}
+  take('stashkit');S.stashes.push({id:rid(),map:M.id,x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,items:{},at:Date.now()});emit(16,{x:P.x,y:P.y+.3,v:2,life:.8,size:4,color:'rgba(110,90,60,.5)',type:'smoke'});try{sfx.reload()}catch(e){}
+  log('Тайник закопан. Его видите только вы. Вместимость — '+STASH_CAP+' кг. Тайников: '+S.stashes.length+'/'+lim+'. Подойдите и нажмите E, чтобы открыть.','good');dirty=true;saveLocal()};
+// ---------- цены: покупка и продажа ×10 ----------
+const PRICE_X=10;for(const L of Object.values(SELL))for(const e of L)if(typeof e[1]==='number')e[1]*=PRICE_X;
+{const _sp=sellPrice;sellPrice=function(n,id){const p=_sp.apply(this,arguments)*PRICE_X;const ms=minShop(id);return ms<Infinity?Math.max(1,Math.min(p,Math.floor(ms*priceK()*.95))):p}}
+// ---------- задания НПС: шире выбор, разные тексты, без повторов ----------
+const RQ_KILL=[['rat','ruins',0],['dog','ruins',0],['ghoul','swamp',0],['flesh','ruins',2],['glow','chem',3],['jumper','chem',3],['bloat','swamp',3],['raider','ruins',3],['zombie','chem',4],['gunner','chem',6],['dwarf','chem',6],['zombie','city',7],['dog','city',7],['flesh','city',7],['cleaner','city',9],['sucker','city',10],['brute','city',14],['brain','city',16],['chimera','city',20]];
+const RQ_BRING=[['scrap',6,12,0],['rag',4,8,0],['hide',3,6,0],['tail',4,8,0],['fang',3,5,0],['shroom',3,6,0],['water',2,4,0],['tushenka',2,4,0],['bandage',3,6,0],['nails',5,10,1],['wire',3,5,1],['battery',2,4,2],['board',2,4,2],['medkit',1,3,2],['antirad',1,3,2],['gland',1,3,3],['phone',2,3,3],['fleshEye',2,4,4],['gunparts',1,3,5],['chem',2,4,6],['kevlar',1,2,10],['docs',1,1,10],['suckerTent',1,2,12],['bruteHand',1,1,15]];
+const RQ_TK={kill:['Охота: ','Зачистка: ','Заказ на ','Отстрел: ','Беда с ','Чистим округу: '],bring:['Нужно: ','Заказ: ','Ищу: ','Срочно нужно: ','Скупаю: '],fetch:['Тайник: ','Схрон: ','Закладка: ','Заначка: '],deliver:['Посылка: ','Передачка: ','Доставка: ','Свёрток для: '],explore:['Разведка: ','Вылазка: ','Проверка: ','Осмотреться: ']};
+const RQ_WHY2=['Житья от них нет.','Вчера опять утащили человека.','Караван не может пройти.','Заказчик платит щедро.','Дети боятся выходить на улицу.','Мне за это голову снимут, если не сделаем.','Надо проредить, пока не расплодились.','Хочу спать спокойно.','Старые долги — надо отработать.','Слышал, ты в этом мастер.','Только без лишнего шума.','Один уже не вернулся. Будь осторожен.'];
+const RQ_BRW=['Для дела.','Не спрашивайте зачем.','Заплачу честно.','Срочно, пока цены не выросли.','На зиму запасаемся.','Мастерская встала без этого.','Обещал другу — выручай.','К празднику надо успеть.','Лекарь просил.','Чем быстрее, тем лучше.'];
+function rqRew(q,base,L){const mul=1+L*.09,j=.85+Math.random()*.35;q.rew=Object.assign(q.rew||{},{caps:Math.round((20+base*.6)*mul*j),xp:Math.round((30+base*.5)*mul*j)})}
+function rqKey(q){return q.type+':'+(q.mob||q.item||q.to||q.map||'')+(q.type==='fetch'?'@'+Math.round((q.x||0)/6)+','+Math.round((q.y||0)/6):'')}
+{const _g=genRQ;genRQ=function(giver){const rq=rqInit(),L=S.lvl;rq.keys=rq.keys||[];let q=null;
+  for(let tr=0;tr<16;tr++){const c=_g(giver);
+    try{if(c.type==='kill'&&Math.random()<.7){const C=RQ_KILL.filter(e=>e[2]<=L&&EN[e[0]]&&MAPS[e[1]]);const fresh=C.filter(e=>!rq.keys.includes('kill:'+e[0])&&!(rq.recentMob||[]).includes(e[0]));const [mob,map]=pickR(fresh.length?fresh:C);const xp=EN[mob].xp;const n=xp<25?4+Math.floor(Math.random()*8):xp<90?2+Math.floor(Math.random()*4):1+Math.floor(Math.random()*2);
+        Object.assign(c,{mob,map,n,d:pickR(RQ_WHY2)+' Убейте «'+EN[mob].n+'» — '+n+' шт. в локации «'+MAPS[map].name+'».'});rqRew(c,n*xp*1.1,L)}
+      else if(c.type==='bring'&&Math.random()<.7){const C=RQ_BRING.filter(e=>e[3]<=L&&ITEMS[e[0]]);const fresh=C.filter(e=>!rq.keys.includes('bring:'+e[0]));const [item,a,b]=pickR(fresh.length?fresh:C);const n=a+Math.floor(Math.random()*(b-a+1));
+        Object.assign(c,{item,n,d:'Принесите '+ITEMS[item].n.toLowerCase()+' — '+n+' шт. '+pickR(RQ_BRW)});rqRew(c,ITEMS[item].p*n*1.8+15,L)}
+      else if(c.rew)rqRew(c,((c.rew.caps/(1+L*.09))-20)/.6,L);
+      const name=c.type==='kill'?EN[c.mob].n:c.type==='bring'?ITEMS[c.item].n:(c.t||'').replace(/^[^:]*:\s*/,'');if(RQ_TK[c.type])c.t=pickR(RQ_TK[c.type])+name;
+      if(c.type==='kill'&&Math.random()<.5&&!/Убейте/.test(c.d.split('.')[0]))c.d=pickR(RQ_WHY2)+' '+c.d}catch(e){}
+    q=c;if(!rq.keys.includes(rqKey(c)))break;rq.recent.pop()}
+  rq.keys.push(rqKey(q));if(rq.keys.length>6)rq.keys.shift();return q}}
+// ================= v82: НОВОГОДНЯЯ ПЛОЩАДЬ, ФОНАРИ, ГИРЛЯНДЫ, ЗАСТАВКА И КПК =================
+const NY={lamps:[[5.5,10.5],[9.5,10.5],[27.5,10.5],[31.5,10.5],[5.5,17.5],[9.5,17.5],[27.5,18.5],[31.5,18.5],[17.5,13.4],[22.5,13.4],[17.5,16.6],[22.5,16.6]],snow:[[14.5,27.4],[36.5,12.5],[2.5,13.5],[23.5,27.4]],blds:null,cols:['#ff4a4a','#ffd24a','#4ab0ff','#5aff8a','#ff7ae0']};
+const nyHub=()=>WIN.on&&M&&M.id==='hub'&&!M.interior;
+function nyPrep(m){if(!WIN.on||!m||m.id!=='hub'||m.interior)return;if(!m.lamps)m.lamps=NY.lamps.map(([x,y])=>[x,y,1]);
+  if(!NY.blds){const seen=new Set(),out=[];for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const ch=m.g[y][x];if(!'BRD'.includes(ch)||seen.has(y*m.w+x))continue;let x0=x,x1=x,y0=y,y1=y;const st=[[x,y]];seen.add(y*m.w+x);
+      while(st.length){const [a,b]=st.pop();x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b+dy;if(nx<0||ny<0||nx>=m.w||ny>=m.h)continue;const k=ny*m.w+nx;if(seen.has(k)||!'BRD'.includes(m.g[ny][nx]))continue;seen.add(k);st.push([nx,ny])}}
+      if(x1-x0>=3&&y1-y0>=3)out.push({x0,x1:x1+1,y0,y1:y1+1})}NY.blds=out}}
+try{nyPrep(MAPS.hub)}catch(e){}
+// точки гирлянды по краям крыш (верх и низ)
+function nyGarPts(){const pts=[];if(!NY.blds)return pts;for(const b of NY.blds)for(const [yy,top] of [[b.y1,0],[b.y0,1]]){for(let x=b.x0;x<b.x1;x+=.5){const f=(x-b.x0)%1;pts.push([x+.25,yy+(top?.06:-.06),f<.5?0:1,top])}}return pts}
+function nyBulb(c,x,y,col,on,r){c.fillStyle=on?col:'rgba(90,80,70,.8)';if(on){c.shadowColor=col;c.shadowBlur=6}c.beginPath();c.arc(x,y,r,0,7);c.fill();c.shadowBlur=0}
+function nyDrawDay(c,tm){if(!nyHub())return;c.save();const blink=Math.floor(tm/450);
+  // гирлянды по зданиям
+  if(NY.blds)for(const b of NY.blds)for(const [yy,top] of [[b.y1,0],[b.y0,1]]){const Y=yy*T+(top?2:-3);c.strokeStyle='rgba(30,40,30,.85)';c.lineWidth=.8;c.beginPath();for(let x=b.x0;x<b.x1;x++){c.moveTo(x*T,Y);c.quadraticCurveTo(x*T+T/2,Y+6,x*T+T,Y)}c.stroke();
+    let k=0;for(let x=b.x0;x<b.x1;x++)for(const q of [.25,.5,.75]){k++;const yq=Y+6*2*q*(1-q)*2*.5*2;nyBulb(c,x*T+q*T,Y+(4*q*(1-q))*6*.5+1.5,NY.cols[(k+x)%5],(k+blink)%3!==0,1.6)}}
+  // фонарные столбы
+  for(const [x,y] of NY.lamps){const X=x*T,Y=y*T;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(X,Y,5,2,0,0,7);c.fill();c.strokeStyle='#23252c';c.lineWidth=2.2;c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y-26);c.stroke();c.lineWidth=1.4;c.beginPath();c.moveTo(X,Y-26);c.quadraticCurveTo(X+3,Y-31,X+7,Y-27);c.stroke();
+    c.fillStyle='#2a2c34';c.fillRect(X+4,Y-27,6,3);c.save();c.shadowColor='#ffd890';c.shadowBlur=10;c.fillStyle='#ffe9b0';c.beginPath();c.arc(X+7,Y-23,2.6,0,7);c.fill();c.restore();
+    c.fillStyle='#d8302a';c.fillRect(X-1.6,Y-14,3.2,3);c.strokeStyle='#2a8a3a';c.lineWidth=1;c.beginPath();c.moveTo(X-4,Y-12);c.lineTo(X,Y-15);c.lineTo(X+4,Y-12);c.stroke()}
+  // снеговики
+  for(const [x,y] of NY.snow){const X=x*T,Y=y*T;c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(X,Y+1,9,3,0,0,7);c.fill();for(const [dy,r] of [[-5,8],[-16,6],[-25,4.4]]){c.fillStyle=rg(c,X-2,Y+dy-2,1,r*1.2,'#ffffff','#b8c8dc');c.beginPath();c.arc(X,Y+dy,r,0,7);c.fill()}
+    c.fillStyle='#1a1a1a';c.fillRect(X-4,Y-31,8,2);c.fillRect(X-2.6,Y-37,5.2,6);c.fillStyle='#ff7a1a';c.beginPath();c.moveTo(X,Y-25);c.lineTo(X+6,Y-24);c.lineTo(X,Y-23.4);c.fill();c.fillStyle='#111';c.fillRect(X-2,Y-27,1.2,1.2);c.fillRect(X+.8,Y-27,1.2,1.2);
+    c.strokeStyle='#d8302a';c.lineWidth=2;c.beginPath();c.moveTo(X-4,Y-21);c.lineTo(X+4,Y-21);c.lineTo(X+5,Y-16);c.stroke()}
+  c.restore()}
+function nyGlow(c,tm){if(!nyHub())return;c.save();c.globalCompositeOperation='lighter';const blink=Math.floor(tm/450);
+  const halo=(x,y,r,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
+  if(NY.blds)for(const b of NY.blds)for(const [yy,top] of [[b.y1,0],[b.y0,1]]){const Y=yy*T+(top?2:-3);let k=0;for(let x=b.x0;x<b.x1;x++)for(const q of [.25,.5,.75]){k++;if((k+blink)%3===0)continue;halo(x*T+q*T,Y+(4*q*(1-q))*3+1.5,7,NY.cols[(k+x)%5],.85)}}
+  for(const [x,y] of NY.lamps){halo(x*T+7,y*T-23,22,'rgba(255,220,150,.9)',.9);halo(x*T+4,y*T,30,'rgba(255,200,120,.35)',.8)}
+  c.restore()}
+{const _af=drawAutumnFx;drawAutumnFx=function(c){try{if(nyHub()){if(!M.lamps)nyPrep(M);nyDrawDay(c,now)}}catch(e){}return _af(c)}}
+{const _nt=nvgTint;nvgTint=function(c,W,H){const r=_nt.apply(this,arguments);try{if(nyHub()&&!(typeof B3!=='undefined'&&B3&&B3.on)){const cyc=timeLock==='day'?.5:timeLock==='night'?0:(typeof realCyc==='function'?realCyc():(Date.now()/1000%5760)/5760);if(darkLevel(cyc)>.15)nyGlow(c,now)}}catch(e){}return r}}
+// 3D: столбы, гирлянды, снеговики
+const NY3={groups:[],t:0};
+{const _b=build3DMap;build3DMap=function(m){try{nyPrep(m)}catch(e){}_b.apply(this,arguments);NY3.groups=[];if(!WIN.on||!m||m.id!=='hub'||m.interior||typeof WORLD==='undefined')return;try{
+  const pole=mat3('#24262c');for(const [x,y] of NY.lamps){const p=mesh3(gCyl(.035,.05,1.95,6),pole);p.position.set(x,.97,y);WORLD.add(p);const arm=mesh3(gBox(.04,.04,.3),pole);arm.position.set(x,1.95,y);WORLD.add(arm);const bow=mesh3(gBox(.16,.1,.05),mat3('#c8282a'));bow.position.set(x,1.3,y+.05);WORLD.add(bow)}
+  const gs=NY.cols.map(col=>{const g=new THREE.Group();const mt=bas3(col);g.userData.mt=mt;WORLD.add(g);return g});NY3.groups=gs;const geo=gSph(.05,6);
+  for(const b of (NY.blds||[])){let h=2.4;try{const hv=B3.hgt[b.y0*m.w+b.x0];if(hv)h=hv}catch(e){}
+    for(const [z,dz] of [[b.y1,.03],[b.y0,-.03]])for(let x=b.x0,k=0;x<b.x1;x+=.33,k++){const f=((x-b.x0)%1);const s=mesh3(geo,gs[k%5].userData.mt,false);s.position.set(x+.16,h-.1-Math.sin(Math.PI*f)*.14,z+dz);gs[k%5].add(s)}
+    for(const [xx,dx] of [[b.x0,-.03],[b.x1,.03]])for(let z=b.y0,k=0;z<b.y1;z+=.33,k++){const f=((z-b.y0)%1);const s=mesh3(geo,gs[(k+2)%5].userData.mt,false);s.position.set(xx+dx,h-.1-Math.sin(Math.PI*f)*.14,z+.16);gs[(k+2)%5].add(s)}}
+  const wh=mat3('#eef3f8'),blk=mat3('#151515'),car=bas3('#ff7a1a'),red=mat3('#c8282a');
+  for(const [x,y] of NY.snow){const g=new THREE.Group();g.position.set(x,0,y);for(const [yy,r] of [[.28,.3],[.72,.22],[1.04,.16]]){const s=mesh3(gSph(r,12),wh);s.position.y=yy;g.add(s)}const hat=mesh3(gCyl(.11,.11,.2,10),blk);hat.position.y=1.26;g.add(hat);const br=mesh3(gCyl(.17,.17,.02,10),blk);br.position.y=1.17;g.add(br);
+    const n=new THREE.Mesh(new THREE.ConeGeometry(.035,.2,6),car);n.rotation.x=Math.PI/2;n.position.set(0,1.04,.24);g.add(n);const sc=mesh3(gCyl(.2,.2,.06,12),red);sc.position.y=.88;g.add(sc);g.rotation.y=Math.random()*.8-.4;WORLD.add(g)}
+  }catch(e){console.error('ny3',e)}}}
+{const _s3=sync3;sync3=function(){const r=_s3.apply(this,arguments);try{if(NY3.groups.length){const k=Math.floor(performance.now()/450);NY3.groups.forEach((g,i)=>{g.visible=(k+i)%3!==0})}}catch(e){}return r}}
+// ---------- заставка и КПК в новогоднем стиле ----------
+function nyGarEl(n){const g=document.createElement('div');g.className='nyGar';const cols=['#ff4a4a','#ffd24a','#4ab0ff','#5aff8a','#ff7ae0'];for(let i=0;i<n;i++){const b=document.createElement('i');b.style.setProperty('--c',cols[i%5]);b.style.setProperty('--d',(-(i*.37)%1.6).toFixed(2)+'s');g.append(b)}return g}
+if(WIN.on){document.documentElement.classList.add('ny');
+  const st=document.createElement('style');st.textContent=
+   '.nyGar{position:absolute;left:0;right:0;top:0;height:24px;display:flex;pointer-events:none;z-index:7}.nyGar>i{flex:1;position:relative}.nyGar>i::before{content:"";position:absolute;left:0;right:0;top:-12px;height:20px;border-bottom:2px solid rgba(20,34,22,.95);border-radius:0 0 50% 50%}'+
+   '.nyGar>i::after{content:"";position:absolute;left:50%;top:7px;width:7px;height:11px;margin-left:-3.5px;border-radius:45% 45% 50% 50%;background:var(--c);box-shadow:0 0 9px 2px var(--c);animation:nyBlink 1.6s ease-in-out infinite;animation-delay:var(--d)}@keyframes nyBlink{0%,100%{opacity:1}50%{opacity:.3;box-shadow:0 0 2px 0 var(--c)}}'+
+   'html.ny #title{background:radial-gradient(ellipse at 50% 0%,#1d2f58 0%,#0d1430 55%,#070a18 100%)!important}html.ny #titleBg{opacity:.3;filter:hue-rotate(185deg) saturate(.7)}#nySnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}'+
+   'html.ny #title .emw{position:relative}.nyHat{position:absolute;width:30%;left:57%;top:-9%;transform:rotate(16deg);pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}'+
+   '.nyBadge{margin:10px auto 0;max-width:560px;padding:9px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(150,20,30,.55),rgba(20,60,120,.55));border:1px solid rgba(255,220,160,.35);color:#fff3d8;font-size:14px;text-align:center;box-shadow:0 0 22px rgba(255,80,80,.18)}.nyBadge b{color:#ffd86a}'+
+   'html.ny #title .auth,html.ny #title .tcard{border-color:rgba(160,205,255,.38)!important;box-shadow:inset 0 3px 0 rgba(236,244,255,.85),0 0 20px rgba(90,160,255,.13)!important}'+
+   'html.ny .win:has(> .tabs){border-color:#38598a!important;box-shadow:0 0 0 1px rgba(150,210,255,.22),0 0 44px rgba(80,150,255,.2),0 20px 60px rgba(0,0,0,.6)!important}html.ny .win:has(> .tabs)>header{position:relative}html.ny .win:has(> .tabs)>header .nyGar{top:auto;bottom:-18px;height:20px;z-index:3;opacity:.95}'+
+   'html.ny .win:has(> .tabs)>header h2,html.ny .win:has(> .tabs)>header h3{text-shadow:0 0 10px rgba(140,200,255,.45)}html.ny .kpkbar .net{color:#bfe3ff}';
+  document.head.append(st);
+  const deco=()=>{const t=document.getElementById('title');if(!t)return;if(getComputedStyle(t).position==='static')t.style.position='relative';
+    if(!t.querySelector(':scope>.nyGar'))t.append(nyGarEl(Math.max(16,Math.round(innerWidth/42))));
+    const emw=t.querySelector('.emw');if(emw&&!emw.querySelector('.nyHat')){const h=document.createElementNS('http://www.w3.org/2000/svg','svg');h.setAttribute('viewBox','0 0 100 80');h.setAttribute('class','nyHat');h.innerHTML='<path d="M8 66 C22 30 46 8 78 14 C70 26 68 40 72 58 Z" fill="#d42a2e"/><path d="M8 66 C22 30 46 8 78 14 C64 22 56 34 54 60 Z" fill="#a8161c" opacity=".55"/><rect x="2" y="56" width="78" height="18" rx="9" fill="#f6f8fb"/><circle cx="80" cy="14" r="10" fill="#f6f8fb"/>';emw.append(h)}
+    const tag=t.querySelector('.hero .tag');if(tag&&!t.querySelector('.nyBadge')){const b=document.createElement('div');b.className='nyBadge';b.innerHTML='🎄 <b>С наступающим Новым годом!</b> На площади Ржавого Колокола выросла ёлка — повесьте свою игрушку и оставьте подарок другим выжившим.';tag.after(b)}
+    if(!document.getElementById('nySnow')){const cv=document.createElement('canvas');cv.id='nySnow';t.append(cv);const x=cv.getContext('2d');const fl=[];for(let i=0;i<140;i++)fl.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*2.2,v:.02+Math.random()*.05,s:Math.random()*6});
+      const tick=()=>{if(!cv.isConnected)return;if(t.offsetParent===null&&getComputedStyle(t).display==='none'){setTimeout(tick,800);return}const W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';const tm=performance.now()/1000;
+        for(const f of fl){f.y+=f.v/60;if(f.y>1.02){f.y=-.02;f.x=Math.random()}const px=(f.x+Math.sin(tm*.6+f.s)*.012)*W,py=f.y*H;x.globalAlpha=.35+f.r/4;x.beginPath();x.arc(px,py,f.r,0,7);x.fill()}x.globalAlpha=1;requestAnimationFrame(tick)};tick()}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',deco);else deco();setTimeout(deco,1500)}
+{const _ow=openWin;openWin=function(title,build,o){const r=_ow.apply(this,arguments);try{if(WIN.on&&o&&o.tabs){const w=ov.querySelector('.win'),h=w&&w.querySelector('header');if(h&&!h.querySelector('.nyGar'))h.append(nyGarEl(Math.max(14,Math.round((w.clientWidth||800)/40))));const n=h&&h.querySelector('.kpkbar .net');if(n)n.textContent='❄ КПК · С НОВЫМ ГОДОМ'}}catch(e){}return r}}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
