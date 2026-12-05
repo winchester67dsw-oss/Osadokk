@@ -1581,7 +1581,7 @@ function render(t){
   for(const p of parts){if(p.type!=='shell'&&!(p.type==='blood'&&p.z<=0))continue;const a=1-p.life/p.max;ctx.globalAlpha=Math.min(1,a*2);if(p.type==='shell'){ctx.save();ctx.translate(p.x*T,p.y*T-p.z*T);ctx.rotate(p.rot);ctx.fillStyle=p.color;ctx.fillRect(-1.2,-.5,2.4,1);ctx.restore()}else{ctx.fillStyle=p.color;circ(ctx,p.x*T,p.y*T,p.size*.6)}}ctx.globalAlpha=1;
   const ents=[];
   for(const n of npcsHere()){const x=(n.x+.5)*T,y=(n.y+.5)*T;if(x<CX-80||x>CX+VW+80||y<CY-80||y>CY+VH+90)continue;const near=Math.hypot(P.x-n.x-.5,P.y-n.y-.5)<3.5;const lookA=near?Math.atan2(P.y-n.y-.5,P.x-n.x-.5):n.a;
-    ents.push({y:n.y+.5,f:()=>n.dog?drawDog(ctx,x,y+2,0,0):drawHuman(ctx,x,y-2,{lk:n.lk,eq:n.eq,view:viewOf(lookA),aim:n.eq.w1?lookA+.9:lookA,weapon:n.eq.w1}),lab:()=>label(ctx,x,y-32,n.n,n.dog?'#ebe1cc':'#f2b65c')})}
+    ents.push({y:n.y+.5,f:()=>n.dog?drawDog(ctx,x,y+2,0,0):drawHuman(ctx,x,y-2,{lk:n.lk,eq:n.eq,view:viewOf(lookA),aim:n.eq.w1?lookA+.9:lookA,weapon:n.eq.w1,moving:!!n.mv,phase:n.ph||0}),lab:()=>label(ctx,x,y-32,n.n,n.dog?'#ebe1cc':'#f2b65c')})}
   if(r.corpses){r.corpses=r.corpses.filter(corpseLive);const nk=nearCorpses(),many=nk.length>1;for(const k of r.corpses){const x=k.x*T,y=k.y*T;if(x<CX-80||x>CX+VW+80||y<CY-80||y>CY+VH+90)continue;const near=k===nk[0];ents.push({y:k.y-.3,f:()=>drawEnemy(ctx,k,x,y-4,t),lab:near?()=>label(ctx,x,y-30,(IS_COARSE?'ДЕЛО':'E')+' — обыскать'+(many?' ('+nk.length+' тел)':''),'#f2b65c'):null})}}
   for(const e of r.enemies){if(!e.alive)continue;if(typeof dsHide==='function'&&dsHide(e))continue;const x=e.x*T,y=e.y*T;if(x<CX-80||x>CX+VW+80||y<CY-80||y>CY+VH+90)continue;if(seeHid(e,e.x,e.y,0))continue;ents.push({y:e.y,f:()=>drawEnemy(ctx,e,x,y-4,t),lab:EN[e.type].boss&&!e.dying?()=>label(ctx,x,y-(e.type==='queen'?50:42),EN[e.type].n,'#ec7a62'):null})}
   if(room){for(const p of room.peers()){if(p.sameTab||p.kind!=='viewer')continue;const pr=p.presence||{};if(pr.m!==M.id||typeof pr.x!=='number'||typeof pr.y!=='number')continue;
@@ -3853,7 +3853,7 @@ function sync3(dt,t){V3.frame=(V3.frame||0)+1;LBL.length=0;const near=(x,y)=>Mat
   LBL.push({x:P.x,y:P.y,h:1.35,text:(typeof facMark==='function'?facMark(myFac()):'')+(S.admin?'★ ':'')+S.name,col:karmaRank(S.karma|0)[1],bb:'me'});
   // жители
   for(const n of npcsHere()){if(!near(n.x,n.y))continue;const k='n:'+n.id;const r=n.dog?ent3(k,()=>buildQuad(LOOK3.bublik)):ent3(k,()=>buildHuman({lk:n.lk,eq:n.eq,weapon:n.eq.w1}));const d=Math.hypot(P.x-n.x-.5,P.y-n.y-.5);const la=d<3.5?Math.atan2(P.y-n.y-.5,P.x-n.x-.5):n.a;
-    place3(r,n.x+.5,n.y+.5,la);if(n.dog)animQuad(r.m,{happy:1,seed:1},dt);else animHuman(r.m,{relax:1,seed:n.x},dt);LBL.push({x:n.x+.5,y:n.y+.5,h:n.dog?.8:1.35,text:n.n,col:n.dog?'#ebe1cc':'#f2b65c',npc:1})}
+    place3(r,n.x+.5,n.y+.5,la);if(n.dog)animQuad(r.m,{happy:1,seed:1},dt);else animHuman(r.m,n.mv?{moving:1,phase:n.ph||0}:{relax:1,seed:n.x},dt);LBL.push({x:n.x+.5,y:n.y+.5,h:n.dog?.8:1.35,text:n.n,col:n.dog?'#ebe1cc':'#f2b65c',npc:1})}
   // игроки
   if(room)for(const p of room.peers()){if(p.sameTab||p.isMe||p.kind!=='viewer')continue;const pr=p.presence||{};if(pr.m!==M.id||typeof pr.x!=='number'||typeof pr.y!=='number')continue;
     let pp=peerPos.get(p.peer);if(!pp){pp={x:pr.x,y:pr.y,ph:0,sh:pr.sh,ft:0};peerPos.set(p.peer,pp)}const ox=pp.x,oy=pp.y;pp.x+=(pr.x-pp.x)*.25;pp.y+=(pr.y-pp.y)*.25;const mvd=Math.hypot(pp.x-ox,pp.y-oy);pp.ph+=mvd*7;
@@ -11296,6 +11296,192 @@ if(WIN.on){document.documentElement.classList.add('ny');
         for(const f of fl){f.y+=f.v/60;if(f.y>1.02){f.y=-.02;f.x=Math.random()}const px=(f.x+Math.sin(tm*.6+f.s)*.012)*W,py=f.y*H;x.globalAlpha=.35+f.r/4;x.beginPath();x.arc(px,py,f.r,0,7);x.fill()}x.globalAlpha=1;requestAnimationFrame(tick)};tick()}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',deco);else deco();setTimeout(deco,1500)}
 {const _ow=openWin;openWin=function(title,build,o){const r=_ow.apply(this,arguments);try{if(WIN.on&&o&&o.tabs){const w=ov.querySelector('.win'),h=w&&w.querySelector('header');if(h&&!h.querySelector('.nyGar'))h.append(nyGarEl(Math.max(14,Math.round((w.clientWidth||800)/40))));const n=h&&h.querySelector('.kpkbar .net');if(n)n.textContent='❄ КПК · С НОВЫМ ГОДОМ'}}catch(e){}return r}}
+// ================= v84: БОЛЬШЕ КАРТЫ, ОДИНОЧКИ, НОВОГОДНИЕ ЗАДАНИЯ, ДОСКА В БАРЕ =================
+const pkR=(R,a)=>a[Math.floor(R()*a.length)];
+// ---------- расширение карт (кроме стартовой). Старые координаты не меняются: карта растёт на юг или на восток ----------
+function mxGrowS(m,n,base,border){const y0=m.h-1;for(let x=1;x<m.w-1;x++)if(SOLID.has(m.g[y0][x]))m.g[y0][x]=base;
+  for(let k=0;k<n;k++){const r=Array(m.w).fill(base);r[0]=border;r[m.w-1]=border;m.g.push(r)}m.h+=n;m.g[m.h-1]=Array(m.w).fill(border);return y0}
+function mxGrowE(m,n,base,border){const x0=m.w-1;for(let y=1;y<m.h-1;y++)if(SOLID.has(m.g[y][x0]))m.g[y][x0]=base;
+  for(let y=0;y<m.h;y++)for(let k=0;k<n;k++)m.g[y].push(base);m.w+=n;for(let x=x0;x<m.w;x++){m.g[0][x]=border;m.g[m.h-1][x]=border}for(let y=0;y<m.h;y++)m.g[y][m.w-1]=border;return x0}
+function mxScale(m,A){const k=m.w*m.h/A,f=1+(k-1)*.8;if(m.mob){const b=m.mob.n0!=null?m.mob.n0:m.mob.n;m.mob.n=Math.round(b*f)}if(m.loot)m.loot.n=Math.round(m.loot.n*f)}
+function mxScatter(g,R,x0,y0,x1,y1,n,from,fn){for(let i=0;i<n;i++){const x=x0+Math.floor(R()*(x1-x0)),y=y0+Math.floor(R()*(y1-y0));if(g[y]&&from.includes(g[y][x]))g[y][x]=fn()}}
+function mxBlocks(g,R,xr,yr,wall,park){for(const [x0,x1] of xr)for(const [ya,yb] of yr){const bx=x0+1,by=ya+1,bw=x1-x0-1,bh=yb-ya-1;if(bw<4||bh<4)continue;
+  if(R()<park){for(let k=0;k<Math.round(bw*bh/5);k++){const x=bx+Math.floor(R()*bw),y=by+Math.floor(R()*bh);if(g[y][x]==='.')g[y][x]=pkR(R,['T',',',',','r','o'])}continue}
+  const sides=[[bx+1+Math.floor(R()*(bw-2)),by],[bx+1+Math.floor(R()*(bw-2)),by+bh-1],[bx,by+1+Math.floor(R()*(bh-2))],[bx+bw-1,by+1+Math.floor(R()*(bh-2))]];
+  building(g,bx,by,bw,bh,[pkR(R,sides),R()<.4?pkR(R,sides):sides[0]],wall);
+  for(let j=by+1;j<by+bh-1;j++)for(let i=bx;i<bx+bw;i++)if(g[j][i]===wall&&R()<.08)g[j][i]='r';
+  const n=1+Math.floor(R()*3);for(let k=0;k<n;k++){const x=bx+1+Math.floor(R()*(bw-2)),y=by+1+Math.floor(R()*(bh-2));if(g[y][x]==='_'&&freeAround(g,x,y,['_','L','o']))g[y][x]=R()<.65?'L':'o'}}}
+function mxTrail(g,R,xa,xb,yy,H){let y=yy;for(let x=xa;x<xb;x++){if(SOLID.has(g[y][x]))g[y][x]='.';if(SOLID.has(g[y+1]&&g[y+1][x]))g[y+1][x]='.';if(R()<.2)y=Math.max(2,Math.min(H-4,y+(R()<.5?-1:1)))}}
+function mxLake(g,R,cx,cy,rx,ry,x0,x1,H){for(let y=1;y<H-1;y++)for(let x=x0;x<x1;x++){const d=Math.hypot((x-cx)/rx,(y-cy)/ry);if(d<1)g[y][x]=d<.62?'W':'~'}}
+const MX_OLD={};
+try{
+// Мёртвый город: +28 рядов на юг
+{const m=MAPS.ruins;MX_OLD.ruins=[m.w,m.h];const A=m.w*m.h,y0=mxGrowS(m,28,'.','#'),g=m.g,R=rng(5151),W=m.w,H=m.h;
+  for(const x of [14,28,42])for(let y=y0;y<H-1;y++){g[y][x]='=';g[y][x+1]='='}
+  for(const y of [52,62])for(let x=1;x<W-1;x++){g[y][x]='=';g[y+1][x]='='}
+  mxBlocks(g,R,[[1,13],[16,27],[30,41],[44,54]],[[y0,51],[54,61],[64,H-1]],'#',.2);
+  mxScatter(g,R,1,y0,W-1,H-1,90,['.'],()=>R()<.5?'r':',');
+  for(let x=1;x<W-1;x++)if(g[52][x]==='='&&R()<.05&&![14,15,28,29,42,43].includes(x))g[52][x]='c';
+  mxScale(m,A)}
+// Химкомбинат: +26 рядов на юг
+{const m=MAPS.chem;MX_OLD.chem=[m.w,m.h];const A=m.w*m.h,y0=mxGrowS(m,26,'.','#'),g=m.g,R=rng(6262),W=m.w,H=m.h;
+  for(let y=y0;y<H-1;y++){g[y][24]='=';g[y][25]='='}for(let x=1;x<W-1;x++){g[52][x]='=';g[53][x]='='}
+  building(g,29,41,14,8,[[35,48]],'#');building(g,4,56,8,7,[[7,56]],'#');
+  for(const [x,y] of [[31,43],[40,46],[33,46],[6,59],[9,61]])if(g[y][x]==='_')g[y][x]='L';
+  const tank=(x,y,w,h)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(g[j][i]==='.')g[j][i]='Q'};
+  tank(5,42,3,3);tank(10,42,3,3);tank(32,56,3,3);tank(38,58,2,2);tank(14,58,3,3);tank(44,42,3,3);
+  for(let x=3;x<22;x++)if(x%7!==3&&g[48][x]==='.')g[48][x]='P';for(let y=55;y<64;y++)if(y%6!==2&&g[y][44]==='.')g[y][44]='P';
+  for(let k=0;k<6;k++){const cx=3+R()*(W-6),cy=y0+2+R()*(H-y0-4),r=1.2+R()*1.6;for(let y=y0;y<H-1;y++)for(let x=1;x<W-1;x++)if(Math.hypot(x-cx,y-cy)<r&&g[y][x]==='.')g[y][x]='~'}
+  for(let i=0;i<40;i++){const x=2+Math.floor(R()*(W-4)),y=y0+1+Math.floor(R()*(H-y0-3));if(g[y][x]==='.'&&freeAround(g,x,y,['.',',','r','~']))g[y][x]=R()<.5?'o':(R()<.5?'r':'c')}
+  mxScatter(g,R,1,y0,W-1,H-1,60,['.'],()=>R()<.5?',':'r');
+  mxScale(m,A)}
+// Гнилое болото: +34 столбца на восток
+{const m=MAPS.swamp;MX_OLD.swamp=[m.w,m.h];const A=m.w*m.h,x0=mxGrowE(m,34,',','T'),g=m.g,R=rng(7373),W=m.w,H=m.h;
+  for(let k=0;k<9;k++){const cx=x0+4+R()*(W-x0-8),cy=4+R()*(H-8),r=2+R()*2.8;for(let y=1;y<H-1;y++)for(let x=x0;x<W-1;x++){const d=Math.hypot(x-cx,y-cy);if(d<r)g[y][x]=(r>3.2&&d<r-2.4)?'W':'~'}}
+  for(let i=0;i<300;i++){const x=x0+Math.floor(R()*(W-x0-1)),y=1+Math.floor(R()*(H-2));if(g[y][x]===','&&R()<.5)g[y][x]=R()<.6?'T':'.'}
+  for(const yy of [8,19,29])mxTrail(g,R,x0-5,W-2,yy,H);
+  building(g,62,3,8,6,[[65,8]]);for(let y=4;y<8;y++)for(let x=63;x<69;x++)g[y][x]='_';g[5][64]='L';g[6][67]='L';g[9][65]='.';
+  mxScale(m,A)}
+// Город Заречный: +40 рядов на юг
+{const m=MAPS.city;MX_OLD.city=[m.w,m.h];const A=m.w*m.h,y0=mxGrowS(m,40,'.','#'),g=m.g,R=rng(8383),W=m.w,H=m.h;
+  for(const x of [10,30,50,70,90,110])for(let y=y0;y<H-1;y++){g[y][x]='=';g[y][x+1]='='}
+  for(const y of [100,116])for(let x=1;x<W-1;x++){g[y][x]='=';g[y+1][x]='='}
+  mxBlocks(g,R,[[1,9],[12,29],[32,49],[52,69],[72,89],[92,109],[112,118]],[[y0,99],[102,115],[118,H-1]],'#',.25);
+  for(let i=0;i<90;i++){const x=1+Math.floor(R()*(W-2)),y=y0+1+Math.floor(R()*(H-y0-2));if(g[y][x]==='='&&R()<.5){const ok=[[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>g[y+b][x+a]!=='c');if(ok)g[y][x]='c'}}
+  for(let i=0;i<90;i++){const x=2+Math.floor(R()*(W-4)),y=y0+1+Math.floor(R()*(H-y0-3));if(g[y][x]==='.'&&freeAround(g,x,y,['.',',','r']))g[y][x]='T'}
+  mxScatter(g,R,1,y0,W-1,H-1,320,['.'],()=>R()<.55?',':'r');
+  mxScale(m,A)}
+// Чернолесье: +50 столбцов на восток
+{const m=MAPS.wild;MX_OLD.wild=[m.w,m.h];const A=m.w*m.h,x0=mxGrowE(m,50,',','#'),g=m.g,R=rng(9494),W=m.w,H=m.h;
+  for(let y=1;y<H-1;y++)for(let x=x0;x<W-1;x++){const v=hash2(x>>2,y>>2)*.6+hash2(x,y)*.4;if(v>.7)g[y][x]='T';else if(v<.07)g[y][x]='.'}
+  mxLake(g,R,172,26,9,6,x0,W-1,H);mxLake(g,R,186,72,7,5,x0,W-1,H);mxLake(g,R,163,94,6,4,x0,W-1,H);
+  for(const yy of [14,48,82,100])mxTrail(g,R,x0-8,W-2,yy,H);
+  building(g,174,50,9,7,[[178,56]]);for(let y=51;y<56;y++)for(let x=175;x<182;x++)g[y][x]='_';g[52][176]='L';g[53][180]='L';g[57][178]='.';
+  mxScatter(g,R,x0,1,W-1,H-1,90,[','],()=>R()<.6?'r':'.');
+  mxScale(m,A)}
+}catch(e){console.error('v84 maps',e)}
+// ---------- Новогодние НПС и задания ----------
+const NYQ_CD=30*60e3;
+function mxNearWalk(m,x,y){for(let d=0;d<12;d++)for(let dy=-d;dy<=d;dy++)for(let dx=-d;dx<=d;dx++){const X=x+dx,Y=y+dy,c=m.g[Y]&&m.g[Y][X];if(c&&walkable(c)&&c!=='='&&notExit(m,X,Y))return [X,Y]}return [x,y]}
+function nySpot(x,y){const g=MAPS.hub.g;for(let d=0;d<5;d++)for(let dy=-d;dy<=d;dy++)for(let dx=-d;dx<=d;dx++){const X=x+dx,Y=y+dy,c=g[Y]&&g[Y][X];
+  if(c&&walkable(c)&&c!=='='&&!(typeof solidTile==='function'&&M===null&&false)&&!(X>=18&&X<=21&&Y>=13&&Y<=15)&&!NPCS.some(n=>n.map==='hub'&&Math.abs(n.x-X)<2&&Math.abs(n.y-Y)<2))return [X,Y]}return [x,y]}
+if(WIN.on){const d=nySpot(22,12),s=nySpot(17,17);
+  NPCS.push({id:'ny_ded',map:'hub',x:d[0],y:d[1],a:Math.PI/2,n:'Дед Трескун',role:'Новогодний гость Пустоши · сюжетные задания',lk:{g:'m',skin:1,hair:'long',hc:'white',outfit:1,beard:'beard',eye:0},eq:{body:'wjacket',head:'whead'},
+    lines:['Хо-хо… кхе-кхе. Радиация, внучок, голос садит.','Подарки, говоришь? Будут подарки. Если поможешь их найти.','Сорок лет по Пустоши хожу. Каждый год кто-нибудь мешок тащит.','Ёлку видал? Красавица. Мы её всем Колоколом наряжали.']});
+  NPCS.push({id:'ny_sneg',map:'hub',x:s[0],y:s[1],a:-Math.PI/2,n:'Снегурочка Снежка',role:'Новогодние поручения · можно брать снова',lk:{g:'f',skin:0,hair:'braids',hc:'platinum',outfit:3,eye:2},eq:{body:'wjacket',head:'whead'},
+    lines:['Дедушка опять потерял мешок? Ох…','К празднику столько всего нужно! Поможешь?','Мандарины — это не еда. Это настроение.','Холодно? Беги быстрее — согреешься.']})}
+const NYQ={
+  ny_s1:{giver:'ny_ded',lvl:2,t:'Пропавший мешок',d:'Ох, беда, внучок! Вёз я подарки для Колокола, да на Гнилом болоте сани перевернулись. Мешок пропал. Сходи на восточную окраину болота — там должны остаться следы от саней. Место отмечено на карте.',goal:{flag:'nySled'},rew:{caps:2500,xp:400,items:{mandarin:3}}},
+  ny_s2:{giver:'ny_ded',pre:'ny_s1',lvl:3,t:'Волчий след',d:'Следы, говоришь, к волкам ведут? Ледяные волки мешок по снегу таскали, всё раскидали. Перебей четырёх ледяных волков, пока они последние подарки не сгрызли.',goal:{kill:'wwolf',n:4},rew:{caps:4000,xp:800,items:{wgift:1}}},
+  ny_s3:{giver:'ny_ded',pre:'ny_s2',lvl:5,t:'Шатун с мешком',d:'Остатки мешка утащил ледяной шатун. Зверюга страшная, но без подарков праздника не будет. Одолей шатуна — он бродит по болоту, Городу и Чернолесью.',goal:{kill:'wbear',n:1},rew:{caps:6000,xp:1500,items:{wbox:1}}},
+  ny_s4:{giver:'ny_ded',pre:'ny_s3',lvl:7,t:'Почта в Заречный',d:'Половину подарков ждут дети с заставы. Дойди до развалин старой почты на южной окраине Заречного — я им по рации передам, что ты пришёл. Место отмечено на карте.',goal:{flag:'nyPost'},rew:{caps:8000,xp:2500,items:{wgift:2}}},
+  ny_s5:{giver:'ny_ded',pre:'ny_s4',lvl:7,t:'Шуба для ёлки',d:'Последняя просьба. Буран идёт — ёлку надо укрыть. Принеси три шкуры ледяного волка, сошьём ёлке шубу. Хо-хо!',goal:{bring:'w_pelt',n:3},rew:{caps:15000,xp:4000,items:{wbox:2,shampan:2}}},
+  ny_t1:{giver:'tolik',lvl:1,t:'Праздничный стол',d:'Какой Новый год без мандаринов? Принеси шесть штук — сделаю стол как до Катастрофы.',goal:{bring:'mandarin',n:6},rew:{caps:2000,xp:300}},
+  ny_t2:{giver:'tolik',pre:'ny_t1',lvl:2,t:'Шампанское в бар',d:'Стол есть, а пить что? Найди три бутылки «Советского». В новогодних подарках бывает.',goal:{bring:'shampan',n:3},rew:{caps:4000,xp:600,items:{vodka:2}}},
+  ny_l1:{giver:'luda',lvl:2,t:'Гирлянда для площади',d:'Хочу растянуть ещё одну гирлянду над площадью. Нужно шесть мотков провода.',goal:{bring:'wire',n:6},rew:{caps:2500,xp:400}},
+  ny_l2:{giver:'luda',pre:'ny_l1',lvl:3,t:'Свет для ёлки',d:'Генератор не тянет. Принеси четыре батарейки — ёлка будет гореть всю ночь.',goal:{bring:'battery',n:4},rew:{caps:5000,xp:900,items:{wgift:1}}},
+  ny_h1:{giver:'hunter',lvl:6,t:'Тулупы для лагеря',d:'Мужики мёрзнут. Принеси четыре шкуры ледяного волка — сошьём тулупы.',goal:{bring:'w_pelt',n:4},rew:{caps:5000,xp:900}},
+  ny_h2:{giver:'hunter',pre:'ny_h1',lvl:8,t:'Белый ужас',d:'В Чернолесье ходят ледяные шатуны. Двое уже задрали наших. Убей двоих.',goal:{kill:'wbear',n:2},rew:{caps:9000,xp:2000,items:{wbox:1}}},
+  ny_m1:{giver:'mihalych',lvl:1,t:'Оливье на зиму',d:'Эх, раньше на Новый год тазик оливье делали! Принеси две порции — вспомню молодость.',goal:{bring:'olivie',n:2},rew:{caps:1500,xp:300}},
+  ny_r1:{giver:'ny_sneg',lvl:1,rep:1,t:'Хвосты на холодец',d:'Нужно шесть ледяных хвостов — холодец на всех варить будем.',goal:{bring:'w_tail',n:6},rew:{caps:1500,xp:300,items:{wsack:1}}},
+  ny_r2:{giver:'ny_sneg',lvl:2,rep:1,t:'Перья на игрушки',d:'Из перьев метельницы получаются чудесные ёлочные игрушки. Принеси четыре.',goal:{bring:'w_feather',n:4},rew:{caps:1800,xp:350,items:{wgift:1}}},
+  ny_r3:{giver:'ny_sneg',lvl:3,rep:1,t:'Волчья напасть',d:'Ледяные волки опять подбираются к Колоколу. Убей пятерых.',goal:{kill:'wwolf',n:5},rew:{caps:2500,xp:500}},
+  ny_r4:{giver:'ny_sneg',lvl:4,rep:1,t:'Сердце зимы',d:'Промёрзшее сердце отморозка светится, как гирлянда. Принеси два — повесим на ёлку.',goal:{bring:'w_heart',n:2},rew:{caps:3000,xp:600,items:{wbox:1}}},
+  ny_r5:{giver:'ny_sneg',lvl:8,rep:1,t:'Шатун у околицы',d:'Шатуна видели недалеко от болота. Одолей его, пока он не добрался до детей.',goal:{kill:'wbear',n:1},rew:{caps:4000,xp:800,items:{wgift:1}}}};
+const NYREP=['ny_r1','ny_r2','ny_r3','ny_r4','ny_r5'];
+for(const [id,q] of Object.entries(NYQ)){if(!q.goal.flag&&!(q.goal.kill?EN[q.goal.kill]:ITEMS[q.goal.bring]))continue;if(q.rew.items)for(const k of Object.keys(q.rew.items))if(!ITEMS[k])delete q.rew.items[k];q.x10=1;QUESTS[id]=q}
+for(const id of NYREP){const q=QUESTS[id];if(q)Object.defineProperty(q,'pre',{configurable:true,get(){return S&&S.nyCd&&S.nyCd[id]>Date.now()?'__nycd':undefined}})}
+{const _ti=turnIn;turnIn=function(id){const r=_ti.apply(this,arguments);if(NYREP.includes(id)){S.nyCd=S.nyCd||{};S.nyCd[id]=Date.now()+NYQ_CD}return r}}
+const NYPT={nySled:{q:'ny_s1',map:'swamp',p:mxNearWalk(MAPS.swamp,70,17),msg:'Следы саней! Рядом клочья мешка и волчьи следы. Возвращайтесь к Деду Трескуну.'},
+  nyPost:{q:'ny_s4',map:'city',p:mxNearWalk(MAPS.city,60,110),msg:'Развалины старой почты. На стене свежая надпись мелом: «Спасибо, Дедушка!». Возвращайтесь к Деду Трескуну.'}};
+setInterval(()=>{try{if(!S||!M)return;for(const [f,o] of Object.entries(NYPT)){if(S.flags[f]||S.quests[o.q]?.st!=='active'||M.id!==o.map)continue;if(Math.hypot(P.x-o.p[0]-.5,P.y-o.p[1]-.5)<2.4){S.flags[f]=1;log('«'+QUESTS[o.q].t+'»: '+o.msg,'good');try{sfx.level()}catch(e){}dirty=true}}}catch(e){}},700);
+{const _rt=rqTargets;rqTargets=function(){const out=_rt();try{if(S&&M){for(const [f,o] of Object.entries(NYPT))if(!S.flags[f]&&S.quests[o.q]?.st==='active'&&M.id===o.map)out.push({x:o.p[0]+.5,y:o.p[1]+.5,t:QUESTS[o.q].t});
+  for(const [id,q] of Object.entries(NYQ)){if(S.quests[id]?.st!=='active'||!questDone(id))continue;const g=NPCS.find(n=>n.id===q.giver);if(g&&g.map===M.id)out.push({x:g.x+.5,y:g.y+.5,t:'сдать: '+q.t})}}}catch(e){}return out}}
+{const _nd=npcDialog;npcDialog=function(n){_nd(n);try{if(!n||n.id!=='ny_sneg')return;const o=ov.querySelector('.opts');if(!o)return;const leave=o.lastElementChild;
+  for(const id of NYREP){const q=QUESTS[id],t=S.nyCd&&S.nyCd[id];if(q&&t>Date.now())o.insertBefore(el('div','muted small','«'+q.t+'» — снова через '+Math.ceil((t-Date.now())/60000)+' мин.'),leave)}}catch(e){}}}
+// ---------- Доска объявлений в баре: каждый раз новые поручения ----------
+try{const g=MAPS.bar.g;if(g[9]&&g[9][1]==='_')g[9][1]='N'}catch(e){}
+{const _bd=boardDialog;boardDialog=function(keep){if(!M||M.id!=='bar')return _bd();const rq=rqInit(),giver='board_bar';
+  if(keep!==true){rq.off[giver]={exp:Date.now()+600000,list:[genRQ(giver),genRQ(giver),genRQ(giver),genRQ(giver)]}}
+  openWin('Доска объявлений бара',b=>{b.append(el('p','muted small','Объявления меняются каждый раз, как подходишь к доске. Взятые поручения сдаются здесь же.'));const o=el('div','opts');rqOptions(giver,o,()=>boardDialog(true));o.append(btn('Отойти',closeWin));b.append(o)})}}
+// ---------- Одиночки: 30 сталкеров-ботов. Ходят, качаются, торгуют, играют и выходят на арену. В рейтинге их нет ----------
+const BOT_SLOT=12*60e3,BOT_EP=Date.UTC(2026,11,5);
+const BOT_NM=['Бурый','Кочегар','Шнырь','Сивый','Ржавый','Лёха Тихий','Седой Ян','Кирза','Кабан','Филин','Сапёр','Гвоздь','Хромой','Стёпка Ус','Мажор','Шкет','Борода','Дизель','Лиса','Рысь','Ведьма','Мирон','Свисток','Чалый','Пасечник','Батон','Крот','Монах','Тундра','Север'];
+const BOT_F=new Set(['Лиса','Рысь','Ведьма','Тундра']);
+const BOTS=BOT_NM.map((nm,i)=>{const R=rng(9001+i*131),f=BOT_F.has(nm);const has=k=>k&&ITEMS[k]?k:undefined;
+  const lk={g:f?'f':'m',skin:Math.floor(R()*4),hair:pkR(R,f?['long','ponytail','braids','bob','pixie','twintails']:['short','bald','slick','mohawk','spikes','undercut','curly']),hc:pkR(R,['black','chestnut','ash','ginger','blond','rust','white']),outfit:Math.floor(R()*3),eye:Math.floor(R()*3)};
+  if(!f){const bd=pkR(R,['beard','mustache','','']);if(bd)lk.beard=bd}
+  return {id:'bot'+i,i,bot:1,nm,base:1+Math.floor(R()*16),rate:5+R()*9,lk,body:has(pkR(R,['jacket','s1b','s2b','s3b','telo','vest','ozk','ren_jacket','s4b'])),head:has(pkR(R,['cap','bandana','ushanka','s1h','beret','',''])),face:has(pkR(R,['','','','goggles'])),a:0,x:0,y:0,map:'',eq:{},lines:['…']}});
+function botLvl(b){return Math.max(b.base,Math.min(45,b.base+Math.floor((Date.now()-BOT_EP)/(b.rate*3600e3))))}
+function botW(b,L){const t=L<4?['pm','obrez','tt']:L<8?['toz','kedr','obrez']:L<12?['saiga','aks','bizon']:L<18?['ak','mosin','aks']:['svd','val','pkm','ak'];const w=t[b.i%t.length];return ITEMS[w]?w:undefined}
+function botEq(b,L){if(b.eqL===L)return b.eq;b.eqL=L;const e={};if(b.body)e.body=b.body;if(b.head)e.head=b.head;if(b.face)e.face=b.face;const w=botW(b,L);if(w)e.w1=w;b.eq=e;return e}
+const BOT_REST=['Отдыхаю. Ноги гудят после вылазки.','Сдал заказ, жду, пока Толик нальёт.','Коплю на новый ствол.','Слышал, на болоте видели шатуна. Отосплюсь — проверю.','Ищу напарника на Химкомбинат. Ты как?','С Новым годом, сталкер! Мандарином не угостишь?','Был в Чернолесье. Больше не пойду. До завтра.'];
+function botPlan(b,slot){if(b.pk===slot)return b.pl;const R=rng((b.i*7919+slot*104729)|0),L=botLvl(b);
+  const opts=[['hub',2],['bar',2],['ruins',3],['swamp',3]];if(L>=4)opts.push(['chem',3]);if(L>=7)opts.push(['city',4]);if(L>=10)opts.push(['wild',3]);
+  let tot=0;for(const o of opts)tot+=o[1];let r=R()*tot,map='hub';for(const [k,w] of opts){r-=w;if(r<=0){map=k;break}}
+  let task;if(map==='hub'||map==='bar')task=pkR(R,BOT_REST);
+  else{const C=(typeof RQ_KILL!=='undefined'?RQ_KILL:[]).filter(e=>e[1]===map&&e[2]<=L&&EN[e[0]]);
+    if(C.length&&R()<.7){const e=pkR(R,C),n=3+Math.floor(R()*6);task='Взял заказ: «'+EN[e[0]].n+'» — '+n+' шт. Осталось '+(1+Math.floor(R()*n))+'. Не мешай, а?'}
+    else{const B=(typeof RQ_BRING!=='undefined'?RQ_BRING:[]).filter(e=>e[3]<=L&&ITEMS[e[0]]);const e=B.length?pkR(R,B):['scrap'];task='Собираю «'+ITEMS[e[0]].n+'» на заказ. Почти набрал. Что-то продать? Могу.'}}
+  b.pk=slot;b.pl={map,task};return b.pl}
+function botPath(m,st,R,ok){const W=m.w,H=m.h,prev=new Int32Array(W*H).fill(-2),dist=new Uint16Array(W*H),q=[st[1]*W+st[0]],far=[];prev[q[0]]=-1;
+  for(let h=0;h<q.length;h++){const c=q[h],x=c%W,y=(c/W)|0;if(dist[c]>=8)far.push(c);if(dist[c]>=30)continue;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<1||Y<1||X>=W-1||Y>=H-1)continue;const k=Y*W+X;if(prev[k]!==-2||!ok(X,Y))continue;prev[k]=c;dist[k]=dist[c]+1;q.push(k)}}
+  if(!far.length)return null;let c=far[Math.floor(R()*far.length)];const p=[];while(c>=0){p.push([c%W,(c/W)|0]);c=prev[c]}return p.reverse()}
+function botRoute(b,slot,m){const k=slot+':'+m.id+':'+m.w+'x'+m.h;if(b.rtk===k)return b.rt;const R=rng((b.i*31337+slot*7)|0);
+  const ok=(x,y)=>{const c=m.g[y]&&m.g[y][x];return !!c&&walkable(c)&&c!=='A'&&notExit(m,x,y)&&!(m.id==='hub'&&x>=18&&x<=21&&y>=13&&y<=15)};
+  let st=randFree(m.g,R,ok,3000)||[2,2];const segs=[];let t=0;const D=BOT_SLOT/1000;
+  for(let guard=0;t<D&&guard<60;guard++){const path=botPath(m,st,R,ok);if(!path){segs.push({t0:t,dur:D-t+1,p:[st]});break}
+    const dur=path.length/1.25;segs.push({t0:t,dur,p:path});t+=dur;const pause=6+R()*30;st=path[path.length-1];segs.push({t0:t,dur:pause,p:[st]});t+=pause}
+  if(t<D)segs.push({t0:t,dur:D-t+1,p:[st]});b.rtk=k;b.rt=segs;return segs}
+function botPos(b,m,slot){const segs=botRoute(b,slot,m),t=(Date.now()-slot*BOT_SLOT)/1000;let s=segs[segs.length-1];for(const x of segs)if(t>=x.t0&&t<x.t0+x.dur){s=x;break}
+  if(s.p.length===1)return {x:s.p[0][0],y:s.p[0][1],mv:0};
+  const f=Math.max(0,Math.min(1,(t-s.t0)/s.dur))*(s.p.length-1),i=Math.floor(f),fr=f-i,a=s.p[i],c=s.p[Math.min(i+1,s.p.length-1)];
+  return {x:a[0]+(c[0]-a[0])*fr,y:a[1]+(c[1]-a[1])*fr,mv:1,a:Math.atan2(c[1]-a[1],c[0]-a[0]),ph:f*Math.PI}}
+let BOTC={k:'',list:[]},NOBOT=0;
+function botsHere(){if(!M||!S||M.arena||!MAPS[M.id])return [];const tk=Math.floor(performance.now()/40)+':'+M.id;if(BOTC.k===tk)return BOTC.list;const slot=Math.floor(Date.now()/BOT_SLOT),out=[];let chair=0;
+  const chairs=M.interior?(()=>{const c=[];for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++)if(M.g[y][x]==='h')c.push([x,y]);return c})():null;
+  for(const b of BOTS){const pl=botPlan(b,slot);if(pl.map!==M.id)continue;const L=botLvl(b);
+    if(chairs){const c=chairs[(chair++*3+slot)%Math.max(1,chairs.length)];if(!c)continue;b.x=c[0];b.y=c[1];b.mv=0;b.a=Math.PI/2}
+    else{const p=botPos(b,M,slot);b.x=p.x;b.y=p.y;b.mv=p.mv;b.ph=p.ph||0;if(p.a!=null)b.a=p.a}
+    b.map=M.id;b.n='['+L+'] '+b.nm;b.role='Одиночка · '+L+' уровень';b.eq=botEq(b,L);b.task=pl.task;b.lines=[pl.task];out.push(b)}
+  BOTC={k:tk,list:out};return out}
+{const _nh=npcsHere;npcsHere=function(){const l=_nh();if(NOBOT)return l;try{const b=botsHere();return b.length?l.concat(b):l}catch(e){return l}}}
+{const _nb=npcBlock;npcBlock=function(){NOBOT++;try{return _nb.apply(this,arguments)}finally{NOBOT--}}}
+// торговля
+function botShop(b){const slot=Math.floor(Date.now()/BOT_SLOT),R=rng((b.i*977+slot*13)|0),L=botLvl(b),out=[],seen=new Set();
+  const put=id=>{const it=ITEMS[id];if(!it||!it.p||seen.has(id)||it.ev)return;seen.add(id);out.push([id,Math.round(it.p*1.3)*PRICE_X])};
+  for(const id of ['bandage','medkit','antirad','water','tushenka','bread','stim','vodka'])if(R()<.55)put(id);
+  const w=botW(b,L);if(w&&ITEMS[w].ammo)put(ITEMS[w].ammo);if(w&&R()<.3)put(w);
+  const lt=(typeof LOOTT!=='undefined'?LOOTT:[]).filter(e=>e[4]<=Math.min(3,Math.floor(L/6)));for(let i=0;i<5&&lt.length;i++)put(pkR(R,lt)[0]);
+  if(R()<.4)put(pkR(R,['s1b','s2b','s3b','vest','jacket','s1h','s2h','helmet'].filter(k=>ITEMS[k])));
+  SELL[b.id]=out;BUY[b.id]={cats:BUY.habar.cats.slice(),k:{junk:.55,trophy:.5,def:.42}}}
+// арена против одиночки
+EN.bduel=Object.assign({},EN.gunner,{n:'Одиночка на арене',xp:0,loot:[],caps:[0,0],fac:undefined});
+let BA=null;
+function botArena(b){if(BA||AR.m||AR.q){log('Вы уже на арене или стоите в очереди.','bad');return}if(S.caps<100){log('Нужно 100 крышек за вход.','bad');return}
+  closeWin();S.caps-=100;const L=botLvl(b),pool=ARENAW.filter(w=>ITEMS[w]&&ITEMS[w].cls!=='melee'),w=pool[Math.floor(Math.random()*pool.length)],it=ITEMS[w];
+  const id='arena_bot';MAPS[id]=Object.assign({},MAPS.arena,{id});delete RT[id];
+  BA={id,b,L,t0:Date.now(),back:{eq:{...S.eq},mag:{...S.mag},hp:S.hp},given:{[w]:1,[it.ammo]:it.mag*5}};
+  add(w,1);add(it.ammo,it.mag*5);S.eq.w1=w;S.eq.w2=null;S.eq.active='w1';S.mag[w]=wStats(w).mag;statCache=null;S.hp=effMax();
+  const g=EN.gunner;EN.bduel=Object.assign({},g,{n:b.nm,hp:Math.round(90+L*14),dmg:Math.round(8+L*.6),xp:0,loot:[],caps:[0,0],fac:undefined,wpn:w,aggro:40,keep:5,ranged:Object.assign({},g.ranged,{dmg:Math.round(5+L*.45),range:11})});
+  enterMap(id,MAPS.arena.spawnA[0],MAPS.arena.spawnA[1]);const r=rtFor(id);const e=mkEnemy('bduel',MAPS.arena.spawnB[0],MAPS.arena.spawnB[1]);e.id=rid();r.enemies.push(e);BA.e=e;
+  log('⚔ Бой с одиночкой '+b.nm+' ('+L+' ур.)! Ваше оружие: '+it.n+'. Победа: +300 крышек. Время: 3 минуты.','good');try{sfx.level()}catch(x){}dirty=true}
+function botArenaEnd(win,msg){const a=BA;if(!a)return;BA=null;for(const [k,q] of Object.entries(a.given)){const n=Math.min(q,S.inv[k]||0);if(n)take(k,n)}S.eq=a.back.eq;S.mag={...S.mag,...a.back.mag};statCache=null;S.hp=Math.max(a.back.hp,effMax()*.5);
+  if(win===true){S.caps+=300;S.stats.arw=(S.stats.arw|0)+1}else if(win===null)S.caps+=100;
+  delete MAPS[a.id];delete RT[a.id];const g=NPCS.find(n=>n.id==='grom');enterMap('hub',g.x+.5,g.y+1.6);log(msg,win?'good':win===null?'sys':'bad');checkAch();dirty=true;try{updateHud()}catch(e){}}
+setInterval(()=>{try{if(!BA||!M||M.id!==BA.id)return;const e=BA.e;if(e&&(!e.alive||e.dying))botArenaEnd(true,'🏆 Победа над одиночкой '+BA.b.nm+'! +300 крышек.');else if(Date.now()-BA.t0>180000)botArenaEnd(null,'Время вышло — ничья. Взнос возвращён.')}catch(x){}},500);
+{const _die=die;die=function(src){if(BA&&M&&M.id===BA.id){S.stats.deaths++;botArenaEnd(false,'Поражение: '+BA.b.nm+' оказался сильнее. Взнос остаётся у арены.');return}return _die.apply(this,arguments)}}
+// разговор с одиночкой
+{const _nd=npcDialog;npcDialog=function(n){if(!n||!n.bot)return _nd(n);const L=botLvl(n);
+  openWin(n.n,b=>{const row=el('div','dlg');row.append(portrait(n));const col=el('div','grow');col.style.minWidth='0';row.append(col);b.append(row);
+    col.append(el('p','muted small','Одиночка · '+L+' уровень · в рейтинге не участвует'));col.append(el('p',null,'«'+(n.task||'Привет, сталкер.')+'»'));
+    const o=el('div','opts');col.append(o);
+    o.append(btn('Купить',()=>{botShop(n);shopBuy(n)}),btn('Продать',()=>{botShop(n);shopSell(n)}),btn('Сыграть в «очко»',()=>cardsGame(n)),
+      btn('⚔ Вызвать на арену (100 крыш.)',()=>botArena(n),'btn',S.caps<100||!!M.arena),btn('Уйти',closeWin))})}}
+let CG_BOT=null;
+{const _cg=cardsGame;cardsGame=function(n){CG_BOT=n&&n.bot?n.nm:null;return _cg.apply(this,arguments)}}
+{const _ow=openWin;openWin=function(t,...a){if(CG_BOT&&typeof t==='string'&&t.includes('с Валетом'))t=t.replace('с Валетом','с одиночкой '+CG_BOT);return _ow.call(this,t,...a)}}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
