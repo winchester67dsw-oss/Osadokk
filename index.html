@@ -5108,7 +5108,7 @@ async function chatDelete(h){if(!S||!S.admin)return;const slot=String(h).split('
 // Чтобы взять чужой сектор, сначала нужно перебить его охрану. Сектора добавляют рейтинг группировке.
 if(MAPS.swamp)MAPS.swamp.pvp=true;
 const SECT_T='osadok/'+(TESTROOM?'t_'+TESTROOM:'v1')+'/sectors';
-const CAP_MS=5*60e3,LOCK_MS=3*3600e3,CAP_R=3;
+const CAP_MS=5*60e3,LOCK_MS=4*3600e3,CAP_R=3;
 const SECT={doc:{pts:{}},pts:[],owned(f){return Object.values(this.doc.pts||{}).filter(p=>p.o===f).length}};
 {const defs={city:[[4,4],[10,3],[16,4],[22,3],[27,5],[5,10],[12,11],[19,9],[25,12],[6,17],[13,19],[20,17],[26,20],[15,14]],swamp:[[3,3],[8,2],[13,4],[4,8],[9,7],[12,9]]};
   for(const [mid,cells] of Object.entries(defs)){const m=MAPS[mid];if(!m)continue;const [cX,cY]=secGrid(m),sw=m.w/cX,sh=m.h/cY;
@@ -5141,11 +5141,11 @@ function capUI(){let b=document.getElementById('capBar');if(!b){b=el('div');b.id
 function fmtHM(ms){const m=Math.ceil(ms/60000);return m>=60?Math.floor(m/60)+' ч '+(m%60)+' мин':m+' мин'}
 function fmtMs(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 setInterval(()=>{const bar=capUI();if(!S||!M||!titleEl.hidden){bar.classList.add('hide');return}const f=myFac();const pt=SECT.pts.find(p=>p.m===M.id&&Math.hypot(P.x-p.x,P.y-p.y)<=CAP_R);
-  // вышли из круга — захват замораживается на 1 минуту: вернулись — продолжается, нет — сбрасывается
-  if(!pt){if(CAP.pt){const t0=Date.now();if(CAP.pt.m!==M.id){log('Вы ушли с локации — захват '+CAP.pt.n+' сброшен.','bad');capCloud(CAP.pt,null);CAP.pt=null;CAP.out=0}
-      else{if(!CAP.out){CAP.out=t0;log('Вы вышли из круга — захват заморожен. Вернитесь в течение минуты, иначе он сбросится.','bad')}const left=CAP_OUT_MS-(t0-CAP.out);
-        if(left<=0){log('Вы не вернулись в круг — захват '+CAP.pt.n+' сброшен.','bad');capCloud(CAP.pt,null);CAP.pt=null;CAP.out=0}
-        else{bar.classList.remove('hide');bar.querySelector('.t').textContent='❄ '+CAP.pt.n+' · вернитесь за '+fmtMs(left);const u=bar.querySelector('u');u.style.background='#6aa8d8';u.style.width=Math.min(100,(CAP.out-CAP.start)/CAP_MS*100)+'%';return}}}bar.classList.add('hide');return}
+  // v85: вышли из круга — захват откатывается назад с той же скоростью; откатился до нуля — сброс и сектор закрыт на 4 часа
+  if(!pt){if(CAP.pt){const t0=Date.now();
+      {if(!CAP.out){CAP.out=t0;log('Вы вышли из круга — захват '+CAP.pt.n+' откатывается назад. Вернитесь, пока он не обнулился!','bad')}const left=(CAP.out-CAP.start)-(t0-CAP.out);
+        if(left<=0){log('Захват '+CAP.pt.n+' откатился до нуля и сорван. Сектор закрыт на 4 часа.','bad');sectLock(CAP.pt);CAP.pt=null;CAP.out=0}
+        else{bar.classList.remove('hide');bar.querySelector('.t').textContent='↺ '+CAP.pt.n+' · откат, до сброса '+fmtMs(left);const u=bar.querySelector('u');u.style.background='#d86a5a';u.style.width=Math.min(100,left/CAP_MS*100)+'%';return}}}bar.classList.add('hide');return}
   const st=ptState(pt),t=Date.now();bar.classList.remove('hide');const fill=bar.querySelector('u'),txt=bar.querySelector('.t');const own=st.o?FAC[st.o].n:'ничей';
   const stop=msg=>{if(CAP.pt===pt){if(msg)log(msg,'bad');capCloud(pt,null)}CAP.pt=null;CAP.out=0;fill.style.width='0';fill.style.background='#8a7a5a'};
   if(!f){txt.textContent='⚑ '+pt.n+' · '+own+' · только для группировок';stop();return}
@@ -5153,11 +5153,11 @@ setInterval(()=>{const bar=capUI();if(!S||!M||!titleEl.hidden){bar.classList.add
   if(st.lock>t){txt.textContent='⚑ '+pt.n+' · '+own+' · ещё '+fmtHM(st.lock-t);stop();return}
   const gs=guardsOf(pt).length;if(gs>0||(st.o&&st.g>0&&pt.m===M.id&&gs===0&&(t-(CAP.seenG||0)<4000))){if(gs>0)CAP.seenG=t;txt.textContent='⚑ '+pt.n+' · охрана '+Math.max(gs,0)+' — перебейте';stop();return}
   if(S.hp<=0){stop();return}
-  if(CAP.pt!==pt){if(CAP.pt)capCloud(CAP.pt,null);CAP.pt=pt;CAP.start=t;CAP.announced=false;CAP.out=0;capCloud(pt,{f,at:t,by:S.name})}else if(CAP.out){CAP.start+=t-CAP.out;CAP.out=0;log('Вы вернулись в круг — захват '+pt.n+' продолжается.','good');capCloud(pt,{f,at:CAP.start,by:S.name})}const prog=(t-CAP.start)/CAP_MS;
+  if(CAP.pt!==pt){if(CAP.pt)capCloud(CAP.pt,null);CAP.pt=pt;CAP.start=t;CAP.announced=false;CAP.out=0;capCloud(pt,{f,at:t,by:S.name})}else if(CAP.out){CAP.start+=2*(t-CAP.out);CAP.out=0;log('Вы вернулись в круг — захват '+pt.n+' продолжается с того места, куда откатился.','good');capCloud(pt,{f,at:CAP.start,by:S.name})}const prog=(t-CAP.start)/CAP_MS;
   if(!CAP.announced){CAP.announced=true;zoneMsg('⚑ «'+FAC[f].n+'» начали захват: '+pt.n+' ('+MAPS[pt.m].name+')',true)}
   txt.textContent='⚑ Захват '+pt.n+' · '+fmtMs(CAP_MS-(t-CAP.start));fill.style.background=FAC[f].col;fill.style.width=Math.min(100,prog*100)+'%';
-  if(prog>=1){const p0=pt;CAP.pt=null;sectMut(d=>{const p=d.pts[p0.i]||{};if((p.lock||0)>Date.now()&&p.o!==f)return false;if(!p.cap||p.cap.f!==f||Date.now()-p.cap.at<CAP_MS-5000)return false;d.pts[p0.i]={o:f,at:Date.now(),lock:Date.now()+LOCK_MS,g:3+Math.floor(Math.random()*3),by:S.name}}).then(ok=>{if(ok!==false){zoneMsg('⚑ «'+FAC[f].n+'» захватили '+p0.n+' ('+MAPS[p0.m].name+')! Следующий захват — через 3 часа.',true);GSEEN[p0.i]=new Set();facMut(f,d=>{facLog(d,'sector',{c:0,who:p0.n})}).catch(()=>{})}else log('Захват не засчитан: сектор перехватили или облако не подтвердило 5 минут удержания. Начните заново.','bad')})}},500);
-{const _die=die;die=function(src){if(CAP.pt){log('Вы погибли — захват сброшен.','bad');capCloud(CAP.pt,null);CAP.pt=null}return _die(src)}}
+  if(prog>=1){const p0=pt;CAP.pt=null;sectMut(d=>{const p=d.pts[p0.i]||{};if((p.lock||0)>Date.now()&&p.o!==f)return false;if(!p.cap||p.cap.f!==f||Date.now()-p.cap.at<CAP_MS-5000)return false;d.pts[p0.i]={o:f,at:Date.now(),lock:Date.now()+LOCK_MS,g:3+Math.floor(Math.random()*3),by:S.name}}).then(ok=>{if(ok!==false){zoneMsg('⚑ «'+FAC[f].n+'» захватили '+p0.n+' ('+MAPS[p0.m].name+')! Следующий захват — через 4 часа.',true);GSEEN[p0.i]=new Set();facMut(f,d=>{facLog(d,'sector',{c:0,who:p0.n})}).catch(()=>{})}else log('Захват не засчитан: сектор перехватили или облако не подтвердило 5 минут удержания. Начните заново.','bad')})}},500);
+{const _die=die;die=function(src){if(CAP.pt){const p=CAP.pt;log('Вы погибли — захват '+p.n+' сорван. Сектор закрыт на 4 часа.','bad');CAP.pt=null;CAP.out=0;sectLock(p)}return _die(src)}}
 // отображение: круги на земле (2D), на плане карты и на мини-карте
 function ptCol(st){return st.o?FAC[st.o].col:'#c8c0a8'}
 {const _dt=drawTilesCached;drawTilesCached=function(c,x0,y0,x1,y1,t){_dt(c,x0,y0,x1,y1,t);const pts=SECT.pts.filter(p=>p.m===M.id);if(!pts.length)return;c.save();
@@ -5354,7 +5354,7 @@ if(typeof label3==='function'){const _l3=label3;label3=function(c,x,y,text,col,b
 EN.war_ren=Object.assign({},EN.gunner,{n:'Боец «Ренегатов»',fac:'ren',xp:40,aggro:3.2,boss:0,lair:0});
 EN.war_mil=Object.assign({},EN.gunner,{n:'Боец «Военных»',fac:'mil',xp:40,aggro:3.2,boss:0,lair:0});
 const WAR={maps:['city','wild','chem'],n:3,last:{},loadT:0};
-const leaderless=f=>{const d=FACD[f];return !d||!Object.values(d.members||{}).some(m=>normR(m.r)==='leader')};
+const leaderless=f=>true; // v85: боты группировок воюют всегда, независимо от лидера
 // Бой идёт за спорный сектор: если кто-то уже захватывает сектор группировки без лидера — её боты идут отбивать именно его,
 // иначе раз в 20 минут выбирается доступный сектор. Боты захватывают по тем же правилам, что и игроки: 5 минут в круге,
 // пока в круге нет врагов и перебита охрана; ушли из круга больше чем на минуту — захват сброшен.
@@ -5379,15 +5379,15 @@ async function warCapture(r,bots){const pt=warSector(M);if(!pt)return;WAR.pt=pt;
     const foes=r.enemies.filter(e=>e.alive&&!e.dying&&EN[e.type]&&EN[e.type].fac&&EN[e.type].fac!==f&&Math.hypot(e.x-pt.x,e.y-pt.y)<=CAP_R);
     const hold=inside.length>0&&foes.length===0&&guardsOf(pt).length===0;
     if(hold){if(!cp){WAR.cap[key]={pt,at:t,out:0};capCloud(pt,{f,at:t,by},by);zoneMsg('⚑ '+by+' начали захват: '+pt.n+' ('+MAPS[pt.m].name+')',true)}
-      else if(cp.out){cp.at+=t-cp.out;cp.out=0;capCloud(pt,{f,at:cp.at,by},by)}
+      else if(cp.out){cp.at+=2*(t-cp.out);cp.out=0;capCloud(pt,{f,at:cp.at,by},by)}
       const c2=WAR.cap[key];if(t-c2.at>=CAP_MS){delete WAR.cap[key];const ok=await sectMut(d=>{const p=d.pts[pt.i]||{};if((p.lock||0)>Date.now()&&p.o!==f)return false;if(!p.cap||p.cap.f!==f||Date.now()-p.cap.at<CAP_MS-5000)return false;d.pts[pt.i]={o:f,at:Date.now(),lock:Date.now()+LOCK_MS,g:3+Math.floor(Math.random()*3),by}}).catch(()=>false);
-        if(ok!==false){GSEEN[pt.i]=new Set();zoneMsg('⚑ '+by+' захватили '+pt.n+' ('+MAPS[pt.m].name+')! Следующий захват — через 3 часа.',true)}}}
-    else if(cp){if(!cp.out)cp.out=t;else if(t-cp.out>CAP_OUT_MS)reset('⚑ '+by+' не удержали '+pt.n+' — захват сорван.')}}}
+        if(ok!==false){GSEEN[pt.i]=new Set();zoneMsg('⚑ '+by+' захватили '+pt.n+' ('+MAPS[pt.m].name+')! Следующий захват — через 4 часа.',true)}}}
+    else if(cp){if(!cp.out)cp.out=t;else if(t-cp.out>=cp.out-cp.at){delete WAR.cap[key];zoneMsg('⚑ '+by+' не удержали '+pt.n+' — захват откатился и сорван. Сектор закрыт на 4 часа.',true);sectLock(pt)}}}}
 // перестрелка: бот ищет ближайшего бойца другой группировки (бота или охранника сектора), сближается и стреляет
 let warAcc=0;
 {const _ue=updateEnemies;updateEnemies=function(dt){_ue(dt);if(!S||!M||!WAR.maps.includes(M.id))return;let host=false;try{host=hostId(M.id)===myNetId()}catch(e){}if(!host)return;warAcc+=dt;if(warAcc<.2)return;const step=warAcc;warAcc=0;
   const all=rtFor(M.id).enemies.filter(e=>e.alive&&!e.dying&&EN[e.type]&&EN[e.type].fac);
-  for(const e of all){if(!/^war_/.test(e.type))continue;if(e.tg&&e.seen)continue;const d=EN[e.type];let foe=null,fd=14;for(const o of all){if(EN[o.type].fac===d.fac)continue;const dd=Math.hypot(o.x-e.x,o.y-e.y);if(dd<fd){fd=dd;foe=o}}
+  for(const e of all){if(!/^war_/.test(e.type))continue;if(e.tg&&e.seen)continue;const d=EN[e.type];let foe=null,fd=14;for(const o of all){if(EN[o.type].fac===d.fac||(typeof inSafe==='function'&&(inSafe(o.x,o.y)||inSafe(e.x,e.y))))continue;const dd=Math.hypot(o.x-e.x,o.y-e.y);if(dd<fd){fd=dd;foe=o}}
     if(!foe){const pt=WAR.pt;if(pt&&pt.m===M.id){const dd=Math.hypot(pt.x-e.x,pt.y-e.y);if(dd>CAP_R*.55){const a=Math.atan2(pt.y-e.y,pt.x-e.x);e.a=a;const sp=(d.spd||3)*.7*step;moveBody(e,Math.cos(a)*sp,Math.sin(a)*sp,d.r||.3);e.moving=true;e.phase=(e.phase||0)+step*6;continue}}e.moving=false;continue}const a=Math.atan2(foe.y-e.y,foe.x-e.x);e.a=a;
     const clear=typeof lineClear==='function'?lineClear(e,foe,all.filter(o=>EN[o.type].fac===d.fac)):true;
     if(!clear){if(!e.fside||now-(e.fT||0)>3000){e.fside=e.fside?-e.fside:(Math.random()<.5?1:-1);e.fT=now}const fa=a+e.fside*Math.PI/2+(fd>7?-e.fside*.5:0);const sp=(d.spd||3)*.85*step;const ox=e.x,oy=e.y;moveBody(e,Math.cos(fa)*sp,Math.sin(fa)*sp,d.r||.3);if(Math.hypot(e.x-ox,e.y-oy)<sp*.2){e.fside=-e.fside;e.fT=now}e.moving=true;e.phase=(e.phase||0)+step*6}
@@ -5402,7 +5402,7 @@ setInterval(()=>{if(!S||!S.rq||!S.rq.act)return;for(const q of S.rq.act){if(q.ty
   const C=NPCS.filter(x=>x.id!==q.giver&&!x.dog&&MAPS[x.map]&&!facNpc(x)&&(x.map!=='city'||S.lvl>=7));if(!C.length)continue;const tg=pickR(C);const old=n.n;
   Object.assign(q,{to:tg.id,map:tg.map,t:'Посылка: '+tg.n,d:'Отнесите свёрток — '+tg.n+' ('+MAPS[tg.map].name+'). Получатель сменился: в группировки посылки больше не носим.'});log('📦 Посылка для «'+old+'» переадресована: отнесите её — '+tg.n+' ('+MAPS[tg.map].name+').','sys');dirty=true}},5000);
 // объявление о войне при входе на локацию
-let warNote=0;{const _em=enterMap;enterMap=function(id,x,y){const r=_em(id,x,y);if(WAR.maps.includes(id)&&Date.now()>warNote&&(leaderless('ren')||leaderless('mil'))){warNote=Date.now()+600000;log('⚔ Здесь идёт война группировок: пока у них нет лидера, их боты перестреливаются между собой. Берегитесь шальных пуль!','bad')}return r}}
+let warNote=0;{const _em=enterMap;enterMap=function(id,x,y){const r=_em(id,x,y);if(WAR.maps.includes(id)&&Date.now()>warNote&&(leaderless('ren')||leaderless('mil'))){warNote=Date.now()+600000;log('⚔ Здесь идёт война группировок: бойцы «Военных» и «Ренегатов» стреляют друг в друга при встрече и захватывают сектора с кострами. Берегитесь шальных пуль!','bad')}return r}}
 
 // ================= ЭТАП 2: АНОМАЛИИ, ДЕТЕКТОРЫ, АРТЕФАКТЫ =================
 // Невидимые аномалии (ток, химожог, радиация, гравиволна, телепорт) видны только в детектор.
@@ -11482,6 +11482,59 @@ setInterval(()=>{try{if(!BA||!M||M.id!==BA.id)return;const e=BA.e;if(e&&(!e.aliv
 let CG_BOT=null;
 {const _cg=cardsGame;cardsGame=function(n){CG_BOT=n&&n.bot?n.nm:null;return _cg.apply(this,arguments)}}
 {const _ow=openWin;openWin=function(t,...a){if(CG_BOT&&typeof t==='string'&&t.includes('с Валетом'))t=t.replace('с Валетом','с одиночкой '+CG_BOT);return _ow.call(this,t,...a)}}
+// ================= v85: 100 СЕКТОРОВ С КОСТРАМИ, ОТКАТ ЗАХВАТА, ВОЙНА ГРУППИРОВОК, ЛОГОТИП =================
+// ---------- ещё 66 секторов (всего 100). Номера старых не меняются ----------
+try{const add={ruins:14,swamp:10,chem:8,city:20,wild:14};
+  for(const [mid,n] of Object.entries(add)){const m=MAPS[mid];if(!m)continue;const R=rng(424242+mid.length*977+m.w*13+m.h);const [cX,cY]=secGrid(m),sw=m.w/cX,sh=m.h/cY;const names=new Set(SECT.pts.filter(p=>p.m===mid).map(p=>p.n));
+    const co=mid==='city'&&typeof CITY_OUT!=='undefined'&&CITY_OUT;let made=0;
+    for(let tr=0;tr<4000&&made<n;tr++){const x=2+Math.floor(R()*(m.w-4)),y=2+Math.floor(R()*(m.h-4)),ch=m.g[y][x];
+      if(!walkable(ch)||'~W%A_'.includes(ch)||!notExit(m,x,y))continue;if(co&&x>=co.x-3&&x<co.x+co.w+3&&y>=co.y-3&&y<co.y+co.h+3)continue;
+      if(m.exits.some(e=>Math.hypot(e.x-x,e.y-y)<7))continue;let free=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(walkable(m.g[y+dy][x+dx]))free++;if(free<8)continue;
+      if(SECT.pts.some(p=>p.m===mid&&Math.hypot(p.x-x-.5,p.y-y-.5)<11))continue;
+      let nm='Сектор '+(Math.floor(x/sw)+1)+'.'+(Math.floor(y/sh)+1);if(names.has(nm))nm+='б';names.add(nm);
+      SECT.pts.push({i:SECT.pts.length,m:mid,x:x+.5,y:y+.5,n:nm});made++}}}catch(e){console.error('v85 sectors',e)}
+// ---------- захват: 4 часа блокировки после захвата или срыва; откат вместо заморозки ----------
+function sectLock(pt){if(!pt)return;sectMut(d=>{const p=d.pts[pt.i]||(d.pts[pt.i]={o:'',at:0,lock:0,g:0});p.lock=Date.now()+LOCK_MS;delete p.cap}).catch(()=>{})}
+// ---------- доход с секторов: каждый час — рейтинг и крышки в общак ----------
+const SECT_HOUR=3600e3,SECT_RATE=40,SECT_CAPS=300;
+sectorPayout=async function(){await sectLoad();const t=Date.now(),due={};let stale=false;const paidH=p=>p.ph!=null?p.ph:(p.paid|0)*3;
+  for(const [i,p] of Object.entries(SECT.doc.pts||{})){if(p.cap&&t-p.cap.at>CAP_MS+300000)stale=true;if(!p.o||!p.at||!FAC[p.o])continue;const h=Math.floor((t-p.at)/SECT_HOUR);if(h>paidH(p))(due[p.o]=due[p.o]||[]).push([i,h])}
+  if(!Object.keys(due).length&&!stale)return;const gains={};
+  const ok=await sectMut(d=>{let any=false;for(const p of Object.values(d.pts))if(p.cap&&t-p.cap.at>CAP_MS+300000){delete p.cap;any=true}
+    for(const [f,list] of Object.entries(due))for(const [i,h] of list){const p=d.pts[i];if(!p||p.o!==f)continue;const ph=paidH(p);if(ph>=h)continue;gains[f]=(gains[f]||0)+(h-ph);p.ph=h;any=true}if(!any)return false}).catch(()=>false);
+  if(ok===false)return;for(const [f,g] of Object.entries(gains))if(g>0)await facMut(f,d=>{if(d.rXp==null&&d.rSec==null){d.rXp=Math.round(d.rating||0);d.rSec=0};d.rating=(d.rating||0)+g*SECT_RATE;d.rSec=(d.rSec||0)+g*SECT_RATE;d.fund=(d.fund|0)+g*SECT_CAPS;
+    facLog(d,'sector',{c:g*SECT_CAPS,who:'сектора за час: +'+g*SECT_RATE+' рейтинга, +'+g*SECT_CAPS+' крышек в общак'})}).catch(()=>{})};
+{const _rv=TABVIEW.rating;TABVIEW.rating=b=>{_rv(b);const p=[...b.querySelectorAll('p.muted.small')].find(x=>/^Рейтинг/.test(x.textContent));if(p)p.textContent='Каждый удерживаемый сектор каждый час приносит группировке +'+SECT_RATE+' рейтинга и +'+SECT_CAPS+' крышек в общак. Ещё +200 рейтинга за каждые 5000 опыта бойцов. Секторов в Зоне: '+SECT.pts.length+'.'}}
+// ---------- костёр на каждом секторе: 2D, ночная подсветка и 3D ----------
+const sectHere=()=>M&&!M.interior?SECT.pts.filter(p=>p.m===M.id):[];
+{const _af=drawAutumnFx;drawAutumnFx=function(c){try{for(const p of sectHere()){const X=p.x*T,Y=p.y*T;if(Math.abs(p.x-P.x)>34||Math.abs(p.y-P.y)>26)continue;
+  c.save();c.fillStyle='#5a5650';for(let i=0;i<7;i++){const a=i/7*6.28;c.beginPath();c.arc(X+Math.cos(a)*8,Y+Math.sin(a)*5,2.4,0,7);c.fill()}c.strokeStyle='#4a321e';c.lineWidth=3;c.beginPath();c.moveTo(X-7,Y-2);c.lineTo(X+7,Y+2);c.moveTo(X-7,Y+2);c.lineTo(X+7,Y-2);c.stroke();
+  const tm=now/1000,k=1+Math.sin(tm*13+p.x)*.15;const g=c.createRadialGradient(X,Y-4,1,X,Y-4,26);g.addColorStop(0,'rgba(255,170,70,.45)');g.addColorStop(1,'rgba(255,140,40,0)');c.fillStyle=g;c.fillRect(X-28,Y-30,56,56);
+  c.fillStyle='#ff8a2e';c.beginPath();c.moveTo(X-6*k,Y);c.quadraticCurveTo(X-4,Y-10*k,X,Y-17*k);c.quadraticCurveTo(X+4,Y-10*k,X+6*k,Y);c.closePath();c.fill();
+  c.fillStyle='#ffe08a';c.beginPath();c.moveTo(X-3,Y);c.quadraticCurveTo(X-1,Y-6,X,Y-9*k);c.quadraticCurveTo(X+1,Y-6,X+3,Y);c.closePath();c.fill();c.restore()}}catch(e){}return _af(c)}}
+{const _nt=nvgTint;nvgTint=function(c,W,H){const r=_nt.apply(this,arguments);try{if(S&&!(typeof B3!=='undefined'&&B3&&B3.on)){const pts=sectHere();if(pts.length){const cyc=timeLock==='day'?.5:timeLock==='night'?0:(typeof realCyc==='function'?realCyc():(Date.now()/1000%5760)/5760);const dk=darkLevel(cyc);
+  if(dk>.12){c.save();c.globalCompositeOperation='lighter';for(const p of pts){if(Math.abs(p.x-P.x)>36||Math.abs(p.y-P.y)>28)continue;const X=p.x*T,Y=p.y*T,rr=70+Math.sin(now/90+p.x)*4;const g=c.createRadialGradient(X,Y-6,0,X,Y-6,rr);g.addColorStop(0,'rgba(255,160,70,'+(.55*dk)+')');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(X-rr,Y-6-rr,rr*2,rr*2)}c.restore()}}}}catch(e){}return r}}
+{const _b=build3DMap;build3DMap=function(m){const r=_b.apply(this,arguments);try{if(m&&!m.interior)for(const p of SECT.pts){if(p.m!==m.id)continue;const g=new THREE.Group();for(let i=0;i<8;i++){const a=i/8*6.28;const s=mesh3(gSph(.09,6),mat3('#6e6a62'));s.position.set(Math.cos(a)*.28,.05,Math.sin(a)*.28);g.add(s)}
+  const l1=mesh3(gCyl(.04,.04,.55,6),mat3('#3d2a1a'));l1.rotation.z=Math.PI/2;l1.rotation.y=.5;l1.position.y=.06;g.add(l1);const l2=l1.clone();l2.rotation.y=-.5;g.add(l2);
+  const fl=mesh3(gCone(.17,.55,7),bas3('#ff8a2e',{transparent:true,opacity:.9}),false);fl.position.y=.32;g.add(fl);const fi=mesh3(gCone(.09,.35,6),bas3('#ffe08a'),false);fi.position.y=.22;g.add(fi);
+  g.position.set(p.x,0,p.y);WORLD.add(g);B3.fires.push({x:p.x,y:p.y,fl,fi})}}catch(e){console.error('v85 3d fires',e)}return r}}
+// ---------- война группировок: всегда, на всех опасных локациях; в безопасных зонах не стреляют ----------
+for(const id of ['ruins','swamp'])if(!WAR.maps.includes(id))WAR.maps.push(id);
+// бойцы группировок проходят мимо через Ржавый Колокол (безопасная зона) — не стреляют
+const FB_NM={mil:['Сокол','Прапор Бугаев','Штык','Лейтенант Ким','Рядовой Вася','Грач'],ren:['Оса','Кнут','Ржавый Гоша','Дым','Шайба','Фара']};
+for(const f of ['mil','ren'])FB_NM[f].forEach((nm,k)=>{const i=BOTS.length,R=rng(777+i*31);const eq=FACEQ('war_'+f)||{};const e={...eq,w1:f==='ren'?'ren_aks':'mil_ak'};if(!ITEMS[e.w1])e.w1='ak';for(const s of Object.keys(e))if(!ITEMS[e[s]])delete e[s];
+  BOTS.push({id:'fb_'+f+k,i,bot:1,fac:f,nm,base:8+Math.floor(R()*14),rate:8+R()*6,lk:{g:'m',skin:Math.floor(R()*4),hair:pkR(R,['short','bald','undercut']),hc:pkR(R,['black','ash','chestnut']),outfit:1,eye:Math.floor(R()*3)},feq:e,a:0,x:0,y:0,map:'',eq:e,lines:['…']})});
+{const _bp=botPlan;botPlan=function(b,slot){if(!b.fac)return _bp(b,slot);if(b.pk===slot)return b.pl;const R=rng((b.i*7919+slot*104729)|0);const on=R()<.55;
+  b.pk=slot;b.pl={map:on?'hub':'-',task:pkR(R,b.fac==='mil'?['Здесь тихо — зона безопасная. За Колоколом поговорим иначе.','Иду на смену к сектору. Ренегатов увижу — не обессудь.','Приказ: держать сектора. Шёл бы ты отсюда, гражданский.']:['В Колоколе не стреляем. Пока.','Военные опять сектор взяли? Ничего, отобьём.','Иду к костру на секторе. Там наши держат оборону.'])};return b.pl}}
+{const _bh=botsHere;botsHere=function(){const l=_bh();for(const b of l)if(b.fac&&!b.n.startsWith(facMark(b.fac))){b.n=facMark(b.fac)+b.n;b.role='Боец «'+FAC[b.fac].n+'»'}return l}}
+{const _be=botEq;botEq=function(b,L){return b.fac?b.feq:_be(b,L)}}
+{const _nd=npcDialog;npcDialog=function(n){if(!n||!n.fac||!n.bot)return _nd(n);openWin(n.n.replace(/^\S+ /,''),b=>{const row=el('div','dlg');row.append(portrait(n));const col=el('div','grow');row.append(col);b.append(row);
+  col.append(el('p','muted small','Боец «'+FAC[n.fac].n+'» · '+botLvl(n)+' уровень · в безопасной зоне не воюет'));col.append(el('p',null,'«'+(n.task||'…')+'»'));const o=el('div','opts');col.append(o);o.append(btn('Уйти',closeWin))})}}
+// ---------- логотип на заставке ----------
+{const put=()=>{try{const w=document.querySelector('#title .emw');if(!w||w.querySelector('video.osdLogo'))return;const v=document.createElement('video');v.className='osdLogo';v.src='logo-osadok.mp4';v.autoplay=true;v.loop=true;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-label','Логотип «Осадок»');
+  const img=w.querySelector('img');v.onloadeddata=()=>{if(img)img.style.display='none';w.classList.add('hasLogo');v.play().catch(()=>{})};v.onerror=()=>v.remove();w.prepend(v)}catch(e){}};
+  const st=document.createElement('style');st.textContent='#title .emw video.osdLogo{display:block;width:min(46vw,250px);height:auto;margin:0 auto;mix-blend-mode:screen;filter:contrast(1.12) brightness(.96);-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}#title .emw.hasLogo{background:none!important;box-shadow:none!important;border:0!important}#title .emw.hasLogo>svg{display:none}#title .hero:has(.emw.hasLogo) h1.srh{display:none}';document.head.append(st);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();setTimeout(put,1500)}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
