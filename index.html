@@ -9342,9 +9342,9 @@ function dsSkip(e,p,d,r){if(p.df&2)return true;if(!(p.df&1)||d.fac!=='crows')ret
 // с пропуском в Доме №9 игрок видит только Воронов Шрама: мутантов и чужих врагов для него там нет
 function dsHide(e){return DS_ON&&!!(S&&S.ds&&S.ds.pass)&&dsIn9()&&!e.ds}
 const DS_STEPS={1:'Поговорите со Степаном в баре — он что-то недоговаривает.',
-  11:'Соберите 5000 крышек и отнесите Шраму: Дом №9 в Заречном, 4 этаж. Часовой у входа берёт 500 за проход.',12:'Шрам требует ещё 1000 крышек «процентов».',13:'Долг уплачен. Вернитесь к Степану в бар.',
+  11:'Соберите 50000 крышек и отнесите Шраму: Дом №9 в Заречном, 4 этаж. Часовой у входа берёт 5000 за проход.',12:'Шрам требует ещё 10000 крышек «процентов».',13:'Долг уплачен. Вернитесь к Степану в бар.',
   21:'Соберите дань: 5 жетонов с Чистильщиков на Гнилом болоте.',22:'Подожгите склад торговца Жилы в Мёртвом городе.',
-  23:'Зайдите к Шраму (Дом №9, 4 этаж) за посылкой. Часовой берёт 500 за проход.',230:'Отнесите посылку курьеру Воронов в Чернолесье. Не открывайте.',
+  23:'Зайдите к Шраму (Дом №9, 4 этаж) за посылкой. Часовой берёт 5000 за проход.',230:'Отнесите посылку курьеру Воронов в Чернолесье. Не открывайте.',
   24:'Вернитесь к Шраму (Дом №9, 4 этаж) — у него последнее дело.',25:'Шрам велел убрать Сталкера Митяя. Он в баре «Ржавая кружка».',
   31:'Разберитесь с часовым у входа в Дом №9: напоите водкой или вырубите.',32:'Допросите Сиплого на 1 этаже Дома №9.',33:'Логово Шрама — 4 этаж Дома №9. Сначала охрана, потом сам Шрам.',
   34:'Шрама больше нет. Возвращайтесь к Митяю в бар.',99:'Пройден.'};
@@ -9368,7 +9368,7 @@ const DS_SHRAM={id:'ds_shram',map:'-',x:0,y:0,a:Math.PI,n:'Шрам',role:'Гл�
 const DS_C1={id:'ds_c1',map:'-',x:0,y:0,a:0,n:'Ржавый Ворон',role:'Человек Шрама',lk:LK('m',0,'short','brown',2,'stubble',0),eq:{body:'jacket'},lines:['Гы.']};
 const DS_C2={id:'ds_c2',map:'-',x:0,y:0,a:0,n:'Ржавый Ворон',role:'Человек Шрама',lk:LK('m',1,'short','rust',3,'none',2),eq:{body:'s1b'},lines:['Гы-гы.']};
 const DS_GUARD={id:'ds_guard',map:'-',x:0,y:0,a:-Math.PI/2,n:'Часовой Воронов',role:'Сторожит вход в Дом №9',lk:LK('m',0,'short','brown',1,'stubble',1),eq:{body:'s3b'},
-  lines:['Проход к Шраму — пятьсот. Выход бесплатно. Пока что.','Восемь часов стою. Хоть бы кто стопку налил.']};
+  lines:['Проход к Шраму — пять тысяч. Выход бесплатно. Пока что.','Восемь часов стою. Хоть бы кто стопку налил.']};
 const DS_SNITCH={id:'ds_snitch',map:'-',x:0,y:0,a:0,n:'Сиплый',role:'Человек Шрама',lk:LK('m',0,'short','ash',2,'stubble',2),eq:{body:'s1b'},lines:['Я ничего не знаю. Я тут вообще мимо проходил. Третий год.']};
 const DS_COUR={id:'ds_cour',map:'-',x:0,y:0,a:0,n:'Курьер Воронов',role:'Ждёт посылку',lk:LK('m',1,'short','ash',0,'none',0),eq:{body:'s2b'},lines:['Ты от Шрама? Не тяни.']};
 const DS_DEC_LINES=[['Шрам на четвёртом. Не шуми.'],['Деньги принёс? Правильно. Ноги целее.'],['Гы.'],['Проходи, проходи. Мы сегодня добрые. По вторникам.'],['Не трогай ничего. Тут всё чьё-то.'],['Шрам занят. Шрам всегда занят. Заходи.'],['Тихо. Он считает.']];
@@ -9392,7 +9392,7 @@ function dsPlace(){const st=dsSt();const all=[DS_SHRAM,DS_C1,DS_C2,DS_GUARD,DS_S
   if(st===32)set(DS_SNITCH,'cb9_1',dsPos('snitch'));
   if(st===23&&has('ds_pack'))set(DS_COUR,'wild',dsPos('cour'));
   if(D.pass&&D.p!==3)DS_DEC.forEach((n,i)=>{const mid=['cb9_1','cb9_1','cb9_2','cb9_2','cb9_3','cb9_4','cb9_4'][i];set(n,mid,dsPos('dec'+i))});
-  if(st>=1&&st<99&&rrSt()>=7)RR_STEPAN.lines=['Пять тысяч… Где ж я их возьму…','Шрам слово держит. Это и пугает.'];
+  if(st>=1&&st<99&&rrSt()>=7)RR_STEPAN.lines=['Пятьдесят тысяч… Где ж я их возьму…','Шрам слово держит. Это и пугает.'];
   else if(st===99)RR_STEPAN.lines=D.end==='crow'?['Я у тебя в долгу. Лучше б у них остался.']:['Никому не должен. Даже странно как-то.','Нога заживает. Обе пока на месте — твоими стараниями.']}
 // ---------- общие помощники анимаций ----------
 const dsWait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -9415,7 +9415,7 @@ function dsScene(){if(DSS.on||!S||!M||M.id!=='bar')return;const bar=MAPS.bar,doo
   let fin=false;function finish(){if(fin)return;fin=true;DSS.on=false;npc.forEach(n=>n.map='-');if(dsSt()<1)dsSet(1);log('Вороны ушли. Степан сидит белый как мел. Поговорите с ним.','good')}
   log('Дверь бара распахивается от пинка.','sys');
   walk([st0,st0,st0],ends,3500,()=>{const L=[[0,DS_SHRAM,'Степа-а-ан. А мы к тебе. С гостинцем.'],[2600,MITYAI,mn()==='Митяй'?'Я тут протираю. Пол. Изнутри.':'Я ничего не видел.'],
-      [5200,DS_SHRAM,'Колонна не дошла — значит, долг за тобой. Пять тысяч крышек.'],[7800,DS_SHRAM,'Или ногу. Вторую.'],
+      [5200,DS_SHRAM,'Колонна не дошла — значит, долг за тобой. Пятьдесят тысяч крышек.'],[7800,DS_SHRAM,'Или ногу. Вторую.'],
       [10200,RR_STEPAN,'Шрам, я ж отдам… Дай срок…','#ec7a62'],[12800,DS_SHRAM,'А это кто — твой ангел-хранитель?'],[15200,DS_SHRAM,'Ну пусть хранит. До послезавтра.'],[17000,DS_C1,'Гы.']];
     for(const [t,w,s,c] of L)setTimeout(()=>{if(M&&M.id==='bar')dsSay(w,s,c)},t);
     setTimeout(()=>walk(ends,[st0,st0,st0],3000,finish),19000)})}
@@ -9440,7 +9440,7 @@ const DS_CROW_N=new Set(['Ржавый Ворон','Ворон-автоматч�
 {const _h=hurt;hurt=function(n,src){try{if(DS_ON&&S&&S.ds&&S.ds.p===3&&dsIn9()&&[32,33].includes(dsSt())&&DS_CROW_N.has(src))n*=dsDmgK()}catch(e){}return _h.call(this,n,src)}}
 function dsSpawnCheck(id){if(!DS_ON||!S||!S.ds||!M||M.id!==id)return;const st=dsSt(),D=S.ds;
   if(id==='city'&&D.pass)D.pass=0;
-  if(st===11&&id==='city'&&S.caps>=5000&&!D.amb){D.amb=1;setTimeout(()=>{if(M.id!=='city')return;dsRing('cleaner',3,P.x,P.y,6,8,'amb');log('Кто-то прослышал, что вы несёте пять тысяч. Чистильщики хотят их «пересчитать».','bad')},3000)}
+  if(st===11&&id==='city'&&S.caps>=50000&&!D.amb){D.amb=1;setTimeout(()=>{if(M.id!=='city')return;dsRing('cleaner',3,P.x,P.y,6,8,'amb');log('Кто-то прослышал, что вы несёте пятьдесят тысяч. Чистильщики хотят их «пересчитать».','bad')},3000)}
   if(st===21&&id==='swamp'&&!D.sp){D.sp=1;const p=dsPos('swamp');dsRing('cleaner',5,p[0],p[1],3,6,'tax');log('Чистильщики на болоте давно не платят Воронам. Объясните им. С каждого — жетон.','bad')}
   // часового вырубили — Вороны видели в окно: на этажах ждут
   if(D.p===3&&D.ko&&[32,33].includes(st)&&/^cb9_[123]$/.test(id)&&!(D.fl||{})[id]){D.fl=D.fl||{};D.fl[id]=1;const m=MAPS[id];dsRing(id==='cb9_1'?'raider':'gunner',id==='cb9_1'?2:3,m.w*.5,m.h*.5,2,5,'house',dsHpK());log('Вороны видели в окно, как вы вырубили часового. Встречают!','bad')}
@@ -9505,9 +9505,9 @@ function dsCancel(){if(!confirm('Отменить «Долг Степана»? �
 // ---------- вход в Дом №9: часовой ----------
 function dsNeedGuard(){if(!DS_ON||!S||!S.ds||S.ds.pass)return false;const st=dsSt();return [11,12,24].includes(st)||(st===23&&!has('ds_pack'))||st===31}
 {const _ce=checkExit;checkExit=function(){try{if(M&&M.id==='city'&&dsNeedGuard()){const tx=Math.floor(P.x),ty=Math.floor(P.y),e=DS_DOOR;if(tx>=e.x&&tx<e.x+(e.w||1)&&ty>=e.y&&ty<e.y+(e.h||1)){const g=dsPos('guard');const dx=g[0]+.5-P.x,dy=g[1]+.5-P.y,d=Math.hypot(dx,dy)||1;P.x+=dx/d*.9;P.y+=dy/d*.9;
-    if(Date.now()>(DSS.gT||0)){DSS.gT=Date.now()+3000;dsSay(DS_GUARD,dsSt()===31?'Куда? Тебе сюда нельзя.':'Куда прёшь? Проход — пятьсот. Ко мне.','#ec7a62')}return false}}}catch(x){}return _ce()}}
-async function dsGuardPass(){if(S.caps<500){dsSay(DS_GUARD,'Пятьсот. Не четыреста девяносто. Иди собирай.','#ec7a62');return}
-  DSS.anim=true;S.caps-=500;updateHud();await dsFly('💰',[P.x,P.y],pos(DS_GUARD),700);dsSay(DS_GUARD,'Пятьсот… ровно. Проходи. Ноги вытирай.');await dsWait(900);
+    if(Date.now()>(DSS.gT||0)){DSS.gT=Date.now()+3000;dsSay(DS_GUARD,dsSt()===31?'Куда? Тебе сюда нельзя.':'Куда прёшь? Проход — пять тысяч. Ко мне.','#ec7a62')}return false}}}catch(x){}return _ce()}}
+async function dsGuardPass(){if(S.caps<5000){dsSay(DS_GUARD,'Пять тысяч. Не четыре девятьсот. Иди собирай.','#ec7a62');return}
+  DSS.anim=true;S.caps-=5000;updateHud();await dsFly('💰',[P.x,P.y],pos(DS_GUARD),700);dsSay(DS_GUARD,'Пять тысяч… ровно. Проходи. Ноги вытирай.');await dsWait(900);
   const g=[DS_GUARD.x,DS_GUARD.y];for(let i=0;i<=10;i++){DS_GUARD.x=g[0]+1.4*i/10;await dsWait(40)}
   await dsWalk(DS_DOOR.x+.5,DS_DOOR.y+.5,900);S.ds.pass=1;DSS.anim=false;enterMap('cb9_1',DS_DOOR.tx+.5,DS_DOOR.ty+.5);log('Вы в логове Ржавых Воронов. Пока у вас пропуск — здесь вас не тронут. Шрам — на 4 этаже.','good')}
 async function dsGuardDrink(){if(!has('vodka')){dsSay(DS_GUARD,'Чем угощать собрался? Воздухом?','#ec7a62');return}DSS.anim=true;take('vodka',1);
@@ -9523,12 +9523,12 @@ async function dsInterrogate(){DSS.anim=true;const sn=pos(DS_SNITCH);await dsWal
   dsSay(DS_SNITCH,'У него восемь стволов! И он не любит, когда без стука!','#ec7a62');await dsWait(1800);dsSayMe('Спасибо. Постучу.');await dsWait(1200);
   DS_LIE.add(DS_SNITCH.lk);dsSay(DS_SNITCH,'(притворяется мёртвым)','#9fb0c0');DSS.anim=false;dsSet(33,'Логово — 4 этаж. Восемь стволов, Шрам — за их спинами.')}
 // ---------- путь 1: расплата у Шрама ----------
-async function dsPay5000(){if(S.caps<5000){dsSay(DS_SHRAM,'Пять тысяч. Не четыре девятьсот. Я считать умею — до пяти тысяч точно.','#ec7a62');return}DSS.anim=true;S.caps-=5000;updateHud();
+async function dsPay5000(){if(S.caps<50000){dsSay(DS_SHRAM,'Пятьдесят тысяч. Не сорок девять девятьсот. Я считать умею — до пятидесяти тысяч точно.','#ec7a62');return}DSS.anim=true;S.caps-=50000;updateHud();
   for(let i=0;i<5;i++){dsFly('💰',[P.x,P.y],pos(DS_SHRAM),700);await dsWait(260)}await dsWait(700);
-  for(const s of ['Тысяча… две…','…три… четыре…','…четыре тысячи девятьсот девяносто девять…','Пять.']){dsSay(DS_SHRAM,s);await dsWait(1300)}
+  for(const s of ['Десять тысяч… двадцать…','…тридцать… сорок…','…сорок девять тысяч девятьсот девяносто девять…','Пятьдесят.']){dsSay(DS_SHRAM,s);await dsWait(1300)}
   dsSay(DS_SHRAM,'А проценты?','#ec7a62');await dsWait(1200);DSS.anim=false;
-  dsTalk('Шрам',['— Какие проценты? — Обычные. Тысяча. Ты думал, Вороны — благотворительность? Мы — банк. Только честнее: сразу говорим, что ограбим.'],[btn('Ясно',()=>closeWin())]);dsSet(12)}
-async function dsPay1000(){if(S.caps<1000){dsSay(DS_SHRAM,'Тысяча. Ты ж не хочешь, чтобы проценты набегали на проценты?','#ec7a62');return}DSS.anim=true;S.caps-=1000;updateHud();
+  dsTalk('Шрам',['— Какие проценты? — Обычные. Десять тысяч. Ты думал, Вороны — благотворительность? Мы — банк. Только честнее: сразу говорим, что ограбим.'],[btn('Ясно',()=>closeWin())]);dsSet(12)}
+async function dsPay1000(){if(S.caps<10000){dsSay(DS_SHRAM,'Десять тысяч. Ты ж не хочешь, чтобы проценты набегали на проценты?','#ec7a62');return}DSS.anim=true;S.caps-=10000;updateHud();
   await dsFly('💰',[P.x,P.y],pos(DS_SHRAM),700);dsSay(DS_SHRAM,'Приятно иметь дело.');await dsWait(1400);dsSay(DS_SHRAM,'Передай Степану — пусть ходит. Пока обеими.');await dsWait(1600);
   DSS.anim=false;dsSet(13,'Шрам вас отпустил. Можно спокойно уходить — никто не тронет. Возвращайтесь к Степану.')}
 async function dsThrowOut(line){DSS.anim=true;dsSay(DS_SHRAM,line,'#ec7a62');await dsWait(1500);dsSay(DS_SHRAM,'Выкиньте его.','#ec7a62');await dsWait(900);
@@ -9565,25 +9565,25 @@ function dsGo(fn){return ()=>{closeWin();if(!DSS.anim)fn()}}
     if(D.drink===1)add('🍺 «Налей»',()=>{closeWin();D.drink=2;add2v();log(mn()+': «За того, кто сжёг книгу! Первая — за счёт заведения. Вторая — тоже, но ты не привыкай».','good')});
     if(TESTROOM){add('🧪 Тест: начать «Долг Степана»',()=>{closeWin();S.rr=Object.assign(S.rr||{},{st:7,seen:1,thx:Date.now()-2*864e5});dsClearEnemies();S.ds={mdead:D.mdead};dirty=true;dsScene()},'btn');
       add('🧪 Тест: сбросить всё (и Митяя вернуть)',()=>{closeWin();dsClearEnemies();for(const k of ['ds_tag','ds_pack','ds_patch'])if(S.inv[k])take(k,S.inv[k]);S.ds={};DS_LIE.clear();DS_SWAY.clear();DSF.t=0;dsMityai();dirty=true;dsHud();log('Тест: «Долг Степана» сброшен, Митяй на месте.','sys')},'btn');
-      add('🧪 Тест: +6000 крышек',()=>{closeWin();S.caps+=6000;updateHud()},'btn')}}
+      add('🧪 Тест: +60000 крышек',()=>{closeWin();S.caps+=60000;updateHud()},'btn')}}
   if(n.id==='rr_stepan'){
     if(st===1)add('📜 «Кто это был?»',()=>{closeWin();dsTalk('Водитель Степан',['— Шрам. Главный у Воронов. — Степан трёт лицо. — Не хотел я тебе говорить… Лекарства на тот рейс я брал в долг. У них. Думал: довезу, Колокол заплатит, отдам. Довёз, называется.',
-      '— Пять тысяч. А Шрам слово держит: сказал «ногу» — значит, ногу. Говорят, он их коллекционирует.','Как будете решать? Передумать на полпути можно только отменой квеста.'],
-      [btn('💰 Заплатить долг',()=>{closeWin();S.ds.p=1;dsSet(11,'Степан: «Ты… серьёзно? Пять тысяч?..» Шрам — в Доме №9 в Заречном, 4 этаж.')},'btn primary'),
+      '— Пятьдесят тысяч. А Шрам слово держит: сказал «ногу» — значит, ногу. Говорят, он их коллекционирует.','Как будете решать? Передумать на полпути можно только отменой квеста.'],
+      [btn('💰 Заплатить долг',()=>{closeWin();S.ds.p=1;dsSet(11,'Степан: «Ты… серьёзно? Пятьдесят тысяч?..» Шрам — в Доме №9 в Заречном, 4 этаж.')},'btn primary'),
        btn('🤝 Отработать долг на Воронов',()=>{closeWin();S.ds.p=2;dsSet(21,'Степан: «С ними не работают. На них работают. Подумай ещё…» Поздно. Первое дело Шрама — дань с Чистильщиков на болоте.')},'btn primary'),
        btn('🔫 Решить вопрос со Шрамом',()=>{closeWin();S.ds.p=3;dsSet(31,'Степан: «Ты псих. Спасибо.» Логово Шрама — Дом №9 в Заречном. У входа часовой.')},'btn primary'),
        btn('Подумаю',()=>closeWin())])});
     if(st===13)add('📜 «Долга больше нет»',()=>{closeWin();dsTalk('Водитель Степан',['— Заплатил?.. За меня?.. — Степан долго молчит.','— У меня осталась одна вещь. Единственная, которую Вороны не нашли — в запаске прятал. Бери. Тебе нужнее: я теперь только в бар хожу. Хромая.'],
       [btn('Взять',()=>{closeWin();gainXp(4000);add2('saiga');S.ds.end='pay';dsSet(99,'«Долг Степана» пройден! Степан свободен. Награда: 4000 опыта, Сайга-12К. В Колоколе о вас говорят с уважением — а это дороже крышек. Почти.');updateHud()},'btn primary')])})}
-  if(n.id==='zoya'&&st===11&&!D.zoya)add('📜 «Степану нужны крышки»',()=>{closeWin();D.zoya=1;S.caps+=500;dirty=true;updateHud();log('Бабка Зоя: «На, тут пятьсот. Последние, на похороны копила. Ну да ладно — успею ещё накопить. Я живучая».','good')});
+  if(n.id==='zoya'&&st===11&&!D.zoya)add('📜 «Степану нужны крышки»',()=>{closeWin();D.zoya=1;S.caps+=5000;dirty=true;updateHud();log('Бабка Зоя: «На, тут пять тысяч. Последние, на похороны копила. Ну да ладно — успею ещё накопить. Я живучая».','good')});
   if(n.id==='ds_guard'){
-    if(!D.g&&([11,12,24].includes(st)||(st===23&&!has('ds_pack'))))add('💰 «Пропусти к Шраму» (500 крышек)',dsGo(dsGuardPass));
+    if(!D.g&&([11,12,24].includes(st)||(st===23&&!has('ds_pack'))))add('💰 «Пропусти к Шраму» (5000 крышек)',dsGo(dsGuardPass));
     if(st===31){add('🍶 Угостить водкой',dsGo(dsGuardDrink));add('👊 Вырубить',dsGo(dsGuardKO),'btn')}}
   if(n.id==='ds_snitch'&&st===32)add('🗣 Допросить',dsGo(dsInterrogate));
   if(n.id==='ds_cour'&&st===23&&has('ds_pack'))add('📦 Отдать посылку',dsGo(dsCourier));
   if(n.id==='ds_shram'){
-    if(st===11)add('💰 Отдать 5000 крышек',dsGo(dsPay5000));
-    if(st===12){add('💰 Заплатить ещё 1000',dsGo(dsPay1000));add('🔫 «Хватит. Разберёмся по-другому»',dsGo(()=>dsThrowOut('Ну смотри, ангел. Крылья-то и подрезать можно.')),'btn')}
+    if(st===11)add('💰 Отдать 50000 крышек',dsGo(dsPay5000));
+    if(st===12){add('💰 Заплатить ещё 10000',dsGo(dsPay1000));add('🔫 «Хватит. Разберёмся по-другому»',dsGo(()=>dsThrowOut('Ну смотри, ангел. Крылья-то и подрезать можно.')),'btn')}
     if(st===23&&!has('ds_pack'))add('📦 «Давай работу»',dsGo(dsGivePack));
     if(st===24)add('📜 «Ещё работа?»',()=>{closeWin();dsTalk('Шрам',['— Последнее. Митяй из «Кружки» тоже нам должен. Давно и много. И язык у него длинный — про колонну всем растрепал.','— Убери его — и долг Степана спишу. А тебя возьму к нам. В стаю.'],
       [btn('Сделаю',()=>{closeWin();dsSet(25,'Шрам ждёт. Митяй — в баре «Ржавая кружка».')},'btn primary'),btn('Нет. Митяй — свой',dsGo(()=>dsThrowOut('Свой, говоришь? Ну, значит, и хоронить вас будут вместе.')),'btn')])})}
