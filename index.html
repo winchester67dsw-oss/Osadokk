@@ -5485,7 +5485,7 @@ const artOn=id=>artWorn(id)>0&&!artCanAdd(id);
   else if(worn){const s=ARTSL.slice().reverse().find(s=>S.eq[s]===id);S.eq[s]=null;log('Снято: '+it.n+(worn>1?' (осталось '+(worn-1)+')':''))}
   else{const n=artSlots();log('Все слоты артефактов заняты: ваш ранг «'+rankName(S.lvl)+'» даёт '+n+' сл. Снимите один артефакт или поднимите ранг (каждые 10 уровней).','bad');return}
   statCache=null;sendPresence();dirty=true;updateHud()}}
-{const _as=afterStart;afterStart=async function(){const r=await _as();try{if(S.eq.amulet&&ITEMS[S.eq.amulet]&&ITEMS[S.eq.amulet].art){if(!S.eq.art1)S.eq.art1=S.eq.amulet;S.eq.amulet=null;statCache=null}
+{const _as=afterStart;afterStart=async function(){const r=await _as();try{/* v100: талисман остаётся надетым после входа — снять можно только вручную */
   for(const s of ARTSL.slice(artSlots()))if(S.eq[s]){S.eq[s]=null;statCache=null}}catch(e){}return r}}
 // ряд слотов артефактов под куклой персонажа
 {const st=document.createElement('style');st.textContent='.artrow{margin:8px 0 4px}.artrow .ah{font:600 12px var(--mono);color:#c8b890;margin-bottom:5px}.artrow .ag{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.artrow button{aspect-ratio:1;min-height:44px;border-radius:8px;border:1px solid #5a4a30;background:rgba(30,24,16,.8);display:flex;align-items:center;justify-content:center;padding:0;font-size:10px;color:#7a6a50;line-height:1.1}.artrow button.on{border-color:#e8c060;box-shadow:0 0 10px rgba(232,192,96,.3)}.artrow button.lock{opacity:.45}';document.head.append(st)}
@@ -8428,9 +8428,11 @@ function hair(hd,st,col,fem){if(st==='bald')return;const hm=M(col,.85);
   if(st==='twintails')for(const s of [-1,1])seg(hd,V(s*.1,.0,-.06),V(s*.14,-.16,-.1),.03,hm,.02)}
 // место и масштаб предмета на голове
 const HEADFIT={gasmask:[0,0,.012,.95],mil_gas:[0,0,.012,.95],balaclava:[0,0,0,.95],ren_mask:[0,0,0,.95],s4h:[0,0,0,.92],respirator:[0,-.05,.075,.8],goggles:[0,.015,.095,.68],leafscarf:[0,-.14,.0,.9]};
-function wear(hd,id,kind){const mk=window.IT3D&&IT3D.I[id];if(!mk)return false;const m=mk();const f=HEADFIT[id];
+function wear(hd,id,kind,tint){const mk=window.IT3D&&IT3D.I[id];if(!mk)return false;const m=mk();const f=HEADFIT[id];m.traverse(q=>{if(q.isMesh&&q.material&&!Array.isArray(q.material)&&q.material.side!==T.DoubleSide){const nm=q.material.clone();nm.userData={};nm.side=T.DoubleSide;q.material=nm}});
+  if(tint){const tc=new T.Color(tint),th={},hs={};tc.getHSL(th);m.traverse(q=>{if(!q.isMesh||!q.material||Array.isArray(q.material))return;const mt=q.material;if(mt.transparent||mt.opacity<1)return;const nm=mt.clone();nm.userData={};nm.color.getHSL(hs);
+    if(hs.l>.85&&hs.s<.15&&th.l<.7)return;nm.color.setHSL(th.h,Math.min(1,th.s*.9+hs.s*.1),Math.max(.04,Math.min(.92,hs.l*.35+th.l*.65)));nm.map=null;nm.metalness=Math.min(nm.metalness||0,.25);nm.roughness=Math.max(nm.roughness||0,.55);q.material=nm})}
   if(kind==='head'&&!f){const bb=new T.Box3().setFromObject(m),sz=bb.getSize(V(0,0,0));const k=.27/Math.max(.2,Math.max(sz.x,sz.z));m.scale.setScalar(k);m.position.set(0,.03,-.005)}
-  else{const ff=f||[0,0,.06,.85];m.scale.setScalar(ff[3]);m.position.set(ff[0],ff[1],ff[2])}hd.add(m);return true}
+  else{const ff=f||[0,0,.06,.85];m.scale.setScalar(ff[3]);m.position.set(ff[0],ff[1],ff[2]);if(kind==='face'){m.scale.multiplyScalar(1.12);m.position.z+=.018}}hd.add(m);return true}
 function build(pose,o={}){let root=new T.Group();const R0=root,P=PAL,fem=!!o.fem,prone=pose==='prone',sit=pose==='sit',crouch=pose==='crouch'||pose==='caim'||pose==='creload',aim=pose==='aim'||pose==='caim';const rld=pose==='reload'||pose==='creload',ru=rld?Math.min(1,Math.max(0,(o.walk||0)*4/9)):0;const swg=pose==='swing',tuck=pose==='tuck',su=swg?Math.min(1,Math.max(0,(o.walk||0)*4/5)):0;const HY=tuck?.42:sit?.5:crouch?.62:.92,DY=HY-.92;
   const mj=M(o.jacket||P.jacket),mjd=M(o.jacketD||P.jacketD),mp=M(o.pants||P.pants),mpd=M(P.pantsD),ms=M(o.skin||P.skin,.6,0,'skin'),mg=o.glove?M(o.glove,.75,0,'skin'):ms,mb=M(P.boots,.6,0,'skin'),mv=M(o.vestC||P.vest),mpo=M(P.pouch),mst=M(P.strap,.8);
   const wid=o.weapon||null,wcls=wid&&typeof ITEMS!=='undefined'&&ITEMS[wid]?ITEMS[wid].cls:(wid?'rifle':null);const pistol=wcls==='pistol',meleeW=wcls==='melee',longW=wid&&!pistol&&!meleeW;
@@ -8465,8 +8467,8 @@ function build(pose,o={}){let root=new T.Group();const R0=root,P=PAL,fem=!!o.fem
   if(o.armor){box(tor,V(0,1.27,.105),[.27,.27,.06],mv,null,.02);box(tor,V(0,1.27,-.105),[.27,.27,.05],mv,null,.02);for(const x of [-.075,0,.075])box(tor,V(x,1.22,.14),[.06,.1,.035],mpo,null,.01);for(const s of [-1,1])box(tor,V(s*.11,1.42,0),[.06,.03,.22],mv,null,.01)}
   else for(const s of [-1,1])box(tor,V(s*.075,1.18,.115),[.07,.06,.02],mjd,null,.008);
   if(o.hood!==false)ball(tor,V(0,1.5,-.075),.1,M(o.hoodC||P.hood),[1.25,.62,.7]);ring(tor,V(0,1.47,0),.085,.03,mjd,Q(V(1,0,0),Math.PI/2)).scale.set(1.15,.85,1);
-  if(o.back==='cloak'||o.back==='leafcloak'){const cm=M(o.back==='leafcloak'?'#a8582a':'#56603e',.9);box(tor,V(0,1.15,-.17),[.36,.62,.05],cm,Q(V(1,0,0),.08),.025)}
-  else if(o.back){const big=['ermak','pack60'].includes(o.back)?1.18:o.back==='sack'?.9:1;const pc=o.back==='pack30'?'#4a5038':o.back==='pack60'?'#5a4a3a':P.pack;
+  if(o.back==='cloak'||o.back==='leafcloak'){const cm=M(o.packC||(o.back==='leafcloak'?'#a8582a':'#56603e'),.9);box(tor,V(0,1.15,-.17),[.36,.62,.05],cm,Q(V(1,0,0),.08),.025)}
+  else if(o.back){const big=['ermak','pack60'].includes(o.back)?1.18:o.back==='sack'?.9:1;const pc=o.packC||(o.back==='pack30'?'#4a5038':o.back==='pack60'?'#5a4a3a':P.pack);
     for(const s of [-1,1])box(tor,V(s*.11,1.3,.02),[.045,.38,.31],mst,null,.012);
     const pk=new T.Group();pk.scale.setScalar(big);pk.position.set(0,1.27,-.17);tor.add(pk);box(pk,V(0,-.02,-.03),[.3,.42,.16],M(pc,.85),null,.04);box(pk,V(0,.12,-.06),[.29,.13,.13],M(P.packD,.85),null,.03);box(pk,V(0,-.13,-.12),[.24,.15,.06],M(P.packD,.85),null,.025);
     for(const s of [-1,1])box(pk,V(s*.17,-.07,-.03),[.06,.18,.11],M(P.packD,.85),null,.02);if(o.back!=='sack'){const rl=new T.Mesh(new T.CylinderGeometry(.055,.055,.34,16),M(P.roll,.9));rl.rotation.z=Math.PI/2;rl.position.set(0,.23,-.03);pk.add(rl)}}
@@ -8481,8 +8483,8 @@ function build(pose,o={}){let root=new T.Group();const R0=root,P=PAL,fem=!!o.fem
   if(!fem&&o.beard==='beard')ball(hd,V(0,-.06,.035),.08,M(o.hc||P.beard,.95),[1.06,.72,.88]);
   if(!fem&&o.beard==='stubble')ball(hd,V(0,-.058,.03),.077,M(o.hc||P.beard,.98),[1.06,.7,.88]).material=new T.MeshStandardMaterial({color:o.hc||P.beard,transparent:true,opacity:.45,roughness:1});
   if(!fem&&o.beard==='mustache')box(hd,V(0,-.04,.108),[.06,.014,.014],M(o.hc||P.beard,.95),null,.006);
-  const hasHead=o.head&&wear(hd,o.head,'head');if(!hasHead||['bandana','beret'].includes(o.head))hair(hd,o.hair||(fem?'ponytail':'short'),o.hc||'#3a2a1e',fem);
-  if(o.face)wear(hd,o.face,'face');
+  const hasHead=o.head&&wear(hd,o.head,'head',o.headT);if(!hasHead)hair(hd,o.hair||(fem?'ponytail':'short'),o.hc||'#3a2a1e',fem);
+  if(o.face)wear(hd,o.face,'face',o.faceT);
   // оружие и руки
   const shR=rot(V(-.19,1.43,0)),shL=rot(V(.19,1.43,0));let poleR=V(-1,-.4,-.4),poleL=V(1,-.8,.2),tR,tL,gun=null;
   const hangR=V(-.25,.88,.04+(wl?-wk*.12:0)),hangL=V(.25,.88,.04+(wl?wk*.12:0));
@@ -8846,7 +8848,7 @@ function c3Opts(o){const lk=o.lk||{},eq=o.eq||{},raider=!!o.raider;let body;try{
   return {fem:lk.g==='f',skin:o.skinCol||SKINS[lk.skin|0]||SKINS[1],hair:lk.hair||'short',hc:(HCOL[lk.hc]||HCOL.black)[1],beard:lk.g==='f'?'none':(lk.beard||'none'),eye:(EYES[lk.eye|0]||EYES[0])[1],
     jacket:body,jacketD:shade(body,-.2),hoodC:shade(body,-.1),pants,armor:!!C3ARMOR[eq.body]||setN>=5,vestC:C3ARMOR[eq.body]||shade(body,-.25),glove:C3GLOVE[eq.hands]||null,
     head:fit(eq.head),face:raider?'balaclava':fit(eq.face),back:eq.back||null,weapon:o.weapon&&IT3D.W[o.weapon]?o.weapon:null}}
-const c3Key=op=>[op.fem?1:0,op.skin,op.hair,op.hc,op.beard,op.jacket,op.pants,op.armor?op.vestC:0,op.glove,op.head,op.face,op.back,op.weapon].join('|');
+const c3Key=op=>[op.fem?1:0,op.skin,op.hair,op.hc,op.beard,op.jacket,op.pants,op.armor?op.vestC:0,op.glove,op.head,op.face,op.back,op.weapon,op.packC||'',op.headT||'',op.faceT||'',op.vestC||''].join('|');
 function c3Render(op,pose,yaw,walk){const T=THREE,ch=CH3D.build(pose,Object.assign({walk},op));ch.rotation.y=yaw;C3.sc.add(ch);C3.R.setClearColor(0,0);C3.R.render(C3.sc,C3.cam);C3.sc.remove(ch);
   const cv=document.createElement('canvas');cv.width=cv.height=C3.SZ;cv.getContext('2d').drawImage(C3.R.domElement,0,0);
   ch.traverse(m=>{if(!m.isMesh)return;if(!m.geometry.userData.keep)m.geometry.dispose();const mt=m.material;if(mt&&!mt.userData.keep){if(mt.map&&!mt.map.userData.keep)mt.map.dispose();mt.dispose()}});return cv}
@@ -12122,6 +12124,19 @@ setInterval(()=>{const b=document.getElementById('bRoll');if(!b||!S)return;rollR
 // кадры перезарядки своего оружия — заранее
 setInterval(()=>{try{if(!S||typeof C3==='undefined'||C3.st!==2)return;const w=curW(),it=w&&ITEMS[w];if(!it||it.cls==='melee')return;const o1=c3Opts({lk:S.lk,eq:S.eq,weapon:w});
   for(const ps of P.crouch?['creload']:['reload']){const k=c3Key(o1)+'#'+ps+'#8';V97Q.set(k,Object.assign(V97Q.get(k)||{},{op:o1,pose:ps,nd:8,fr:[0,1,2,3,4,5,6,7,8,9],t:now}))}}catch(e){}},2000);
+// ================= v100: ЦВЕТ СНАРЯЖЕНИЯ НА МОДЕЛИ = ЦВЕТ ИКОНКИ =================
+// Основной цвет каждой вещи берётся с её иконки: одежда, броня, перчатки, рюкзаки, плащи; шлемы, шапки и маски перекрашиваются в тон иконки.
+const ICOL=new Map();
+function iconCol(id){if(!id)return null;if(ICOL.has(id))return ICOL.get(id);const im=typeof ICON_IMG!=='undefined'&&ICON_IMG[id];if(!im||!im.im||!im.im.complete||!im.im.naturalWidth)return null;
+  try{const N=40,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im.im,im.sx||0,im.sy||0,im.sw||im.im.naturalWidth,im.sh||im.sw||im.im.naturalHeight,0,0,N,N);
+    const d=x.getImageData(0,0,N,N).data;let r=0,g=0,b=0,w=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;const R=d[i],G=d[i+1],B=d[i+2],l=(R+G+B)/3;if(l<22)continue;const mx=Math.max(R,G,B),mn=Math.min(R,G,B),sat=mx?(mx-mn)/mx:0,k=.4+sat*1.6;r+=R*k;g+=G*k;b+=B*k;w+=k}
+    if(w<20){ICOL.set(id,null);return null}const col=new THREE.Color(r/w/255,g/w/255,b/w/255);const hs={};col.getHSL(hs);col.setHSL(hs.h,Math.min(1,hs.s*1.45+.05),Math.min(.62,hs.l*.52));
+    const hex='#'+col.getHexString();ICOL.set(id,hex);return hex}catch(e){return null}}
+{const _o=c3Opts;c3Opts=function(o){const op=_o(o);try{if(!o||o.raider||typeof THREE==='undefined')return op;const eq=o.eq||{};
+  const b=iconCol(eq.body);if(b){const it=ITEMS[eq.body]||{};const vest=!!C3ARMOR[eq.body]||/vest|plate|s5b|s6b/.test(eq.body);
+    if(vest&&op.armor){op.vestC=b;op.jacket=shade(b,-.28);op.jacketD=shade(b,-.4);op.hoodC=shade(b,-.34)}else{op.jacket=b;op.jacketD=shade(b,-.2);op.hoodC=shade(b,-.1);if(op.armor)op.vestC=shade(b,-.25)}}
+  const g=iconCol(eq.hands);if(g)op.glove=g;const p=iconCol(eq.back);if(p)op.packC=p;
+  if(op.head){const h=iconCol(eq.head);if(h)op.headT=h}if(op.face&&!o.raider){const f=iconCol(eq.face);if(f)op.faceT=f}}catch(e){}return op}}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
