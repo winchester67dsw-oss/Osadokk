@@ -11628,6 +11628,79 @@ try{const g=MAPS.hub.g;for(const [x,y] of HUBF)if(g[y]&&g[y][x]==='.')g[y][x]='f
     NPCS.push({id:h.id,map:'hub',x:h.x,y:h.y,a:h.fx!=null?A(h.x+.5,h.y+.5,h.fx+.5,h.fy+.5):A(h.x+.5,h.y+.5,h.tx,h.ty)+Math.PI,n:h.n,role:'Житель Ржавого Колокола',lk:h.lk,eq:h.eq,lines:h.lines,street:1})}}
 // чтобы площадь не тормозила: одиночек-ботов в Колоколе теперь не больше 2 и патрульных не больше 2
 {const _bh=botsHere;botsHere=function(){let l=_bh();if(M&&M.id==='hub'&&l.length>4)l=l.filter(b=>!b.fac).slice(0,2).concat(l.filter(b=>b.fac).slice(0,2));return l}}
+// ================= v88: НОВИЧКИ И ДРУЗЬЯ =================
+// ---------- стартовый набор: новый персонаж получает пистолет, одежду, фонарик и припасы ----------
+const NEWB_LV=5;
+const isNewb=()=>!!S&&(S.lvl|0)<NEWB_LV;
+function newbKit(){if(!S||S.flags.kit)return;if((S.lvl|0)>2){S.flags.kit=2;return}S.flags.kit=1;
+  const L=[['pm',1],['a9',48],['bandage',3],['water',2],['can',2],['bread',2],['s1b',1],['s1h',1],['fl1',1],['antirad',1]];for(const [k,q] of L)if(ITEMS[k])add(k,q);
+  try{if(S.eq.w2==='selfmade'&&has('pm')){take('pm');add('selfmade',1);S.eq.w2='pm';S.mag.pm=wStats('pm').mag;S.eq.active='w2'}if((!S.eq.body||S.eq.body==='rags')&&has('s1b')){take('s1b');S.eq.body='s1b'}if(!S.eq.head&&has('s1h')){take('s1h');S.eq.head='s1h'}if(!S.eq.light&&has('fl1')){take('fl1');S.eq.light='fl1'}}catch(e){}
+  S.caps+=70;dirty=true;try{updateHud()}catch(e){}
+  log('🎒 Стартовый набор новичка: ПМ «Макаров» с патронами, худи и шапка бродяги, фонарик, бинты, еда, вода и 70 крышек. Пистолет, одежда и фонарик уже на вас.','good')}
+// ---------- «Путь новичка»: цепочка простых целей с наградами ----------
+const NPATH=[
+  {t:'Возьмите задание у жителя',h:'Подойдите к жителю с «!» и нажмите «Действие»',ok:()=>Object.keys(S.quests||{}).length>0,rew:{caps:50,it:[['bandage',2]]}},
+  {t:'Убейте 3 мутантов',h:'Выйдите за ворота: выходы подписаны «→»',ok:()=>NPATH_kills()>=3,rew:{caps:60,it:[['a9',24],['can',2]]}},
+  {t:'Сдайте первое задание',h:'Вернитесь к тому, кто его дал',ok:()=>(S.stats.quests|0)>=1,rew:{caps:100,it:[['medkit',1]]}},
+  {t:'Достигните 3 уровня',h:'Опыт дают мутанты и задания',ok:()=>(S.lvl|0)>=3,rew:{caps:150,it:[['jacket',1]]}},
+  {t:'Позовите друга или дойдите до 5 уровня',h:'Ссылка-приглашение — в «Снаряжении», внизу',ok:()=>(S.lvl|0)>=5||Object.keys(S.refList||{}).length>0,rew:{caps:300,it:[['medkit',2],['tt',1],['a762t',40]]}}];
+function NPATH_kills(){let n=0;try{for(const v of Object.values(S.stats.k||{}))n+=v|0}catch(e){}return n}
+function npathGive(r){S.caps+=r.caps|0;const got=['+'+r.caps+' крышек'];for(const [k,q] of r.it||[])if(ITEMS[k]){add(k,q);got.push(ITEMS[k].n+(q>1?' ×'+q:''))}dirty=true;try{updateHud()}catch(e){}return got.join(', ')}
+function npathStep(){if(!S)return -1;const i=S.flags.npath|0;return i<NPATH.length?i:-1}
+function npathTick(){if(!S||!M)return;if(S.flags.npath==null){S.flags.npath=(S.lvl|0)>=NEWB_LV?NPATH.length:0;dirty=true}
+  const i=npathStep();if(i<0)return;let ok=false;try{ok=NPATH[i].ok()}catch(e){}
+  if(ok){const g=npathGive(NPATH[i].rew);S.flags.npath=i+1;dirty=true;try{sfx.level()}catch(e){}floatText(P.x,P.y-1.6,'Цель выполнена!','#f2b65c',true);
+    const nx=NPATH[i+1];log('🧭 Путь новичка: «'+NPATH[i].t+'» — готово! Награда: '+g+'.'+(nx?' Следующая цель: '+nx.t+'.':' Путь новичка пройден — дальше сами, сталкер!'),'good')}
+  npathDraw()}
+// карточка с текущей целью под показателями
+{const st=document.createElement('style');st.textContent='#npath{position:absolute;left:12px;z-index:6;max-width:min(300px,60vw);padding:6px 10px;border:1px solid #6a5a38;border-radius:10px;background:rgba(24,19,12,.82);color:#f2e2b8;font:12.5px/1.35 var(--mono,monospace);cursor:pointer;pointer-events:auto}#npath b{color:#f2b65c}#npath small{display:block;color:#bfae86;font-size:11px}#npath .pb{height:3px;background:#3a3020;border-radius:2px;margin-top:4px}#npath .pb i{display:block;height:100%;background:#f2b65c;border-radius:2px}';document.head.append(st)}
+function npathDraw(){let b=document.getElementById('npath');const i=npathStep();const show=i>=0&&S&&M&&titleEl.hidden&&!(typeof TUT!=='undefined'&&TUT.on)&&ov.hidden;
+  if(!show){if(b)b.hidden=true;return}
+  if(!b){b=el('div');b.id='npath';b.setAttribute('role','status');b.onclick=()=>{try{openTab('quests')}catch(e){}};const sg=document.getElementById('stage');if(!sg)return;sg.append(b)}
+  const s=NPATH[i];let prog='';if(i===1)prog=' ('+Math.min(3,NPATH_kills())+'/3)';
+  const key=i+'|'+prog;if(b._k!==key){b._k=key;b.innerHTML='🧭 <b>Путь новичка '+(i+1)+'/'+NPATH.length+'</b><br>'+s.t+prog+'<small>'+s.h+'</small><div class="pb"><i style="width:'+(i/NPATH.length*100)+'%"></i></div>'}
+  try{const h=document.getElementById('hud'),sg=document.getElementById('stage');const r=h.getBoundingClientRect(),q=sg.getBoundingClientRect();b.style.top=Math.round(r.bottom-q.top+6)+'px'}catch(e){b.style.top='150px'}b.hidden=false}
+// раздел «Путь новичка» в окне заданий
+if(TABVIEW.quests){const _qv=TABVIEW.quests;TABVIEW.quests=function(b){const r=_qv.apply(this,arguments);try{const i=npathStep();if(i>=0){const box=el('div');box.append(el('div','sec','🧭 Путь новичка'));
+  NPATH.forEach((s,k)=>{const rw='награда: '+s.rew.caps+' крышек'+(s.rew.it||[]).map(([id,q])=>', '+(ITEMS[id]?ITEMS[id].n:id)+(q>1?' ×'+q:'')).join('');box.append(el('div','rr',(k<i?'✅ ':k===i?'➡️ ':'▫️ ')+s.t+' — '+rw))});
+  b.prepend(box)}}catch(e){}return r}}
+// ---------- защита новичка: до 5 уровня смерть не отнимает крышки ----------
+{const _die=die;die=function(src){if(!isNewb())return _die.apply(this,arguments);const c=S.caps,inv=JSON.parse(JSON.stringify(S.inv));const _l=log,_db=typeof dropBag==='function'?dropBag:null,_ab=typeof addBag==='function'?addBag:null;
+  log=function(m){if(typeof m==='string'&&/рюкзак|Пропало/.test(m))return;return _l.apply(this,arguments)};if(_db)dropBag=function(){};if(_ab)addBag=function(){};S.caps=0;
+  try{_die.apply(this,arguments)}finally{log=_l;if(_db)dropBag=_db;if(_ab)addBag=_ab;S.caps=c;S.inv=inv;try{statCache=null}catch(e){}}
+  log('Вы погибли'+(src?' ('+src+')':'')+'. 🛡 Защита новичка: до '+NEWB_LV+' уровня вещи и крышки при смерти остаются при вас.','bad');dirty=true;try{updateHud()}catch(e){}}}
+// ---------- друзья: подарок приглашённому, награды пригласившему за 5 и 10 уровень друга ----------
+const REF_MS=[[5,1500,[['medkit_army',2]]],[10,3000,[['pack30',1]]]];
+refPublish=async function(){if(!S||!S.refBy||!S.pid)return;try{await cloudPut(REF_T(S.refBy)+'/'+S.pid,{v:1,at:Date.now(),ct:'1',n:S.name,u:S.refSent|0,lv:S.lvl|0,dv:typeof DEVID!=='undefined'?DEVID:''})}catch(e){}};
+function refFriendTick(){if(!S||!S.refBy)return;
+  if(!S.flags.refGift){S.flags.refGift=1;S.caps+=300;for(const [k,q] of [['medkit',2],['a9',30],['k1f',1]])if(ITEMS[k])add(k,q);dirty=true;try{updateHud()}catch(e){}
+    log('🎁 Подарок от друга, который вас пригласил: 300 крышек, 2 аптечки, патроны и шарф бродяги. Играйте рядом с ним — оба получите +25% опыта.','good')}
+  const lv=S.lvl|0,sent=S.refLv|0;for(const [m] of REF_MS)if(lv>=m&&sent<m){S.refLv=m;dirty=true;refPublish();break}}
+{const _rf=refFetch;refFetch=async function(){const f=await _rf();try{if(!S)return f;S.refMs=S.refMs||{};let caps=0;const its=[];
+  for(const [pid,d] of Object.entries(f||{})){if(pid===S.pid||(typeof DEVID!=='undefined'&&d.dv&&d.dv===DEVID))continue;const lv=Math.max(0,Math.min(200,d.lv|0));if(S.refList&&S.refList[pid])S.refList[pid].lv=lv;
+    for(const [m,c,it] of REF_MS)if(lv>=m&&(S.refMs[pid]|0)<m){S.refMs[pid]=m;caps+=c;for(const [k,q] of it)if(ITEMS[k]){add(k,q);its.push(ITEMS[k].n+(q>1?' ×'+q:''))}
+      log('🤝 Ваш друг «'+String(d.n||'').slice(0,16)+'» достиг '+m+' уровня!','good')}}
+  if(caps>0){S.caps+=caps;try{refX(caps)}catch(e){}dirty=true;try{updateHud()}catch(e){}log('🎁 Награда за приглашённого друга: +'+caps+' крышек'+(its.length?', '+its.join(', '):'')+'.','good');floatText(P.x,P.y-1.4,'+'+caps+' крыш.','#f2b65c')}}catch(e){}return f}}
+// ---------- +опыт за игру вместе: рядом друг (приглашённый, пригласивший или из отряда) — +25%, другой игрок — +10% ----------
+function coopBonus(){if(!S||!M||!room||!room.p2p)return {k:0};let best=0,who='';const t=Date.now();
+  try{for(const p of room.peers()){if(p.isMe)continue;const pr=p.presence||{};if(pr.m!==M.id||typeof pr.x!=='number'||t-(p.updatedAt||0)>6000)continue;if(Math.hypot(pr.x-P.x,pr.y-P.y)>14)continue;
+    const fr=!!pr.pid&&(pr.pid===S.refBy||!!(S.refList&&S.refList[pr.pid])||(typeof SQ!=='undefined'&&SQ.id&&pr.sq===SQ.id));const k=fr?.25:.10;if(k>best){best=k;who=pr.n||''}}}catch(e){}return {k:best,who}}
+{const _gx=gainXp;let tipT=0;gainXp=function(n){const b=coopBonus();if(b.k>0&&n>0){const add2=Math.max(1,Math.round(n*b.k));
+  if(Date.now()-tipT>600000){tipT=Date.now();log(b.k>=.25?'👥 Рядом друг «'+String(b.who).slice(0,16)+'» — вы оба получаете +25% опыта.':'👥 Рядом другой выживший — +10% опыта за игру вместе.','good')}n+=add2}return _gx.call(this,n)}}
+// ---------- поделиться приглашением: Телеграм, ВК, системное меню ----------
+{const _iv=TABVIEW.inv;invView=TABVIEW.inv=function(b){const r=_iv.apply(this,arguments);try{const box=[...b.querySelectorAll('.refbox')].find(x=>/ПРИГЛАСИ|Пригласи/i.test(x.textContent));if(box&&!box._v88){box._v88=1;const link=refLink();const txt='Заходи в «Осадок» — онлайн-выживание в Пустоши прямо в браузере. По моей ссылке получишь подарок!';
+  const row=el('div','rl');
+  row.append(btn('✈️ Телеграм',()=>window.open('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(txt),'_blank'),'btn'),
+    btn('ВКонтакте',()=>window.open('https://vk.com/share.php?url='+encodeURIComponent(link)+'&title='+encodeURIComponent('Осадок')+'&comment='+encodeURIComponent(txt),'_blank'),'btn'));
+  if(navigator.share)row.append(btn('📤 Ещё…',()=>navigator.share({title:'Осадок',text:txt,url:link}).catch(()=>{}),'btn'));
+  box.append(row,el('p','muted small','Другу при первом входе — подарок: 300 крышек, аптечки и патроны. Вам — 1500 крышек и 2 армейские аптечки, когда друг дойдёт до 5 уровня, и ещё 3000 крышек с рюкзаком «Сталкер» за его 10 уровень. Рядом с другом (или с бойцом своего отряда) оба получаете +25% опыта.'));
+  for(const x of b.querySelectorAll('.refbox .rr'))if(/^• /.test(x.textContent)){const n=x.textContent.slice(2).split(' — ')[0];const it=Object.values(S.refList||{}).find(q=>q.n===n);if(it&&it.lv)x.textContent+=' · ур. '+it.lv}}}catch(e){}return r}}
+// ---------- приветствие на экране входа для пришедших по приглашению ----------
+{try{const ref=localStorage.getItem('osadok_ref');if(ref){const st=document.createElement('style');st.textContent='.refwel{margin:0 0 10px;padding:8px 10px;border:1px solid #f2b65c;border-radius:10px;background:rgba(60,44,18,.75);color:#f2e2b8;font-size:13.5px;line-height:1.4}';document.head.append(st);
+  const put=()=>{const h=[...document.querySelectorAll('h2,h3')].find(x=>/Вход в игру/.test(x.textContent));if(!h){setTimeout(put,500);return}if(document.querySelector('.refwel'))return;const d=el('div','refwel');d.innerHTML='🤝 <b>Вас позвал друг!</b> Зарегистрируйтесь и создайте персонажа — получите подарок: 300 крышек, аптечки и патроны. А играя рядом с другом, оба получите +25% опыта.';h.before(d)};put()}}catch(e){}}
+// ---------- напоминание позвать друга (один раз, на 3 уровне) ----------
+function refRemind(){if(!S||S.flags.refTip||(S.lvl|0)<3)return;S.flags.refTip=1;dirty=true;log('🤝 Вдвоём в Пустоши веселее! Позовите друга: ссылка-приглашение — в «Снаряжении», внизу. Друг получит подарок, а вы — 1500 крышек, когда он дойдёт до 5 уровня.','good')}
+setInterval(()=>{if(!S||!M||!S.flags)return;try{newbKit()}catch(e){}try{npathTick()}catch(e){}try{refFriendTick()}catch(e){}try{refRemind()}catch(e){}},1000);
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
