@@ -11769,7 +11769,7 @@ setInterval(()=>{if(S&&!document.hidden)try{wkSync();wkPrizeCheck()}catch(e){}},
 // ================= v93: РИСОВАННЫЕ ИКОНКИ ПРЕДМЕТОВ =================
 // Иконки из картинок (нарисованы отдельно). Для предметов без картинки — прежняя иконка, нарисованная кодом.
 // Одиночные файлы icons/<id>.png и листы-атласы icons/<лист>.png (сетка 4×4, клетка 128px).
-const ICON_FILES=['knife','crowbar','pm','ak','can','water','bandage','medkit','antirad'];
+const ICON_FILES=['can','water','bandage','medkit','antirad'];
 const ICON_SHEETS={
  food1:['dwater','jerky','stew','bread','sausage','condmilk','mre','kvass','vodka','samogon','energy','tea','stim','painkill','radx','medkit_s'],
  food2:['medkit_army','medkit_sci','rawmeat','cookedmeat','petfood','filter','poison','rr_med','mandarin','olivie','holodets','seledka','pryanik','konfety','mors','shampan'],
@@ -11785,12 +11785,18 @@ const ICON_SHEETS={
  misc3:['suckerTent','bruteHand','brainjar','chimeraClaw','dwarfEar','parcel','stash','bag','codelock','box','shovel','stashkit','keycard','labnote1','labnote2','labnote3'],
  misc4:['casing','ds_tag','ds_pack','ds_patch','nr_fuel','nr_wheel','nr_batt','wbox','wsack','wgift','wmedal','w_tail','w_feather','w_fang','w_pelt','w_heart'],
  misc5:['w_claw','w_bpelt','acorn','art_flash','art_jelly','art_stone','art_moon','art_soul','art_pebble','art_thorn','art_bubble','art_spark','art_crystal','art_slime','art_battery','art_eye'],
-  weap0:['machete','axe','bat','sledge','pust_mach','wpick','wharp','wharpoon',''],
- weap1:['toz','mosin','tt','wsvt','svd','mil_svd','saiga','ren_saiga','pust_snp'],
- weap2:['aks','ren_aks','akmaple','mil_ak','pust_ak','val','waug','kedr','bizon'],
- weap3:['pkm','pust_pkm','wmg','','','','','',''],
- weap4:['rpg7','pg7','mod_ugl','vog25','obrez','','','',''],
- weap5:['selfmade','','',''],
+ weap0:['','','','','','','','wharpoon',''],
+ weap4:['','pg7','mod_ugl','vog25','','','','',''],
+ // оружие в новом стиле (листы 2×2, клетка 256px)
+ wst1:['crowbar','machete','axe','sledge'],
+ wst2:['pm','tt','ak','aks'],
+ wst3:['ren_aks','akmaple','mil_ak','pust_ak'],
+ wst4:['val','kedr','bizon','saiga'],
+ wst5:['ren_saiga','toz','mosin','wsvt'],
+ wst6:['svd','mil_svd','pust_snp','pkm'],
+ wst7:['pust_pkm','wmg','wharp','wpick'],
+ wst8:['selfmade','rpg7','knife','pust_mach'],
+ wst9:['bat','obrez','waug',''],
  misc6:['art_heart','art_compass','art_goldfish','wart','mod_red','mod_laser','mod_scope','','a9','a12','a545','a762','a762t','a939','',''],
 };
 const ICON_IMG={};// id -> {im,sx,sy,sw}
