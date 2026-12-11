@@ -11767,14 +11767,31 @@ setInterval(()=>{if(S&&!document.hidden)try{wkSync();wkPrizeCheck()}catch(e){}},
 {const _pv=TABVIEW.profile;if(_pv)TABVIEW.profile=function(b){const r=_pv.apply(this,arguments);try{const box=el('div','refbox');box.append(el('div','sec','🏆 Эта неделя'));box.append(el('div','rr','Опыт за неделю: '+wkX().toLocaleString('ru-RU')+' · мутантов: '+wkM()));box.append(el('div','rr','До конца недели: '+fmtDH(wkEndsIn())));
   const s=dlyState();box.append(el('div','rr','Серия входов: '+(s.claimed?s.day:Math.max(0,s.day-1))+' из 7'));const rw=el('div','rl');rw.append(btn('Недельный рейтинг',()=>{rateCat='wx';openTab('rating')},'btn'),btn('Подарок за вход',()=>{closeWin();dlyOpen(false)},'btn'));box.append(rw);b.append(box)}catch(e){}return r}}
 // ================= v93: РИСОВАННЫЕ ИКОНКИ ПРЕДМЕТОВ =================
-// Иконки из файлов icons/<id>.png (нарисованы отдельно). Для предметов без файла — прежняя иконка, нарисованная кодом.
+// Иконки из картинок (нарисованы отдельно). Для предметов без картинки — прежняя иконка, нарисованная кодом.
+// Одиночные файлы icons/<id>.png и листы-атласы icons/<лист>.png (сетка 4×4, клетка 128px).
 const ICON_FILES=['knife','crowbar','pm','ak','can','water','bandage','medkit','antirad'];
-const ICON_IMG={};
-for(const id of ICON_FILES){const im=new Image();im.decoding='async';im.onload=()=>{ICON_IMG[id]=im;document.querySelectorAll('canvas[data-ico="'+id+'"]').forEach(c=>{try{icoPaint(c,id)}catch(e){}})};im.src='icons/'+id+'.png?v=1'}
-function icoPaint(c,id){const im=ICON_IMG[id];if(!im)return false;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';const p=c.width*.04;x.drawImage(im,p,p,c.width-2*p,c.height-2*p);return true}
-{const _ic=iconCanvas;iconCanvas=function(id,size=40){const c=_ic.call(this,id,size);if(ICON_FILES.includes(id)){c.dataset.ico=id;icoPaint(c,id)}return c}}
+const ICON_SHEETS={
+ food1:['dwater','jerky','stew','bread','sausage','condmilk','mre','kvass','vodka','samogon','energy','tea','stim','painkill','radx','medkit_s'],
+ food2:['medkit_army','medkit_sci','rawmeat','cookedmeat','petfood','filter','poison','rr_med','mandarin','olivie','holodets','seledka','pryanik','konfety','mors','shampan'],
+ gear1:['cap','helmet','bandana','respirator','gasmask','goggles','rags','jacket','plate','ozk','vest','backpack','rig','cloak','mitts','tgloves'],
+ gear2:['s1b','s1h','s2b','s2h','s3b','s3h','s4b','s4h','s5b','s5h','s6b','s6h','ushanka','beret','balaclava','seva'],
+ gear3:['exo','rgloves','ermak','s2g','s3f','s3g','s6f','s6g','hide_h','hide_f','hide_g','tin_h','tin_f','tin_g','ozk_h','mod_f'],
+ gear4:['seva_h','seva_f','seva_g','exo_h','exo_f','exo_g','ren_gloves','mil_gloves','k1f','k1g','k2f','k4f','k4g','k5f','k5g','k9f'],
+ gear5:['k9g','k10h','k10g','ren_jacket','ren_helm','ren_mask','mil_vest','mil_helm','mil_gas','leafcloak','leafscarf','mushhat','autumncoat','pust_beret','pust_vest','pust_scarf'],
+ gear6:['whead','wmask','wgloves','wjacket','telo','wscarf','pack30','pack60','wpack','sack','fl1','fl2','fl3','fl4','wlight','pust_fl'],
+ gear7:['det1','det2','det3','det4','nvg_g','nvg_r','nvg_b','pet_collar','pet_bandana','pet_vest','pet_camo','cells','luckycap','ratfang','glowpend','beads'],
+};
+const ICON_IMG={};// id -> {im,sx,sy,sw}
+function icoReady(id){document.querySelectorAll('canvas[data-ico="'+id+'"]').forEach(c=>{try{icoPaint(c,id)}catch(e){}})}
+for(const id of ICON_FILES){const im=new Image();im.decoding='async';im.onload=()=>{ICON_IMG[id]={im,sx:0,sy:0,sw:im.naturalWidth};icoReady(id)};im.src='icons/'+id+'.png?v=1'}
+for(const [sh,ids] of Object.entries(ICON_SHEETS)){const im=new Image();im.decoding='async';im.onload=()=>{const cw=im.naturalWidth/4;ids.forEach((id,i)=>{if(!id)return;ICON_IMG[id]={im,sx:(i%4)*cw,sy:Math.floor(i/4)*cw,sw:cw};icoReady(id)})};im.src='icons/'+sh+'.png?v=1'}
+const icoHas=id=>ICON_FILES.includes(id)||Object.values(ICON_SHEETS).some(a=>a.includes(id));
+function icoBlit(x,id,dx,dy,dw,dh){const o=ICON_IMG[id];if(!o)return false;x.drawImage(o.im,o.sx,o.sy,o.sw,o.sw,dx,dy,dw,dh);return true}
+function icoPaint(c,id){if(!ICON_IMG[id])return false;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';const p=c.width*.04;return icoBlit(x,id,p,p,c.width-2*p,c.height-2*p)}
+// для нарисованных предметов отключаем асинхронные 3D-иконки (иначе они позже затирают картинку)
+{const _ic=iconCanvas;iconCanvas=function(id,size=40){if(!icoHas(id))return _ic.call(this,id,size);const has3=typeof C3!=='undefined';const st=has3?C3.st:0;if(has3)C3.st=0;let c;try{c=_ic.call(this,id,size)}finally{if(has3)C3.st=st}c.dataset.ico=id;icoPaint(c,id);return c}}
 // предметы, лежащие на земле: та же картинка, маленькая
-{const _di=drawItem;drawItem=function(c,id,x,y,t){const im=ICON_IMG[id];if(!im)return _di.apply(this,arguments);c.fillStyle='rgba(0,0,0,.3)';ellp(c,x,y+7,6,2);c.fill();c.drawImage(im,x-9,y-10,18,18)}}
+{const _di=drawItem;drawItem=function(c,id,x,y,t){if(!ICON_IMG[id])return _di.apply(this,arguments);c.fillStyle='rgba(0,0,0,.3)';ellp(c,x,y+7,6,2);c.fill();icoBlit(c,id,x-9,y-10,18,18)}}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
