@@ -8431,17 +8431,19 @@ const HEADFIT={gasmask:[0,0,.012,.95],mil_gas:[0,0,.012,.95],balaclava:[0,0,0,.9
 function wear(hd,id,kind){const mk=window.IT3D&&IT3D.I[id];if(!mk)return false;const m=mk();const f=HEADFIT[id];
   if(kind==='head'&&!f){const bb=new T.Box3().setFromObject(m),sz=bb.getSize(V(0,0,0));const k=.27/Math.max(.2,Math.max(sz.x,sz.z));m.scale.setScalar(k);m.position.set(0,.03,-.005)}
   else{const ff=f||[0,0,.06,.85];m.scale.setScalar(ff[3]);m.position.set(ff[0],ff[1],ff[2])}hd.add(m);return true}
-function build(pose,o={}){let root=new T.Group();const R0=root,P=PAL,fem=!!o.fem,prone=pose==='prone',sit=pose==='sit',crouch=pose==='crouch'||pose==='caim',aim=pose==='aim'||pose==='caim';const HY=sit?.5:crouch?.62:.92,DY=HY-.92;
+function build(pose,o={}){let root=new T.Group();const R0=root,P=PAL,fem=!!o.fem,prone=pose==='prone',sit=pose==='sit',crouch=pose==='crouch'||pose==='caim',aim=pose==='aim'||pose==='caim';const swg=pose==='swing',tuck=pose==='tuck',su=swg?Math.min(1,Math.max(0,(o.walk||0)*4/5)):0;const HY=tuck?.42:sit?.5:crouch?.62:.92,DY=HY-.92;
   const mj=M(o.jacket||P.jacket),mjd=M(o.jacketD||P.jacketD),mp=M(o.pants||P.pants),mpd=M(P.pantsD),ms=M(o.skin||P.skin,.6,0,'skin'),mg=o.glove?M(o.glove,.75,0,'skin'):ms,mb=M(P.boots,.6,0,'skin'),mv=M(o.vestC||P.vest),mpo=M(P.pouch),mst=M(P.strap,.8);
   const wid=o.weapon||null,wcls=wid&&typeof ITEMS!=='undefined'&&ITEMS[wid]?ITEMS[wid].cls:(wid?'rifle':null);const pistol=wcls==='pistol',meleeW=wcls==='melee',longW=wid&&!pistol&&!meleeW;
-  const tw=aim&&longW?-.55:0;const twQ=Q(V(0,1,0),tw);const rot=v=>v.clone().applyQuaternion(twQ);
-  const wk=o.walk>=0?Math.sin(o.walk*Math.PI*2):0,wl=o.walk>=0?1:0;
+  const tw=swg?(su<.3?-.6*su/.3:-.6+1.3*Math.min(1,(su-.3)/.35)):aim&&longW?-.55:0;const twQ=Q(V(0,1,0),tw);const rot=v=>v.clone().applyQuaternion(twQ);
+  const wkOn=o.walk>=0&&!swg&&!tuck;const wk=wkOn?Math.sin(o.walk*Math.PI*2):0,wl=wkOn?1:0;
   // ноги: карго, наколенники, ботинки; при ходьбе — шаг
   const hipR=V(-.095,HY,0),hipL=V(.095,HY,0);let ankR=aim&&longW?V(-.15,.1,-.1):V(-.11,.1,0),ankL=aim&&longW?V(.15,.1,.14):V(.11,.1,.02);
   if(wl){ankR=V(-.11,.1+Math.max(0,-wk)*.08,wk*.2);ankL=V(.11,.1+Math.max(0,wk)*.08,-wk*.2)}
   // v97: позы — ползком (колени в стороны по очереди), сидя (бёдра вперёд), присед (колени согнуты)
   if(prone){const c1=wl?Math.max(0,wk):0,c2=wl?Math.max(0,-wk):0;ankR=V(-.13-.08*c1,.1+.3*c1,-.02);ankL=V(.13+.08*c2,.1+.3*c2,-.02)}
   else if(sit){ankR=V(-.13,.1,.4);ankL=V(.13,.1,.38)}
+  else if(tuck){ankR=V(-.12,.1,.12);ankL=V(.12,.1,.12)}
+  else if(swg){ankR=V(-.16,.1,-.12);ankL=V(.15,.1,.17)}
   else if(crouch){const z=wl?wk*.12:0;ankR=V(-.13,.1,.2+z);ankL=V(.14,.1,-.12-z)}
   const legPole=s=>prone?V(s*1,0,0):sit?V(0,1,1):V(0,0,1);const nL0=root.children.length;
   for(const [h,a,s] of [[hipR,ankR,-1],[hipL,ankL,1]]){const k=ik(h,a,.44,.43,legPole(s));seg(root,h,k.e,fem?.078:.074,mp,.058);seg(root,k.e,a.clone().add(V(0,.06,0)),.058,mp,.05);
@@ -8469,7 +8471,7 @@ function build(pose,o={}){let root=new T.Group();const R0=root,P=PAL,fem=!!o.fem
     const pk=new T.Group();pk.scale.setScalar(big);pk.position.set(0,1.27,-.17);tor.add(pk);box(pk,V(0,-.02,-.03),[.3,.42,.16],M(pc,.85),null,.04);box(pk,V(0,.12,-.06),[.29,.13,.13],M(P.packD,.85),null,.03);box(pk,V(0,-.13,-.12),[.24,.15,.06],M(P.packD,.85),null,.025);
     for(const s of [-1,1])box(pk,V(s*.17,-.07,-.03),[.06,.18,.11],M(P.packD,.85),null,.02);if(o.back!=='sack'){const rl=new T.Mesh(new T.CylinderGeometry(.055,.055,.34,16),M(P.roll,.9));rl.rotation.z=Math.PI/2;rl.position.set(0,.23,-.03);pk.add(rl)}}
   // голова
-  const hc=aim&&longW?V(-.04,1.63,.04):V(0,1.66+(wl?Math.abs(wk)*.01:0),0);const hq=prone?Q(V(1,0,0),-1.1):aim&&longW?Q(V(0,1,0),-.3).multiply(Q(V(1,0,0),.18)):new T.Quaternion();
+  const hc=aim&&longW?V(-.04,1.63,.04):V(0,1.66+(wl?Math.abs(wk)*.01:0),0);const hq=tuck?Q(V(1,0,0),.55):swg?Q(V(0,1,0),tw*.6):prone?Q(V(1,0,0),-1.1):aim&&longW?Q(V(0,1,0),-.3).multiply(Q(V(1,0,0),.18)):new T.Quaternion();
   seg(root,V(0,1.48,0),hc.clone().add(V(0,-.06,-.01)),.048,ms);
   const hd=new T.Group();hd.position.copy(hc);hd.quaternion.copy(hq);root.add(hd);
   ball(hd,V(0,0,0),.112,ms,[.9,1.04,.98]);ball(hd,V(0,-.055,.03),.075,ms,[fem?.92:1.05,.72,.9]);
@@ -8495,6 +8497,14 @@ function build(pose,o={}){let root=new T.Group();const R0=root,P=PAL,fem=!!o.fem
   if(prone){const r1=wl?wk:0;poleR=V(-1,0,-.3);poleL=V(1,0,-.3);
     if(gun&&longW){placeGun(gun,V(-.24,1.5,-.06),V(0,1,0),V(-1,0,0));tR=wp(gun,gun.userData.grip);tL=wp(gun,gun.userData.fore||gun.userData.grip)}
     else{tR=V(-.2,1.9+.14*r1,-.03);tL=V(.2,1.9-.14*r1,-.03);if(gun){placeGun(gun,tR,V(0,1,0),V(-1,0,0));tR=wp(gun,gun.userData.grip)}}}
+  else if(swg){// v98: замах из-за плеча → удар наискосок через корпус → возврат
+    const L=(a,b,k)=>a.clone().lerp(b,k),E=k=>k*k*(3-2*k),B=(a,b,c,k)=>L(L(a,b,k),L(b,c,k),k);let d;
+    const p0=V(-.25,1.2,.2),p1=V(-.34,1.82,-.14),pm=V(-.05,1.5,.55),p2=V(.26,.95,.36),p3=V(-.18,1.1,.3);
+    const d0=V(0,.3,1),d1=V(.15,.9,-.6),dm=V(-.25,.45,1),d2=V(.9,-.55,.35),d3=V(0,.15,1);
+    if(su<.3){const k=E(su/.3);tR=L(p0,p1,k);d=L(d0,d1,k)}else if(su<.65){const k=E((su-.3)/.35);tR=B(p1,pm,p2,k);d=B(d1,dm,d2,k)}else{const k=E((su-.65)/.35);tR=L(p2,p3,k);d=L(d2,d3,k)}
+    d.normalize();tL=V(.28,1.18,.24);poleR=V(-1,-.3,-.4);poleL=V(1,-.6,.2);
+    if(gun){const sd=V(0,1,0).cross(d);if(sd.lengthSq()<1e-4)sd.set(1,0,0);placeGun(gun,tR,d,sd.normalize());tR=wp(gun,gun.userData.grip)}}
+  else if(tuck){tR=V(-.13,1.0,.3);tL=V(.13,1.0,.3);poleR=V(-1,-.2,0);poleL=V(1,-.2,0);if(gun)gun.visible=false}
   else if(sit&&!(gun&&longW)){tR=V(-.15,1.0,.32);tL=V(.15,1.0,.32);poleR=V(-1,-.3,0);poleL=V(1,-.3,0);if(gun){placeGun(gun,tR.clone().add(V(0,0,.03)),V(0,-.2,1),V(-1,0,0));tR=wp(gun,gun.userData.grip)}}
   for(const [sh,tg,pl,s] of [[shR,tR,poleR,-1],[shL,tL,poleL,1]]){const k=ik(sh,tg,.29,.27,pl);ball(root,sh,fem?.068:.078,mj);seg(root,sh,k.e,fem?.054:.06,mj,.052);seg(root,k.e,k.h,.052,mj,.044);
     ball(root,k.e,.056,mjd);hand(root,k.e,k.h,mg,s)}
@@ -11939,7 +11949,8 @@ function cb96Ch(r,o){const T=THREE;let hd=null,tor=null;
     const pm=new T.Mesh(new T.CircleGeometry(.036,20),CB96.pm);pm.position.copy(sh.position).addScaledVector(out,.084).add(new T.Vector3(0,-.05,0));pm.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),out);r.add(pm)}
   // короткие ноги: бёдра и голени сжимаются, ботинки остаются крупными, всё выше опускается
   const HY=r.userData.hipY||.92,k=CB96.leg,dy=(HY-.1)*(1-k);for(const c of r.children){if(c.userData.leg){c.position.y=HY+(c.position.y-HY)*k;c.position.z*=k;if(!c.isGroup)c.scale.y*=k}c.position.y-=dy}}
-{const _mk=window.CH3D_MK;window.CH3D_MK=function(){_mk();const _b=CH3D.build;CH3D.build=function(pose,o){const r=_b(pose,o);try{if(CB96.on)cb96Ch(r,o||{})}catch(e){console.warn('cb96',e)}if(pose==='prone'){const W=new THREE.Group();r.rotation.x=Math.PI/2;r.position.set(0,.19,-.9);W.add(r);return W}return r}}}
+{const _mk=window.CH3D_MK;window.CH3D_MK=function(){_mk();const _b=CH3D.build;CH3D.build=function(pose,o){const r=_b(pose,o);try{if(CB96.on)cb96Ch(r,o||{})}catch(e){console.warn('cb96',e)}if(pose==='prone'){const W=new THREE.Group();r.rotation.x=Math.PI/2;r.position.set(0,.19,-.9);W.add(r);return W}
+  if(pose==='tuck'){const pr=Math.max(0,(o&&o.walk)||0)*4/8,W=new THREE.Group(),Pv=new THREE.Group();Pv.position.y=.52;r.position.y=-.52;Pv.add(r);Pv.rotation.x=pr*Math.PI*2;W.add(Pv);return W}return r}}}
 // снимок спрайта → сиреневое свечение по краю + тёмный контур (один раз, дальше берётся из памяти)
 function cb96Ink(cv){const S=cv.width,o=document.createElement('canvas');o.width=o.height=S;const x=o.getContext('2d');
   const sil=CB96.sil||(CB96.sil=document.createElement('canvas'));sil.width=sil.height=S;const sx=sil.getContext('2d');
@@ -11987,7 +11998,7 @@ function v97Warm(){try{const op=c3Opts({lk:{g:'m',hair:'short'},eq:{body:'vest',
 const V97Q=new Map();
 {const _g=c3Get;c3Get=function(op,pose,dir,nd,frame){const k=c3Key(op)+'#'+pose+'#'+nd;let q=V97Q.get(k);if(!q){q={op,pose,nd,mv:false};V97Q.set(k,q)}q.t=now;if(frame>=0)q.mv=true;return _g(op,pose,dir,nd,frame)}}
 function v97Fill(dl){const t0=performance.now();const left=()=>dl&&dl.timeRemaining?dl.timeRemaining()>3:performance.now()-t0<6;
-  for(const [k,q] of V97Q){if(now-q.t>4000){V97Q.delete(k);continue}const lk=c3Key(q.op);const fr=q.mv?[-1,0,1,2,3]:[-1];
+  for(const [k,q] of V97Q){if(now-q.t>4000){V97Q.delete(k);continue}const lk=c3Key(q.op);const fr=q.fr||(q.mv?[-1,0,1,2,3]:[-1]);
     for(const f of fr)for(let d=0;d<q.nd;d++){const key=lk+'#'+q.pose+'#'+q.nd+'.'+d+'#'+f;if(C3.spr.has(key))continue;if(!left())return;if(C3.spr.size>=C3.cap-20)return;
       try{const cv=c3Render(q.op,q.pose,Math.PI/2-d/q.nd*Math.PI*2,f<0?-1:f/4);C3.spr.set(key,cv);C3.last.set(lk+'#'+q.pose,cv);C3.last.set(lk,cv)}catch(e){return}}}}
 (function v97Loop(){
@@ -11995,18 +12006,22 @@ function v97Fill(dl){const t0=performance.now();const left=()=>dl&&dl.timeRemain
 // новый снимок во время кадра — не дольше ~4 мс (остальное доделает фон)
 {const _g2=c3Get;c3Get=function(op,pose,dir,nd,frame){if(now===C3.fn&&performance.now()-C3.t0>4&&C3.fr>0){const lk=c3Key(op);const key=lk+'#'+pose+'#'+nd+'.'+dir+'#'+frame;const cv=C3.spr.get(key);if(cv)return cv;return C3.last.get(lk+'#'+pose)||C3.last.get(lk)||null}return _g2(op,pose,dir,nd,frame)}}
 // позы на спрайтах: лёжа/ползком, сидя, присед — рисуются 3D-моделью (а не поворотом плоской фигуры)
-function v97Pose(c,x,y,o,st,mv){const op=c3Opts(o);const aiming=!!((o.flashT&&now-o.flashT<2200)||(o.swing>0)||(o.lk&&S&&o.lk===S.lk&&typeof firing!=='undefined'&&firing&&op.weapon));
-  const pose=st==='crouch'?(aiming&&op.weapon?'caim':'crouch'):st,nd=pose==='caim'?16:8,a=typeof o.aim==='number'?o.aim:Math.PI/2,dir=((Math.round(a/(Math.PI*2)*nd)%nd)+nd)%nd;
-  const frame=mv&&st!=='sit'?Math.floor((((o.phase||0)/(Math.PI*2))%1+1)%1*4):-1;const cv=c3Get(op,pose,dir,nd,frame);if(!cv)return false;
+function v97Pose(c,x,y,o,st,mv,ex){let op=c3Opts(o);if(st==='roll')op=Object.assign({},op,{weapon:null});const aiming=!!((o.flashT&&now-o.flashT<2200)||(o.swing>0)||(o.lk&&S&&o.lk===S.lk&&typeof firing!=='undefined'&&firing&&op.weapon));
+  const pose=st==='roll'?'tuck':st==='crouch'?(aiming&&op.weapon?'caim':'crouch'):st,nd=pose==='caim'?16:8,a=st==='roll'&&ex&&typeof ex.ra==='number'?ex.ra:typeof o.aim==='number'?o.aim:Math.PI/2,dir=((Math.round(a/(Math.PI*2)*nd)%nd)+nd)%nd;
+  const frame=st==='roll'?Math.min(7,Math.floor(ex.p*8)):st==='swing'?Math.min(5,Math.floor(ex.p*6)):mv&&st!=='sit'?Math.floor((((o.phase||0)/(Math.PI*2))%1+1)%1*4):-1;const cv=c3Get(op,pose,dir,nd,frame);if(!cv)return false;
   const fy=y+C3.FEET,rx=st==='prone'?15:11,sg=c.createRadialGradient(x,fy,.5,x,fy,rx);sg.addColorStop(0,'rgba(0,0,0,.45)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;ellp(c,x,fy,rx,st==='prone'?6:3.8);c.fill();
   const k=C3.W/C3.SZ;c.drawImage(cv,x-C3.ax*k,fy-C3.ay*k,C3.W,C3.W);
+  if(st==='swing'&&ex.p>.28&&ex.p<.8){const q=Math.min(1,(ex.p-.28)/.37),fade=ex.p>.65?1-(ex.p-.65)/.15:1,s0=a+1.25;c.save();c.lineCap='round';
+    for(const [lw,al] of [[5,.18],[2.4,.55]]){c.strokeStyle='rgba(235,240,255,'+(al*fade)+')';c.lineWidth=lw;c.beginPath();c.arc(x,y-4,17,s0,s0-2.5*q,true);c.stroke()}c.restore()}
   if(o.flashT&&now-o.flashT<60&&op.weapon){const mx=x+Math.cos(a)*20,my=y-(st==='prone'?2:6)+Math.sin(a)*12;c.fillStyle='rgba(255,220,120,.9)';circ(c,mx,my,3.4);c.fillStyle='rgba(255,255,230,.95)';circ(c,mx,my,1.8)}
   if(o.flash){c.fillStyle='rgba(255,255,255,.3)';ellp(c,x,y+4,12,10);c.fill()}
   if(o.reload){c.strokeStyle='rgba(242,182,92,.9)';c.lineWidth=1.5;c.beginPath();c.arc(x,y-24,3.5,-Math.PI/2,-Math.PI/2+Math.PI*2*o.reload);c.stroke()}return true}
 {const _dh=drawHuman;drawHuman=function(c,x,y,o){try{if(CB96.spr&&o&&c===ctx&&typeof C3!=='undefined'&&C3.st===2&&!(o.skinCol||o.bare||o.claws||o.tent||o.noC3||o.glow)){
   const me=S&&o.eq===S.eq&&o.weapon!==undefined&&o.lk===S.lk;let st=null,mv=!!o.moving;
-  if(me){if(!(P.rollT>now))st=P.prone?'prone':P.crouch?'crouch':P.sit?'sit':null;mv=!!P.moving}else if(!o.rl)st=o.pn?'prone':o.ch?'crouch':o.sit?'sit':null;
-  if(st){if(typeof MED!=='undefined')MED.m=c.getTransform();if(v97Pose(c,x,y,o,st,mv))return}}}catch(e){}return _dh(c,x,y,o)}}// полный 3D-вид: лёжа (ползком), сидя, присед — для своего персонажа
+  let ex=null;if(me){if(P.rollT>now){st='roll';ex={p:Math.max(0,Math.min(.999,1-(P.rollT-now)/ROLL_MS)),ra:P.rollA}}else if(P.swing>0&&(!o.weapon||(ITEMS[o.weapon]&&ITEMS[o.weapon].cls==='melee'))){st='swing';ex={p:Math.min(.999,1-P.swing)}}
+    else st=P.prone?'prone':P.crouch?'crouch':P.sit?'sit':null;mv=!!P.moving}
+  else if(o.rl){st='roll';ex={p:(now%ROLL_MS)/ROLL_MS}}else st=o.pn?'prone':o.ch?'crouch':o.sit?'sit':null;
+  if(st){if(typeof MED!=='undefined')MED.m=c.getTransform();if(v97Pose(c,x,y,o,st,mv,ex))return}}}catch(e){}return _dh(c,x,y,o)}}// полный 3D-вид: лёжа (ползком), сидя, присед — для своего персонажа
 {const _ah=animHuman;animHuman=function(m,st,dt){if(st&&'swing' in st&&typeof P!=='undefined'){st.prone=!!P.prone&&!(P.rollT>now);st.crouch=!!P.crouch&&!P.prone;st.sit=!!P.sit}
   const r=_ah(m,st,dt);try{if(!m||m.kind!=='h'||!m.body)return r;const B=m.body,H0=m.hipY||.95,t=now/1000;
     if(st&&(st.prone||st.sit||st.crouch)){m._p97=1;const mv=st.moving?1:0;
@@ -12046,6 +12061,13 @@ V3.want=false;try{localStorage.setItem('osadok_view','2d')}catch(e){}
 {const _sv=setView;setView=function(){return _sv(false)}}
 cycleView=function(){};
 {const vb=document.getElementById('viewBtn');if(vb)vb.remove()}
+
+// ================= v98: КУВЫРОК И ЗАМАХ =================
+// кувырок — настоящий переворот через голову (8 кадров), удар холодным — замах из-за плеча и удар наискосок (6 кадров).
+// Кадры своего персонажа дорисовываются заранее, в паузах, чтобы первый же кувырок/удар был плавным.
+setInterval(()=>{try{if(!S||typeof C3==='undefined'||C3.st!==2)return;const w=curW(),it=w&&ITEMS[w];
+  const o2=c3Opts({lk:S.lk,eq:S.eq,weapon:null});V97Q.set(c3Key(o2)+'#tuck#8',Object.assign(V97Q.get(c3Key(o2)+'#tuck#8')||{},{op:o2,pose:'tuck',nd:8,fr:[0,1,2,3,4,5,6,7],t:now}));
+  if(!w||(it&&it.cls==='melee')){const o1=c3Opts({lk:S.lk,eq:S.eq,weapon:w});V97Q.set(c3Key(o1)+'#swing#8',Object.assign(V97Q.get(c3Key(o1)+'#swing#8')||{},{op:o1,pose:'swing',nd:8,fr:[0,1,2,3,4,5],t:now}))}}catch(e){}},2000);
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
