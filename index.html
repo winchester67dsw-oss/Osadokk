@@ -981,7 +981,7 @@ const TABVIEW={
 function nearBench(){for(let y=Math.floor(P.y)-2;y<=Math.floor(P.y)+2;y++)for(let x=Math.floor(P.x)-2;x<=Math.floor(P.x)+2;x++)if(M.g[y]?.[x]==='K'&&Math.hypot(x+.5-P.x,y+.5-P.y)<2.2)return true;return false}
 
 function portrait(npc,size=110){const c=document.createElement('canvas');const d=window.devicePixelRatio||1;c.width=size*d;c.height=size*d;c.style.width=size+'px';c.style.height=size+'px';
-  const x=c.getContext('2d');x.scale(d*size/44,d*size/44);if(npc.dog)drawDog(x,22,26,0);else drawHuman(x,22,26,{lk:npc.lk,eq:npc.eq||{},view:0,aim:Math.PI/2,weapon:npc.eq?.w1});return c}
+  const x=c.getContext('2d');x.scale(d*size/44,d*size/44);if(npc.dog)drawDog(x,22,26,0);else drawHuman(x,22,26,{pv:1,lk:npc.lk,eq:npc.eq||{},view:0,aim:Math.PI/2,weapon:npc.eq?.w1});return c}
 function npcDialog(n){
   openWin(n.n,b=>{
     const row=el('div','dlg');row.append(portrait(n));const col=el('div','grow');col.style.minWidth='0';row.append(col);b.append(row);
@@ -1053,7 +1053,7 @@ function dice(n){openWin('Кости у Толика',b=>{
 function barber(n){const lk=S.lk;openWin('Цирюльня Паши',b=>{
   const row=el('div','dlg');const pv=document.createElement('canvas');const d=window.devicePixelRatio||1;pv.width=140*d;pv.height=140*d;pv.style.width='140px';pv.style.height='140px';row.append(pv);
   const col=el('div','grow');col.style.minWidth='0';row.append(col);b.append(row);
-  const draw=()=>{const x=pv.getContext('2d');x.setTransform(d*140/44,0,0,d*140/44,0,0);x.clearRect(0,0,44,44);drawHuman(x,22,26,{lk,eq:{...S.eq,head:null,face:null},view:0,aim:Math.PI/2})};
+  const draw=()=>{const x=pv.getContext('2d');x.setTransform(d*140/44,0,0,d*140/44,0,0);x.clearRect(0,0,44,44);drawHuman(x,22,26,{pv:1,lk,eq:{...S.eq,head:null,face:null},view:0,aim:Math.PI/2})};
   const hairs=Object.keys(HAIRS).filter(h=>BASE_HAIR.includes(h)||S.unlocked.hair.includes(h));const cols=Object.keys(HCOL).filter(c=>BASE_HCOL.includes(c)||S.unlocked.colors.includes(c));
   const f1=el('div','field');f1.append(el('label',null,'Причёска'));const c1=el('div','choices');
   for(const h of Object.keys(HAIRS)){const ok=hairs.includes(h);const bt=el('button',ok?'':'lockd',HAIRS[h]+(ok?'':' 🔒'));bt.setAttribute('aria-pressed',lk.hair===h);bt.disabled=!ok;bt.onclick=()=>{lk.hair=h;c1.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===bt));draw();sendPresence();dirty=true};c1.append(bt)}
@@ -1770,7 +1770,7 @@ async function initOnline(){
 // ================= ТИТУЛ И СОЗДАНИЕ ПЕРСОНАЖА =================
 function previewCanvas(size){const c=document.createElement('canvas');const d=window.devicePixelRatio||1;c.width=size*d;c.height=size*d;c.style.width=size+'px';c.style.height=size+'px';c._d=d;return c}
 function renderTitle(){titleBody.replaceChildren();if(!inClaude()&&!ACC.login){authScreen();return}const saved=remoteSave||loadLocal();
-  if(saved){const box=el('div','creator');box.style.gridTemplateColumns='130px 1fr';const c=previewCanvas(120);const x=c.getContext('2d');x.setTransform(c._d*120/44,0,0,c._d*120/44,0,0);try{drawHuman(x,22,26,{lk:saved.lk,eq:saved.eq,view:0,aim:Math.PI/2+.6,weapon:saved.eq[saved.eq.active]})}catch(e){}
+  if(saved){const box=el('div','creator');box.style.gridTemplateColumns='130px 1fr';const c=previewCanvas(120);const x=c.getContext('2d');x.setTransform(c._d*120/44,0,0,c._d*120/44,0,0);try{drawHuman(x,22,26,{pv:1,lk:saved.lk,eq:saved.eq,view:0,aim:Math.PI/2+.6,weapon:saved.eq[saved.eq.active]})}catch(e){}
     const col=el('div');col.append(el('div','sec',ACC.login?'Аккаунт: '+ACC.login:'Сохранённый выживший'));const h=el('h2',null,saved.name);h.style.cssText='font-family:var(--display);font-weight:400;margin:0 0 4px;font-size:26px';col.append(h);
     col.append(el('p','muted','Уровень '+saved.lvl+' · '+saved.caps+' крышек · '+(MAPS[saved.map]?.name||'')));const row=el('div','startrow');row.append(btn('Продолжить',()=>startGame(saved),'btn primary'),btn('Новый персонаж',()=>creator()));if(!inClaude())row.append(btn('Выйти из аккаунта',logout));col.append(row);box.append(c,col);titleBody.append(box);addFsBanner()}
   else creator()}
@@ -1778,7 +1778,7 @@ function cleanName(s){return cleanText(s,16).split('').filter(ch=>ch.toLowerCase
 function creator(){titleBody.replaceChildren();
   const lk={g:'m',skin:1,hair:'short',hc:'chestnut',outfit:0,beard:'none',eye:0};let name='';
   const box=el('div','creator');const pv=el('div','preview');const cnv=previewCanvas(210);pv.append(cnv);const nameLabel=el('div',null,'');nameLabel.style.cssText='font-family:var(--display);font-size:20px;min-height:24px;text-align:center;word-break:break-word';pv.append(nameLabel,el('div','muted small','Персонаж поворачивается сам'));
-  let ai=0;const views=[Math.PI/2,0,-Math.PI/2,Math.PI];const draw=()=>{const x=cnv.getContext('2d');x.setTransform(cnv._d*210/44,0,0,cnv._d*210/44,0,0);x.clearRect(0,0,44,44);const a=views[ai%4];nameLabel.textContent=name||'Безымянный';drawHuman(x,22,27,{lk,eq:{body:'rags'},view:viewOf(a),aim:a+.3,weapon:'selfmade',moving:true,phase:now/90});nameLabel.textContent=name||'Безымянный'};
+  let ai=0;const views=[Math.PI/2,0,-Math.PI/2,Math.PI];const draw=()=>{const x=cnv.getContext('2d');x.setTransform(cnv._d*210/44,0,0,cnv._d*210/44,0,0);x.clearRect(0,0,44,44);const a=views[ai%4];nameLabel.textContent=name||'Безымянный';drawHuman(x,22,27,{pv:1,lk,eq:{body:'rags'},view:viewOf(a),aim:a+.3,weapon:'selfmade',moving:true,phase:now/90});nameLabel.textContent=name||'Безымянный'};
   cancelAnimationFrame(window.__pv);const loop=t=>{if(!S)now=t;try{draw()}catch(e){}window.__pv=requestAnimationFrame(loop)};window.__pv=requestAnimationFrame(loop);clearInterval(window.__spin);window.__spin=setInterval(()=>ai++,1600);
   const form=el('div');const field=(lab,build)=>{const f=el('div','field');f.append(el('label',null,lab));const c=el('div','choices');build(c);f.append(c);form.append(f);return f};const pick=(c,b)=>c.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   const nf=el('div','field');const nl=el('label',null,'Имя персонажа');nl.htmlFor='nameIn';const ni=document.createElement('input');ni.type='text';ni.id='nameIn';ni.maxLength=16;ni.placeholder='Придумайте имя: 2–16 символов';ni.autocomplete='off';const err=el('div','err','');
@@ -1985,7 +1985,7 @@ function setBonusText(){const b=ITEMS[S.eq.body],h=ITEMS[S.eq.head];if(b&&h&&b.s
 function invView(b){
   const g=el('div','grid2');const L=el('div'),R=el('div');g.append(L,R);b.append(g);
   const doll=el('div','doll');const hero=document.createElement('canvas');hero.className='hero';const d=Math.min(2,window.devicePixelRatio||1);hero.width=120*d;hero.height=170*d;
-  const hx=hero.getContext('2d');hx.setTransform(d*120/44,0,0,d*120/44,0,0);try{drawHuman(hx,22,36,{lk:S.lk,eq:S.eq,view:0,aim:Math.PI/2+.6,weapon:curW()})}catch(e){}
+  const hx=hero.getContext('2d');hx.setTransform(d*120/44,0,0,d*120/44,0,0);try{drawHuman(hx,22,36,{pv:1,lk:S.lk,eq:S.eq,view:0,aim:Math.PI/2+.6,weapon:curW()})}catch(e){}
   doll.append(hero);let li=0,ri=0;
   for(const [k,side] of SLOTPOS){const v=S.eq[k];const sb=el('button','slotb'+(k===S.eq.active?' act':''));sb.style.gridColumn=side==='left'?'1':'3';sb.style.gridRow=String(side==='left'?++li:++ri);
     if(v&&v!=='rags')sb.append(iconCanvas(v,34));const tx=el('span');tx.append(el('small',null,SLOTS[k]+(k===S.eq.active?' · в руках':'')),document.createTextNode(v?ITEMS[v].n:'пусто'));sb.append(tx);
@@ -7013,7 +7013,7 @@ function hospUi(){let e=document.getElementById('hospBar');const h=S&&S.hosp;if(
   const s=Math.max(0,Math.ceil((h.until-Date.now())/1000));e.textContent='🏥 Больница · выписка через '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function hospTick(){if(!S||!M)return;const h=S.hosp;if(!h){hospUi();return}
   if(S.admin&&M.id!=='hospital'){S.hosp=null;hospUi();return}
-  if(Date.now()>=h.until){S.hosp=null;const ok=!!MAPS[h.m];const f=ALLFIRES[0];enterMap(ok?h.m:f.m,ok?h.x:f.sx,ok?h.y:f.sy);S.hp=effMax();log('🏥 Вас выписали из больницы. Здоровье восстановлено полностью.','good');dirty=true;hospUi();return}
+  if(Date.now()>=h.until){S.hosp=null;const ok=!!MAPS[h.m];const f=ALLFIRES[0];enterMap(ok?h.m:f.m,ok?h.x:f.sx,ok?h.y:f.sy);S.hp=effMax();S.hunger=100;S.thirst=100;try{statCache=null;updateHud()}catch(e){}log('🏥 Вас выписали из больницы: здоровье, сытость и вода — на максимуме.','good');dirty=true;hospUi();return}
   if(M.id!=='hospital')enterMap('hospital',HOSP_XY[0],HOSP_XY[1]);hospUi()}
 setInterval(hospTick,1000);
 {const _sg=startGame;startGame=function(save,fresh){_sg(save,fresh);if(S&&S.hosp&&M&&M.id!=='hospital'&&S.hosp.until>Date.now())enterMap('hospital',HOSP_XY[0],HOSP_XY[1]);hospTick()}}
@@ -8431,11 +8431,11 @@ const HEADFIT={gasmask:[0,0,.012,.95],mil_gas:[0,0,.012,.95],balaclava:[0,0,0,.9
 function wear(hd,id,kind){const mk=window.IT3D&&IT3D.I[id];if(!mk)return false;const m=mk();const f=HEADFIT[id];
   if(kind==='head'&&!f){const bb=new T.Box3().setFromObject(m),sz=bb.getSize(V(0,0,0));const k=.27/Math.max(.2,Math.max(sz.x,sz.z));m.scale.setScalar(k);m.position.set(0,.03,-.005)}
   else{const ff=f||[0,0,.06,.85];m.scale.setScalar(ff[3]);m.position.set(ff[0],ff[1],ff[2])}hd.add(m);return true}
-function build(pose,o={}){let root=new T.Group();const R0=root,P=PAL,fem=!!o.fem,prone=pose==='prone',sit=pose==='sit',crouch=pose==='crouch'||pose==='caim',aim=pose==='aim'||pose==='caim';const swg=pose==='swing',tuck=pose==='tuck',su=swg?Math.min(1,Math.max(0,(o.walk||0)*4/5)):0;const HY=tuck?.42:sit?.5:crouch?.62:.92,DY=HY-.92;
+function build(pose,o={}){let root=new T.Group();const R0=root,P=PAL,fem=!!o.fem,prone=pose==='prone',sit=pose==='sit',crouch=pose==='crouch'||pose==='caim'||pose==='creload',aim=pose==='aim'||pose==='caim';const rld=pose==='reload'||pose==='creload',ru=rld?Math.min(1,Math.max(0,(o.walk||0)*4/9)):0;const swg=pose==='swing',tuck=pose==='tuck',su=swg?Math.min(1,Math.max(0,(o.walk||0)*4/5)):0;const HY=tuck?.42:sit?.5:crouch?.62:.92,DY=HY-.92;
   const mj=M(o.jacket||P.jacket),mjd=M(o.jacketD||P.jacketD),mp=M(o.pants||P.pants),mpd=M(P.pantsD),ms=M(o.skin||P.skin,.6,0,'skin'),mg=o.glove?M(o.glove,.75,0,'skin'):ms,mb=M(P.boots,.6,0,'skin'),mv=M(o.vestC||P.vest),mpo=M(P.pouch),mst=M(P.strap,.8);
   const wid=o.weapon||null,wcls=wid&&typeof ITEMS!=='undefined'&&ITEMS[wid]?ITEMS[wid].cls:(wid?'rifle':null);const pistol=wcls==='pistol',meleeW=wcls==='melee',longW=wid&&!pistol&&!meleeW;
   const tw=swg?(su<.3?-.6*su/.3:-.6+1.3*Math.min(1,(su-.3)/.35)):aim&&longW?-.55:0;const twQ=Q(V(0,1,0),tw);const rot=v=>v.clone().applyQuaternion(twQ);
-  const wkOn=o.walk>=0&&!swg&&!tuck;const wk=wkOn?Math.sin(o.walk*Math.PI*2):0,wl=wkOn?1:0;
+  const wkOn=o.walk>=0&&!swg&&!tuck&&!rld;const wk=wkOn?Math.sin(o.walk*Math.PI*2):0,wl=wkOn?1:0;
   // ноги: карго, наколенники, ботинки; при ходьбе — шаг
   const hipR=V(-.095,HY,0),hipL=V(.095,HY,0);let ankR=aim&&longW?V(-.15,.1,-.1):V(-.11,.1,0),ankL=aim&&longW?V(.15,.1,.14):V(.11,.1,.02);
   if(wl){ankR=V(-.11,.1+Math.max(0,-wk)*.08,wk*.2);ankL=V(.11,.1+Math.max(0,wk)*.08,-wk*.2)}
@@ -8505,6 +8505,24 @@ function build(pose,o={}){let root=new T.Group();const R0=root,P=PAL,fem=!!o.fem
     d.normalize();tL=V(.28,1.18,.24);poleR=V(-1,-.3,-.4);poleL=V(1,-.6,.2);
     if(gun){const sd=V(0,1,0).cross(d);if(sd.lengthSq()<1e-4)sd.set(1,0,0);placeGun(gun,tR,d,sd.normalize());tR=wp(gun,gun.userData.grip)}}
   else if(tuck){tR=V(-.13,1.0,.3);tL=V(.13,1.0,.3);poleR=V(-1,-.2,0);poleL=V(1,-.2,0);if(gun)gun.visible=false}
+  else if(rld&&gun&&!meleeW){// v99: перезарядка — своя для каждого вида оружия
+    const Lp=(a,b,k)=>a.clone().lerp(b,k),E=k=>k*k*(3-2*k),seq=(pts,u)=>{const n=pts.length-1,f=Math.min(n-1e-4,u*n),i=Math.floor(f);return [Lp(pts[i],pts[i+1],E(f-i)),i]};
+    const kind=wcls==='shotgun'?'shell':wcls==='launcher'?'rocket':/pkm|rpk|wmg|_mg|^mg/.test(wid)?'box':pistol?'pmag':'mag';
+    const hold=(G,d)=>{placeGun(gun,G,d,V(-d.z,0,d.x).normalize())};
+    const gr=gun.userData.grip,fo=gun.userData.fore||gun.userData.grip.clone().add(V(.12,0,0)),gl=(k,dy)=>wp(gun,gr.clone().lerp(fo,k).add(V(0,dy,0)));
+    const pouch=V(.3,.98,-.04),drop=V(.6,.8,.12);let pts,hk,hs,hc;
+    if(kind==='pmag'){hold(V(-.04,1.25,.34),V(.35,.2,.9));const mw=wp(gun,gr.clone().add(V(0,-.07,0)));const sup=tR0=>0;
+      pts=[mw.clone().add(V(.04,-.02,0)),mw,drop,pouch,mw.clone().add(V(0,-.06,0)),mw,mw.clone().add(V(.05,-.03,0))];hk=[1,3];hs=[.05,.11,.05];hc='#9a9a90'}
+    else if(kind==='mag'){hold(V(-.1,1.12,.3),V(.55,.15,.85));const mw=gl(.42,-.1),f=wp(gun,fo);
+      pts=[f,mw,drop,pouch,mw.clone().add(V(0,-.07,0)),mw,f];hk=[1,3,4];hs=[.075,.16,.07];hc='#a8743c'}
+    else if(kind==='box'){hold(V(-.14,1.1,.26),V(.6,.1,.8));const f=wp(gun,fo),top=gl(.3,.09),bw=gl(.5,-.11),spare=V(.34,.94,-.14);
+      pts=[f,top,bw,drop,spare,bw,top,f];hk=[2,4];hs=[.16,.13,.15];hc='#7a8a4a'}
+    else if(kind==='shell'){hold(V(-.1,1.12,.28),V(.55,.12,.85));const f=wp(gun,fo),port=gl(.22,-.05),m=/obrez|toz/.test(wid)?2:3;
+      pts=[f];hk=[];for(let i=0;i<m;i++){pts.push(pouch,port);hk.push(1+i*2)}pts.push(f);hs=[.1,.045,.045];hc='#e0402a'}
+    else{hold(V(-.12,1.28,.2),V(.3,.1,1));const f=wp(gun,fo),bk=V(.14,1.56,-.22),mz=wp(gun,fo.clone().add(V(.35,0,0)));pts=[f,bk,mz,f];hk=[1];hs=[.3,.05,.05];hc='#5a6a3a'}
+    tR=wp(gun,gr);const [p,i]=seq(pts,ru);tL=p;poleL=V(1,-.8,.1);poleR=V(-1,-.5,-.2);
+    if(hk.includes(i)){const out=V(p.x,0,p.z);if(out.lengthSq()<1e-4)out.set(1,0,0);out.normalize().multiplyScalar(.075);box(root,p.clone().add(out).add(V(0,.04,0)),hs.map(v=>v*1.35),M(hc,.5,kind==='shell'?0:.35),gun.quaternion.clone(),.008)}}
+  else if(rld){if(gun&&meleeW){placeGun(gun,hangR.clone().add(V(0,.02,.04)),V(.05,-.25,1),V(-1,0,0));tR=wp(gun,gun.userData.grip)}}
   else if(sit&&!(gun&&longW)){tR=V(-.15,1.0,.32);tL=V(.15,1.0,.32);poleR=V(-1,-.3,0);poleL=V(1,-.3,0);if(gun){placeGun(gun,tR.clone().add(V(0,0,.03)),V(0,-.2,1),V(-1,0,0));tR=wp(gun,gun.userData.grip)}}
   for(const [sh,tg,pl,s] of [[shR,tR,poleR,-1],[shL,tL,poleL,1]]){const k=ik(sh,tg,.29,.27,pl);ball(root,sh,fem?.068:.078,mj);seg(root,sh,k.e,fem?.054:.06,mj,.052);seg(root,k.e,k.h,.052,mj,.044);
     ball(root,k.e,.056,mjd);hand(root,k.e,k.h,mg,s)}
@@ -12008,7 +12026,7 @@ function v97Fill(dl){const t0=performance.now();const left=()=>dl&&dl.timeRemain
 // позы на спрайтах: лёжа/ползком, сидя, присед — рисуются 3D-моделью (а не поворотом плоской фигуры)
 function v97Pose(c,x,y,o,st,mv,ex){let op=c3Opts(o);if(st==='roll')op=Object.assign({},op,{weapon:null});const aiming=!!((o.flashT&&now-o.flashT<2200)||(o.swing>0)||(o.lk&&S&&o.lk===S.lk&&typeof firing!=='undefined'&&firing&&op.weapon));
   const pose=st==='roll'?'tuck':st==='crouch'?(aiming&&op.weapon?'caim':'crouch'):st,nd=pose==='caim'?16:8,a=st==='roll'&&ex&&typeof ex.ra==='number'?ex.ra:typeof o.aim==='number'?o.aim:Math.PI/2,dir=((Math.round(a/(Math.PI*2)*nd)%nd)+nd)%nd;
-  const frame=st==='roll'?Math.min(7,Math.floor(ex.p*8)):st==='swing'?Math.min(5,Math.floor(ex.p*6)):mv&&st!=='sit'?Math.floor((((o.phase||0)/(Math.PI*2))%1+1)%1*4):-1;const cv=c3Get(op,pose,dir,nd,frame);if(!cv)return false;
+  const frame=st==='reload'||st==='creload'?Math.min(9,Math.floor(ex.p*10)):st==='roll'?Math.min(7,Math.floor(ex.p*8)):st==='swing'?Math.min(5,Math.floor(ex.p*6)):mv&&st!=='sit'?Math.floor((((o.phase||0)/(Math.PI*2))%1+1)%1*4):-1;const cv=c3Get(op,pose,dir,nd,frame);if(!cv)return false;
   const fy=y+C3.FEET,rx=st==='prone'?15:11,sg=c.createRadialGradient(x,fy,.5,x,fy,rx);sg.addColorStop(0,'rgba(0,0,0,.45)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;ellp(c,x,fy,rx,st==='prone'?6:3.8);c.fill();
   const k=C3.W/C3.SZ;c.drawImage(cv,x-C3.ax*k,fy-C3.ay*k,C3.W,C3.W);
   if(st==='swing'&&ex.p>.28&&ex.p<.8){const q=Math.min(1,(ex.p-.28)/.37),fade=ex.p>.65?1-(ex.p-.65)/.15:1,s0=a+1.25;c.save();c.lineCap='round';
@@ -12019,8 +12037,9 @@ function v97Pose(c,x,y,o,st,mv,ex){let op=c3Opts(o);if(st==='roll')op=Object.ass
 {const _dh=drawHuman;drawHuman=function(c,x,y,o){try{if(CB96.spr&&o&&c===ctx&&typeof C3!=='undefined'&&C3.st===2&&!(o.skinCol||o.bare||o.claws||o.tent||o.noC3||o.glow)){
   const me=S&&o.eq===S.eq&&o.weapon!==undefined&&o.lk===S.lk;let st=null,mv=!!o.moving;
   let ex=null;if(me){if(P.rollT>now){st='roll';ex={p:Math.max(0,Math.min(.999,1-(P.rollT-now)/ROLL_MS)),ra:P.rollA}}else if(P.swing>0&&(!o.weapon||(ITEMS[o.weapon]&&ITEMS[o.weapon].cls==='melee'))){st='swing';ex={p:Math.min(.999,1-P.swing)}}
+    else if(P.reloadT>0&&P.reloadDur&&o.weapon&&ITEMS[o.weapon]&&ITEMS[o.weapon].cls!=='melee'&&!P.prone&&!P.sit){st=P.crouch?'creload':'reload';ex={p:Math.max(0,Math.min(.999,1-P.reloadT/P.reloadDur))}}
     else st=P.prone?'prone':P.crouch?'crouch':P.sit?'sit':null;mv=!!P.moving}
-  else if(o.rl){st='roll';ex={p:(now%ROLL_MS)/ROLL_MS}}else st=o.pn?'prone':o.ch?'crouch':o.sit?'sit':null;
+  else if(o.rl){st='roll';ex={p:(now%ROLL_MS)/ROLL_MS}}else if(o.reload>0&&o.weapon&&!o.pn&&!o.sit){st=o.ch?'creload':'reload';ex={p:Math.min(.999,o.reload)}}else st=o.pn?'prone':o.ch?'crouch':o.sit?'sit':null;
   if(st){if(typeof MED!=='undefined')MED.m=c.getTransform();if(v97Pose(c,x,y,o,st,mv,ex))return}}}catch(e){}return _dh(c,x,y,o)}}// полный 3D-вид: лёжа (ползком), сидя, присед — для своего персонажа
 {const _ah=animHuman;animHuman=function(m,st,dt){if(st&&'swing' in st&&typeof P!=='undefined'){st.prone=!!P.prone&&!(P.rollT>now);st.crouch=!!P.crouch&&!P.prone;st.sit=!!P.sit}
   const r=_ah(m,st,dt);try{if(!m||m.kind!=='h'||!m.body)return r;const B=m.body,H0=m.hipY||.95,t=now/1000;
@@ -12068,6 +12087,41 @@ cycleView=function(){};
 setInterval(()=>{try{if(!S||typeof C3==='undefined'||C3.st!==2)return;const w=curW(),it=w&&ITEMS[w];
   const o2=c3Opts({lk:S.lk,eq:S.eq,weapon:null});V97Q.set(c3Key(o2)+'#tuck#8',Object.assign(V97Q.get(c3Key(o2)+'#tuck#8')||{},{op:o2,pose:'tuck',nd:8,fr:[0,1,2,3,4,5,6,7],t:now}));
   if(!w||(it&&it.cls==='melee')){const o1=c3Opts({lk:S.lk,eq:S.eq,weapon:w});V97Q.set(c3Key(o1)+'#swing#8',Object.assign(V97Q.get(c3Key(o1)+'#swing#8')||{},{op:o1,pose:'swing',nd:8,fr:[0,1,2,3,4,5],t:now}))}}catch(e){}},2000);
+// ================= v99: ПОРТРЕТЫ, ПЕРЕЗАРЯДКА, КУВЫРКИ НА ХОДУ =================
+// Портреты персонажа (вход в аккаунт, рюкзак, создание, парикмахер, NPC) — та же модель, что в игре, в высоком разрешении.
+const C99={pv:new Map(),wait:[],tm:0};
+function c99Pose(o){return {pose:o.moving&&o.phase!=null?'carry':'carry',fr:o.moving&&o.phase!=null?Math.floor((((o.phase||0)/(Math.PI*2))%1+1)%1*4)/4:-1}}
+function c99Draw(c,x,y,o){const op=c3Opts(o),m=c.getTransform(),sc=Math.hypot(m.a,m.b)||1,kW=C3.W*1.3,px=Math.max(96,Math.min(720,Math.ceil(kW*sc)));
+  const a=typeof o.aim==='number'?o.aim:Math.PI/2,pp=c99Pose(o),key=c3Key(op)+'#'+Math.round(a*50)+'#'+px+'#'+pp.fr;let cv=C99.pv.get(key);
+  if(!cv){const sz=C3.SZ;C3.SZ=px;C3.R.setSize(px,px,false);try{cv=c3Render(op,pp.pose,Math.PI/2-a,pp.fr)}finally{C3.SZ=sz;C3.R.setSize(sz,sz,false)}
+    C99.pv.set(key,cv);if(C99.pv.size>40)C99.pv.delete(C99.pv.keys().next().value)}
+  const fy=y+C3.FEET,r=C3.SZ;const sg=c.createRadialGradient(x,fy,.5,x,fy,11);sg.addColorStop(0,'rgba(0,0,0,.4)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;ellp(c,x,fy,11,3.6);c.fill();
+  c.drawImage(cv,x-C3.ax/r*kW,fy-C3.ay/r*kW,kW,kW);return true}
+function c99Tick(){C99.wait=C99.wait.filter(w=>{if(typeof C3==='undefined'||C3.st<0)return false;if(C3.st!==2)return true;if(!w.c.canvas.isConnected)return false;
+    try{const c=w.c;c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.setTransform(w.m);c99Draw(c,w.x,w.y,w.o);c.restore()}catch(e){}return false});
+  if(!C99.wait.length){clearInterval(C99.tm);C99.tm=0}}
+{const _dh=drawHuman;drawHuman=function(c,x,y,o){if(o&&o.pv&&typeof ctx!=='undefined'&&c!==ctx&&typeof C3!=='undefined'&&!(o.skinCol||o.bare)){
+    if(C3.st===2){try{if(c99Draw(c,x,y,o))return}catch(e){console.warn('pv',e)}}
+    else if(C3.st>=0){try{c3Load()}catch(e){}C99.wait=C99.wait.filter(w=>w.c!==c);C99.wait.push({c,x,y,o,m:c.getTransform()});if(!C99.tm)C99.tm=setInterval(c99Tick,250)}}
+  return _dh(c,x,y,o)}}
+// Кувырки: можно на бегу, ползком и в приседе; 4 кувырка подряд, потом отдых 10 с. Неполный запас — +1 кувырок каждые 2.5 с.
+const RC={max:4,gap:2500,rest:10000};P.rollN=RC.max;P.rollLast=0;P.rollTired=0;P.rollKeep=null;
+function rollRegen(){if(P.rollTired){if(now>=P.rollTired){P.rollTired=0;P.rollN=RC.max}return}while(P.rollN<RC.max&&now-P.rollLast>=RC.gap){P.rollN++;P.rollLast+=RC.gap}}
+{const _r=doRoll;doRoll=function(){if(!S||!M||paused)return;rollRegen();if(P.rollT>now+60)return;
+  if(P.rollN<=0){if(!P.rollMsg||now-P.rollMsg>1500){P.rollMsg=now;log('Нет сил на кувырок — отдышитесь ещё '+Math.ceil((P.rollTired-now)/1000)+' с.','sys')}return}
+  const keep={prone:!!P.prone,crouch:!!P.crouch},was=P.rollT;P.rollCd=0;_r();
+  if(P.rollT!==was){P.rollN--;P.rollLast=now;if(P.rollN<=0)P.rollTired=now+RC.rest;P.rollKeep=(keep.prone||keep.crouch)?keep:null}}}
+{const _ue=updateEnemies;updateEnemies=function(dt){_ue(dt);if(P.rollKeep&&!(P.rollT>now)){P.prone=P.rollKeep.prone;P.crouch=P.rollKeep.crouch&&!P.prone;P.rollKeep=null;statCache=null;try{updMoveBtns()}catch(e){};try{sendPresence()}catch(e){}}}}
+// запас кувырков — точки под персонажем
+{const _dh=drawHuman;drawHuman=function(c,x,y,o){const r=_dh(c,x,y,o);try{if(c===ctx&&S&&o&&o.eq===S.eq&&o.lk===S.lk&&o.weapon!==undefined){rollRegen();
+    if(P.rollN<RC.max||P.rollTired){c.save();const yy=y+C3.FEET+6;if(P.rollTired){const k=1-(P.rollTired-now)/RC.rest;c.fillStyle='rgba(0,0,0,.45)';c.fillRect(x-12,yy-1.5,24,3);c.fillStyle='rgba(240,170,80,.9)';c.fillRect(x-12,yy-1.5,24*k,3)}
+      else for(let i=0;i<RC.max;i++){c.fillStyle=i<P.rollN?'rgba(140,220,255,.95)':'rgba(0,0,0,.4)';c.beginPath();c.arc(x-9+i*6,yy,2,0,Math.PI*2);c.fill()}c.restore()}}}catch(e){}return r}}
+// кнопки на телефоне — нажимаются и когда другой палец держит джойстик
+for(const [id,fn] of [['bRoll',()=>doRoll()],['bProne',()=>toggleProne()]]){const b=document.getElementById(id);if(b){b.onclick=e=>e.preventDefault();b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()})}}
+setInterval(()=>{const b=document.getElementById('bRoll');if(!b||!S)return;rollRegen();const t=P.rollTired?'🤸'+Math.ceil((P.rollTired-now)/1000):P.rollN<RC.max?'🤸'+P.rollN:'🤸';if(b.textContent!==t)b.textContent=t;b.style.opacity=P.rollTired?.5:1},250);
+// кадры перезарядки своего оружия — заранее
+setInterval(()=>{try{if(!S||typeof C3==='undefined'||C3.st!==2)return;const w=curW(),it=w&&ITEMS[w];if(!it||it.cls==='melee')return;const o1=c3Opts({lk:S.lk,eq:S.eq,weapon:w});
+  for(const ps of P.crouch?['creload']:['reload']){const k=c3Key(o1)+'#'+ps+'#8';V97Q.set(k,Object.assign(V97Q.get(k)||{},{op:o1,pose:ps,nd:8,fr:[0,1,2,3,4,5,6,7,8,9],t:now}))}}catch(e){}},2000);
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
