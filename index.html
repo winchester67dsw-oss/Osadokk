@@ -11785,12 +11785,15 @@ const ICON_SHEETS={
  misc3:['suckerTent','bruteHand','brainjar','chimeraClaw','dwarfEar','parcel','stash','bag','codelock','box','shovel','stashkit','keycard','labnote1','labnote2','labnote3'],
  misc4:['casing','ds_tag','ds_pack','ds_patch','nr_fuel','nr_wheel','nr_batt','wbox','wsack','wgift','wmedal','w_tail','w_feather','w_fang','w_pelt','w_heart'],
  misc5:['w_claw','w_bpelt','acorn','art_flash','art_jelly','art_stone','art_moon','art_soul','art_pebble','art_thorn','art_bubble','art_spark','art_crystal','art_slime','art_battery','art_eye'],
+  weap0:['machete','axe','bat','sledge','pust_mach','wpick','wharp','wharpoon',''],
+ weap1:['toz','mosin','tt','wsvt','svd','mil_svd','saiga','ren_saiga','pust_snp'],
+ weap2:['aks','ren_aks','akmaple','mil_ak','pust_ak','val','waug','kedr','bizon'],
  misc6:['art_heart','art_compass','art_goldfish','wart','mod_red','mod_laser','mod_scope','','a9','a12','a545','a762','a762t','a939','',''],
 };
 const ICON_IMG={};// id -> {im,sx,sy,sw}
 function icoReady(id){document.querySelectorAll('canvas[data-ico="'+id+'"]').forEach(c=>{try{icoPaint(c,id)}catch(e){}})}
 for(const id of ICON_FILES){const im=new Image();im.decoding='async';im.onload=()=>{ICON_IMG[id]={im,sx:0,sy:0,sw:im.naturalWidth};icoReady(id)};im.src='icons/'+id+'.png?v=1'}
-for(const [sh,ids] of Object.entries(ICON_SHEETS)){const im=new Image();im.decoding='async';im.onload=()=>{const cw=im.naturalWidth/4;ids.forEach((id,i)=>{if(!id)return;ICON_IMG[id]={im,sx:(i%4)*cw,sy:Math.floor(i/4)*cw,sw:cw};icoReady(id)})};im.src='icons/'+sh+'.png?v=1'}
+for(const [sh,ids] of Object.entries(ICON_SHEETS)){const im=new Image();im.decoding='async';im.onload=()=>{const N=Math.round(Math.sqrt(ids.length)),cw=im.naturalWidth/N;ids.forEach((id,i)=>{if(!id)return;ICON_IMG[id]={im,sx:(i%N)*cw,sy:Math.floor(i/N)*cw,sw:cw};icoReady(id)})};im.src='icons/'+sh+'.png?v=1'}
 const icoHas=id=>ICON_FILES.includes(id)||Object.values(ICON_SHEETS).some(a=>a.includes(id));
 function icoBlit(x,id,dx,dy,dw,dh){const o=ICON_IMG[id];if(!o)return false;x.drawImage(o.im,o.sx,o.sy,o.sw,o.sw,dx,dy,dw,dh);return true}
 function icoPaint(c,id){if(!ICON_IMG[id])return false;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';const p=c.width*.04;return icoBlit(x,id,p,p,c.width-2*p,c.height-2*p)}
