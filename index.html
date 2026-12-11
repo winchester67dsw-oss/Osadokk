@@ -8381,14 +8381,16 @@ const TEX={};function tex(kind){if(TEX[kind])return TEX[kind];const cv=document.
   const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(kind==='cloth'?3:1,kind==='cloth'?3:1);t.colorSpace=T.SRGBColorSpace;t.userData.keep=1;return TEX[kind]=t}
 const MC={};const M=(c,r=.85,m=0,k='cloth')=>{const key=c+r+m+k;if(MC[key])return MC[key];const mm=MC[key]=new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,map:k?tex(k):null});mm.userData.keep=1;return mm};
 const PAL={skin:'#d4a98a',lips:'#a86a5a',jacket:'#5f6650',jacketD:'#4b513f',hood:'#575d49',vest:'#3f4434',pouch:'#4a4f3c',pants:'#4d4a42',pantsD:'#3f3d36',boots:'#3b2e22',sole:'#1b1712',glove:'#30302c',beanie:'#5b5850',hair:'#3a2a1e',beard:'#3e2e22',pack:'#6a5a3e',packD:'#4f4330',roll:'#55603f',strap:'#2f2a22',metal:'#2b2c2e',wood:'#7a4a28',belt:'#2c2318',eye:'#3b2a1c'};
-function seg(g,a,b,r,mat,r2,seg=14){const d=b.clone().sub(a),len=d.length();const geo=new T.CapsuleGeometry(r,Math.max(.001,len),6,seg);if(r2){const p=geo.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);const k=1+((r2/r)-1)*Math.min(1,Math.max(0,(y+len/2)/len));p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}geo.computeVertexNormals()}
+// v97: кэш геометрии — одинаковые детали строятся один раз (длины округлены до 5 мм)
+const GC=new Map();const gk=(k,f)=>{let g=GC.get(k);if(!g){g=f();g.userData.keep=1;GC.set(k,g)}return g};
+function seg(g,a,b,r,mat,r2,sg=14){const d=b.clone().sub(a),len=Math.max(.005,Math.round(d.length()*200)/200);const geo=gk('c'+r+','+len+','+(r2||0)+','+sg,()=>{const geo=new T.CapsuleGeometry(r,len,6,sg);if(r2){const p=geo.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);const k=1+((r2/r)-1)*Math.min(1,Math.max(0,(y+len/2)/len));p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}geo.computeVertexNormals()}return geo});
   const m=new T.Mesh(geo,mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());g.add(m);return m}
-function ball(g,p,r,mat,s,q){const m=new T.Mesh(new T.SphereGeometry(r,22,16),mat);m.position.copy(p);if(s)m.scale.set(s[0],s[1],s[2]);if(q)m.quaternion.copy(q);g.add(m);return m}
-function box(g,p,sz,mat,q,rb){const geo=rb?rbox(sz,rb):new T.BoxGeometry(sz[0],sz[1],sz[2]);const m=new T.Mesh(geo,mat);m.position.copy(p);if(q)m.quaternion.copy(q);g.add(m);return m}
+function ball(g,p,r,mat,s,q){const m=new T.Mesh(gk('s'+r,()=>new T.SphereGeometry(r,18,13)),mat);m.position.copy(p);if(s)m.scale.set(s[0],s[1],s[2]);if(q)m.quaternion.copy(q);g.add(m);return m}
+function box(g,p,sz,mat,q,rb){const geo=gk('b'+sz.join(',')+','+(rb||0),()=>rb?rbox(sz,rb):new T.BoxGeometry(sz[0],sz[1],sz[2]));const m=new T.Mesh(geo,mat);m.position.copy(p);if(q)m.quaternion.copy(q);g.add(m);return m}
 // скруглённый короб: мягкие края, как у сшитых вещей
 function rbox(sz,rb){const g=new T.BoxGeometry(sz[0],sz[1],sz[2],6,6,6);const p=g.attributes.position,h=[sz[0]/2,sz[1]/2,sz[2]/2];for(let i=0;i<p.count;i++){const v=[p.getX(i),p.getY(i),p.getZ(i)];const q=v.map((c,j)=>{const lim=Math.max(0,h[j]-rb);return Math.max(-lim,Math.min(lim,c))});const d=v.map((c,j)=>c-q[j]);const L=Math.hypot(d[0],d[1],d[2])||1;p.setXYZ(i,q[0]+d[0]/L*rb,q[1]+d[1]/L*rb,q[2]+d[2]/L*rb)}g.computeVertexNormals();return g}
-function lathe(g,prof,mat,sz,pos){const geo=new T.LatheGeometry(prof.map(([r,y])=>new T.Vector2(r,y)),28);const m=new T.Mesh(geo,mat);m.scale.set(1,1,sz);if(pos)m.position.copy(pos);g.add(m);return m}
-function ring(g,p,r,t,mat,q){const m=new T.Mesh(new T.TorusGeometry(r,t,8,20),mat);m.position.copy(p);if(q)m.quaternion.copy(q);g.add(m);return m}
+function lathe(g,prof,mat,sz,pos){const geo=gk('l'+prof.join('/'),()=>new T.LatheGeometry(prof.map(([r,y])=>new T.Vector2(r,y)),24));const m=new T.Mesh(geo,mat);m.scale.set(1,1,sz);if(pos)m.position.copy(pos);g.add(m);return m}
+function ring(g,p,r,t,mat,q){const m=new T.Mesh(gk('t'+r+','+t,()=>new T.TorusGeometry(r,t,8,20)),mat);m.position.copy(p);if(q)m.quaternion.copy(q);g.add(m);return m}
 function ik(S,Tg,l1,l2,pole){const d=Tg.clone().sub(S);const dist=Math.min(d.length(),l1+l2-1e-3);const dir=d.normalize();const a=(l1*l1+dist*dist-l2*l2)/(2*dist);const h=Math.sqrt(Math.max(0,l1*l1-a*a));
   const p=pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();return {e:S.clone().add(dir.clone().multiplyScalar(a)).add(p.multiplyScalar(h)),h:S.clone().add(dir.clone().multiplyScalar(dist))}}
 const along=(a,b,t)=>a.clone().lerp(b,t);const qDir=d=>new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize());
@@ -8429,20 +8431,27 @@ const HEADFIT={gasmask:[0,0,.012,.95],mil_gas:[0,0,.012,.95],balaclava:[0,0,0,.9
 function wear(hd,id,kind){const mk=window.IT3D&&IT3D.I[id];if(!mk)return false;const m=mk();const f=HEADFIT[id];
   if(kind==='head'&&!f){const bb=new T.Box3().setFromObject(m),sz=bb.getSize(V(0,0,0));const k=.27/Math.max(.2,Math.max(sz.x,sz.z));m.scale.setScalar(k);m.position.set(0,.03,-.005)}
   else{const ff=f||[0,0,.06,.85];m.scale.setScalar(ff[3]);m.position.set(ff[0],ff[1],ff[2])}hd.add(m);return true}
-function build(pose,o={}){const root=new T.Group(),P=PAL,fem=!!o.fem,aim=pose==='aim';
+function build(pose,o={}){let root=new T.Group();const R0=root,P=PAL,fem=!!o.fem,prone=pose==='prone',sit=pose==='sit',crouch=pose==='crouch'||pose==='caim',aim=pose==='aim'||pose==='caim';const HY=sit?.5:crouch?.62:.92,DY=HY-.92;
   const mj=M(o.jacket||P.jacket),mjd=M(o.jacketD||P.jacketD),mp=M(o.pants||P.pants),mpd=M(P.pantsD),ms=M(o.skin||P.skin,.6,0,'skin'),mg=o.glove?M(o.glove,.75,0,'skin'):ms,mb=M(P.boots,.6,0,'skin'),mv=M(o.vestC||P.vest),mpo=M(P.pouch),mst=M(P.strap,.8);
   const wid=o.weapon||null,wcls=wid&&typeof ITEMS!=='undefined'&&ITEMS[wid]?ITEMS[wid].cls:(wid?'rifle':null);const pistol=wcls==='pistol',meleeW=wcls==='melee',longW=wid&&!pistol&&!meleeW;
   const tw=aim&&longW?-.55:0;const twQ=Q(V(0,1,0),tw);const rot=v=>v.clone().applyQuaternion(twQ);
   const wk=o.walk>=0?Math.sin(o.walk*Math.PI*2):0,wl=o.walk>=0?1:0;
   // ноги: карго, наколенники, ботинки; при ходьбе — шаг
-  const hipR=V(-.095,.92,0),hipL=V(.095,.92,0);let ankR=aim&&longW?V(-.15,.1,-.1):V(-.11,.1,0),ankL=aim&&longW?V(.15,.1,.14):V(.11,.1,.02);
+  const hipR=V(-.095,HY,0),hipL=V(.095,HY,0);let ankR=aim&&longW?V(-.15,.1,-.1):V(-.11,.1,0),ankL=aim&&longW?V(.15,.1,.14):V(.11,.1,.02);
   if(wl){ankR=V(-.11,.1+Math.max(0,-wk)*.08,wk*.2);ankL=V(.11,.1+Math.max(0,wk)*.08,-wk*.2)}
-  for(const [h,a,s] of [[hipR,ankR,-1],[hipL,ankL,1]]){const k=ik(h,a,.44,.43,V(0,0,1));seg(root,h,k.e,fem?.078:.074,mp,.058);seg(root,k.e,a.clone().add(V(0,.06,0)),.058,mp,.05);
+  // v97: позы — ползком (колени в стороны по очереди), сидя (бёдра вперёд), присед (колени согнуты)
+  if(prone){const c1=wl?Math.max(0,wk):0,c2=wl?Math.max(0,-wk):0;ankR=V(-.13-.08*c1,.1+.3*c1,-.02);ankL=V(.13+.08*c2,.1+.3*c2,-.02)}
+  else if(sit){ankR=V(-.13,.1,.4);ankL=V(.13,.1,.38)}
+  else if(crouch){const z=wl?wk*.12:0;ankR=V(-.13,.1,.2+z);ankL=V(.14,.1,-.12-z)}
+  const legPole=s=>prone?V(s*1,0,0):sit?V(0,1,1):V(0,0,1);const nL0=root.children.length;
+  for(const [h,a,s] of [[hipR,ankR,-1],[hipL,ankL,1]]){const k=ik(h,a,.44,.43,legPole(s));seg(root,h,k.e,fem?.078:.074,mp,.058);seg(root,k.e,a.clone().add(V(0,.06,0)),.058,mp,.05);
     const pk=along(h,k.e,.55).add(V(s*.07,0,.01));box(root,pk,[.035,.11,.09],mpd,qDir(k.e.clone().sub(h)),.012);
     ball(root,k.e.clone().add(V(0,0,.05)),.05,M('#2e2f2a',.7,0,'skin'),[1,1.1,.6]);
     const bt=new T.Group();bt.position.set(a.x,a.y-.1,a.z);bt.rotation.y=aim&&longW&&!wl?(s<0?-.35:.15):0;root.add(bt);
     seg(bt,V(0,.06,-.03),V(0,.06,.12),.055,mb);seg(bt,V(0,.06,-.02),V(0,.16,-.01),.055,mb);box(bt,V(0,.012,.04),[.115,.026,.27],M(P.sole,.9,0,null),null,.008);
     for(let i=0;i<4;i++)box(bt,V(0,.09+i*.022,.04-i*.01),[.05,.006,.012],M('#1a1510',.8,0,null));ring(bt,V(0,.17,-.01),.056,.012,mpd,Q(V(1,0,0),Math.PI/2))}
+  for(let i=nL0;i<root.children.length;i++)root.children[i].userData.leg=1;
+  if(DY){const UP=new T.Group();UP.position.y=DY;root.add(UP);root=UP}
   // таз, ремень, подсумок, кобура
   lathe(root,[[0,.84],[.135,.85],[.16,.92],(fem?[.168,.96]:[.155,.98]),[.14,1.04],[0,1.05]],mp,.78);
   ring(root,V(0,1.02,0),.15,.018,M(P.belt,.55,0,'skin'),Q(V(1,0,0),Math.PI/2)).scale.set(1,.78,1);box(root,V(0,1.02,.12),[.05,.04,.015],M('#8a8478',.35,.7,'metal'));
@@ -8460,7 +8469,7 @@ function build(pose,o={}){const root=new T.Group(),P=PAL,fem=!!o.fem,aim=pose===
     const pk=new T.Group();pk.scale.setScalar(big);pk.position.set(0,1.27,-.17);tor.add(pk);box(pk,V(0,-.02,-.03),[.3,.42,.16],M(pc,.85),null,.04);box(pk,V(0,.12,-.06),[.29,.13,.13],M(P.packD,.85),null,.03);box(pk,V(0,-.13,-.12),[.24,.15,.06],M(P.packD,.85),null,.025);
     for(const s of [-1,1])box(pk,V(s*.17,-.07,-.03),[.06,.18,.11],M(P.packD,.85),null,.02);if(o.back!=='sack'){const rl=new T.Mesh(new T.CylinderGeometry(.055,.055,.34,16),M(P.roll,.9));rl.rotation.z=Math.PI/2;rl.position.set(0,.23,-.03);pk.add(rl)}}
   // голова
-  const hc=aim&&longW?V(-.04,1.63,.04):V(0,1.66+(wl?Math.abs(wk)*.01:0),0);const hq=aim&&longW?Q(V(0,1,0),-.3).multiply(Q(V(1,0,0),.18)):new T.Quaternion();
+  const hc=aim&&longW?V(-.04,1.63,.04):V(0,1.66+(wl?Math.abs(wk)*.01:0),0);const hq=prone?Q(V(1,0,0),-1.1):aim&&longW?Q(V(0,1,0),-.3).multiply(Q(V(1,0,0),.18)):new T.Quaternion();
   seg(root,V(0,1.48,0),hc.clone().add(V(0,-.06,-.01)),.048,ms);
   const hd=new T.Group();hd.position.copy(hc);hd.quaternion.copy(hq);root.add(hd);
   ball(hd,V(0,0,0),.112,ms,[.9,1.04,.98]);ball(hd,V(0,-.055,.03),.075,ms,[fem?.92:1.05,.72,.9]);
@@ -8483,9 +8492,14 @@ function build(pose,o={}){const root=new T.Group(),P=PAL,fem=!!o.fem,aim=pose===
     else{placeGun(gun,hangR.clone().add(V(0,0,.03)),V(0,-.45,1),V(-1,0,0));tR=wp(gun,gun.userData.grip);tL=hangL}}
   else if(gun&&meleeW){placeGun(gun,hangR.clone().add(V(0,.02,.04)),aim?V(0,.35,1):V(.05,-.25,1),V(-1,0,0));tR=wp(gun,gun.userData.grip);tL=hangL}
   else{tR=hangR;tL=hangL}
+  if(prone){const r1=wl?wk:0;poleR=V(-1,0,-.3);poleL=V(1,0,-.3);
+    if(gun&&longW){placeGun(gun,V(-.24,1.5,-.06),V(0,1,0),V(-1,0,0));tR=wp(gun,gun.userData.grip);tL=wp(gun,gun.userData.fore||gun.userData.grip)}
+    else{tR=V(-.2,1.9+.14*r1,-.03);tL=V(.2,1.9-.14*r1,-.03);if(gun){placeGun(gun,tR,V(0,1,0),V(-1,0,0));tR=wp(gun,gun.userData.grip)}}}
+  else if(sit&&!(gun&&longW)){tR=V(-.15,1.0,.32);tL=V(.15,1.0,.32);poleR=V(-1,-.3,0);poleL=V(1,-.3,0);if(gun){placeGun(gun,tR.clone().add(V(0,0,.03)),V(0,-.2,1),V(-1,0,0));tR=wp(gun,gun.userData.grip)}}
   for(const [sh,tg,pl,s] of [[shR,tR,poleR,-1],[shL,tL,poleL,1]]){const k=ik(sh,tg,.29,.27,pl);ball(root,sh,fem?.068:.078,mj);seg(root,sh,k.e,fem?.054:.06,mj,.052);seg(root,k.e,k.h,.052,mj,.044);
     ball(root,k.e,.056,mjd);hand(root,k.e,k.h,mg,s)}
   if(gun&&longW&&gun.userData.fore){const sl1=wp(gun,V(-.3,-.06,0)),sl2=wp(gun,V(.4,-.03,0)),slm=sl1.clone().lerp(sl2,.5).add(V(0,-.12,0));seg(root,sl1,slm,.006,mst);seg(root,slm,sl2,.006,mst)}
+  if(root!==R0){for(const c of [...root.children]){c.position.y+=DY;R0.add(c)}R0.remove(root);root=R0}R0.userData.hipY=HY;
   root.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true}});return root}let R=null;function renderer(w,h){if(!R){R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.25}R.setSize(w,h,false);return R}
 function shot(pose,yaw,w=300,h=380,o={}){const pitch=o.pitch||.95;const sc=new T.Scene();sc.add(new T.HemisphereLight('#e2e8ec','#3d3427',1.15));
   const sun=new T.DirectionalLight('#fff0d8',2.4);sun.position.set(2.2,4.5,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;Object.assign(sun.shadow.camera,{left:-2,right:2,top:2,bottom:-2});sc.add(sun);
@@ -8807,7 +8821,7 @@ function c3Opts(o){const lk=o.lk||{},eq=o.eq||{},raider=!!o.raider;let body;try{
 const c3Key=op=>[op.fem?1:0,op.skin,op.hair,op.hc,op.beard,op.jacket,op.pants,op.armor?op.vestC:0,op.glove,op.head,op.face,op.back,op.weapon].join('|');
 function c3Render(op,pose,yaw,walk){const T=THREE,ch=CH3D.build(pose,Object.assign({walk},op));ch.rotation.y=yaw;C3.sc.add(ch);C3.R.setClearColor(0,0);C3.R.render(C3.sc,C3.cam);C3.sc.remove(ch);
   const cv=document.createElement('canvas');cv.width=cv.height=C3.SZ;cv.getContext('2d').drawImage(C3.R.domElement,0,0);
-  ch.traverse(m=>{if(!m.isMesh)return;m.geometry.dispose();const mt=m.material;if(mt&&!mt.userData.keep){if(mt.map&&!mt.map.userData.keep)mt.map.dispose();mt.dispose()}});return cv}
+  ch.traverse(m=>{if(!m.isMesh)return;if(!m.geometry.userData.keep)m.geometry.dispose();const mt=m.material;if(mt&&!mt.userData.keep){if(mt.map&&!mt.map.userData.keep)mt.map.dispose();mt.dispose()}});return cv}
 function c3Get(op,pose,dir,nd,frame){const lk=c3Key(op),key=lk+'#'+pose+'#'+nd+'.'+dir+'#'+frame;let cv=C3.spr.get(key);
   if(cv){C3.spr.delete(key);C3.spr.set(key,cv);return cv}
   // снимок — не больше ~8 мс за кадр (на телефоне — 1 снимок раз в 3 кадра); пока нет — ближайший готовый того же персонажа
@@ -11920,13 +11934,12 @@ function cb96Ch(r,o){const T=THREE;let hd=null,tor=null;
   if(tor){tor.scale.x*=1.1;tor.scale.z*=1.12}
   if(hd){const H=CB96.head;hd.scale.set(H/RS[0],H/RS[1],H/RS[2]);hd.position.y+=.15;
     for(const m of hd.children)if(m.isMesh&&m.geometry.type==='SphereGeometry'){const R=m.geometry.parameters.radius;if(Math.abs(R-.019)<1e-4||Math.abs(R-.009)<1e-4){m.scale.multiplyScalar(1.35);m.position.z+=.004}}}
-  let sh=null;for(const m of r.children)if(m.isMesh&&m.geometry.type==='SphereGeometry'){const R=m.geometry.parameters.radius;if((Math.abs(R-.078)<1e-4||Math.abs(R-.068)<1e-4)&&m.position.y>1.3&&m.position.y<1.55&&(!sh||m.position.x>sh.position.x))sh=m}
+  let sh=null;for(const m of r.children)if(m.isMesh&&m.geometry.type==='SphereGeometry'){const R=m.geometry.parameters.radius;if((Math.abs(R-.078)<1e-4||Math.abs(R-.068)<1e-4)&&m.position.y-((r.userData.hipY||.92)-.92)>1.3&&m.position.y-((r.userData.hipY||.92)-.92)<1.55&&(!sh||m.position.x>sh.position.x))sh=m}
   if(sh){const out=new T.Vector3(sh.position.x,0,sh.position.z).normalize();if(!CB96.pm){CB96.pm=new T.MeshStandardMaterial({map:cb96Patch(),roughness:.8});CB96.pm.userData.keep=1}
     const pm=new T.Mesh(new T.CircleGeometry(.036,20),CB96.pm);pm.position.copy(sh.position).addScaledVector(out,.084).add(new T.Vector3(0,-.05,0));pm.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),out);r.add(pm)}
   // короткие ноги: бёдра и голени сжимаются, ботинки остаются крупными, всё выше опускается
-  const L=.92,k=CB96.leg,dy=L*(1-k);for(const c of r.children){const lat=c.isMesh&&c.geometry.type==='LatheGeometry';
-    if(c===tor||c===hd||lat||(c.isGroup&&c.position.y>=.3)||(c.isMesh&&c.position.y>=.9))c.position.y-=dy;else if(c.isMesh){c.position.y*=k;c.scale.y*=k}}}
-{const _mk=window.CH3D_MK;window.CH3D_MK=function(){_mk();const _b=CH3D.build;CH3D.build=function(pose,o){const r=_b(pose,o);try{if(CB96.on)cb96Ch(r,o||{})}catch(e){console.warn('cb96',e)}return r}}}
+  const HY=r.userData.hipY||.92,k=CB96.leg,dy=(HY-.1)*(1-k);for(const c of r.children){if(c.userData.leg){c.position.y=HY+(c.position.y-HY)*k;c.position.z*=k;if(!c.isGroup)c.scale.y*=k}c.position.y-=dy}}
+{const _mk=window.CH3D_MK;window.CH3D_MK=function(){_mk();const _b=CH3D.build;CH3D.build=function(pose,o){const r=_b(pose,o);try{if(CB96.on)cb96Ch(r,o||{})}catch(e){console.warn('cb96',e)}if(pose==='prone'){const W=new THREE.Group();r.rotation.x=Math.PI/2;r.position.set(0,.19,-.9);W.add(r);return W}return r}}}
 // снимок спрайта → сиреневое свечение по краю + тёмный контур (один раз, дальше берётся из памяти)
 function cb96Ink(cv){const S=cv.width,o=document.createElement('canvas');o.width=o.height=S;const x=o.getContext('2d');
   const sil=CB96.sil||(CB96.sil=document.createElement('canvas'));sil.width=sil.height=S;const sx=sil.getContext('2d');
@@ -11944,6 +11957,95 @@ function cb96Ink(cv){const S=cv.width,o=document.createElement('canvas');o.width
 CB96.spr=true;const CB96V=[Math.PI/2,Math.PI,0,-Math.PI/2];
 function cb96Draw(c,x,y,o){if(!CB96.spr||!o||c!==ctx||typeof C3==='undefined'||C3.st!==2)return false;if(o.skinCol||o.bare||o.claws||o.tent||o.noC3||o.glow)return false;
   try{const a=typeof o.aim==='number'?o.aim:CB96V[o.view|0]??Math.PI/2;return c3Draw(c,x,y,a===o.aim?o:Object.assign({},o,{aim:a}))}catch(e){return false}}
+
+// ================= v97: СНАРЯЖЕНИЕ НА МОДЕЛЯХ + СКОРОСТЬ =================
+// 1) Каждая вещь видна на персонаже: у кого нет своей 3D-модели — берётся похожая.
+// 2) Детали моделей, оружие и шапки строятся один раз и берутся из памяти; шейдеры компилируются заранее;
+//    спрайты персонажей дорисовываются в паузах между кадрами, а не во время игры.
+const V97={W:{pust_pkm:'pkm',pust_snp:'svd',pust_ak:'ak',pust_mach:'machete',wharp:'selfmade',wpick:'axe',wsvt:'mosin',waug:'val',wmg:'pkm'},
+  H:{pust_beret:'beret',hide_h:'ushanka',tin_h:'helmet',ozk_h:'s4h',seva_h:'mil_helm',exo_h:'s6h',k10h:'mil_helm'},
+  F:{pust_scarf:'leafscarf',s3f:'leafscarf',s6f:'ren_mask',hide_f:'balaclava',tin_f:'ren_mask',mod_f:'goggles',seva_f:'respirator',exo_f:'mil_gas',k1f:'leafscarf',k2f:'respirator',k4f:'gasmask',k9f:'gasmask',k5f:'goggles',wscarf:'leafscarf'},
+  // лицо в простом 3D-виде: какой из 4 видов маски рисовать
+  F3:{gasmask:'gasmask',mil_gas:'gasmask',wmask:'gasmask',k4f:'gasmask',k9f:'gasmask',exo_f:'gasmask',s6f:'gasmask',ren_mask:'balaclava',tin_f:'balaclava',hide_f:'balaclava',balaclava:'balaclava',respirator:'respirator',k2f:'respirator',seva_f:'respirator',goggles:'goggles',mod_f:'goggles',k5f:'goggles',pust_scarf:'balaclava',s3f:'balaclava',k1f:'balaclava',wscarf:'balaclava',leafscarf:'balaclava'},
+  // перчатки: цвет на спрайтах и ближайший из 4 видов в простом 3D
+  G:{s2g:'#3a3328',s3g:'#4a5032',s6g:'#4a525c',hide_g:'#6a5038',tin_g:'#8a8478',seva_g:'#9a8a3a',exo_g:'#2e3134',ren_gloves:'#1a1816',mil_gloves:'#2e3424',k1g:'#4a3d2e',k4g:'#a8862a',k5g:'#25261f',k9g:'#4a5a36',k10g:'#3a4048',wgloves:'#2c3478'},
+  G3:{s2g:'tgloves',s3g:'tgloves',s6g:'tgloves',hide_g:'mitts',tin_g:'tgloves',seva_g:'rgloves',exo_g:'tgloves',ren_gloves:'tgloves',mil_gloves:'tgloves',k1g:'mitts',k4g:'rgloves',k5g:'tgloves',k9g:'rgloves',k10g:'tgloves'}};
+Object.assign(C3GLOVE,V97.G);C3ARMOR.pust_vest='#5a5040';
+const v97m=(id,tb)=>id?(tb[id]||id):id;
+{const _o=c3Opts;c3Opts=function(o){if(o){const eq=o.eq||{};const w=v97m(o.weapon,V97.W);
+  if(w!==o.weapon||V97.H[eq.head]||V97.F[eq.face])o=Object.assign({},o,{weapon:w,eq:Object.assign({},eq,{head:v97m(eq.head,V97.H),face:v97m(eq.face,V97.F)})})}return _o(o)}}
+{const _bh=buildHuman;buildHuman=function(o){try{if(o&&o.eq){const eq=o.eq,f=eq.face&&V97.F3[eq.face],h=V97.H[eq.head],g=V97.G3[eq.hands];
+  if(f&&f!==eq.face||h||g)o=Object.assign({},o,{eq:Object.assign({},eq,{face:f||eq.face,head:h||eq.head,hands:g||eq.hands})})}}catch(e){}return _bh(o)}}
+// оружие и надетые вещи для спрайтов: модель строится один раз, дальше — лёгкая копия
+function v97Memo(){if(!window.IT3D||IT3D._m97)return;IT3D._m97=1;for(const tb of [IT3D.W,IT3D.I])for(const id of Object.keys(tb)){const mk=tb[id];let tpl=null;
+  tb[id]=function(){if(!tpl){tpl=mk();tpl.traverse(m=>{if(m.isMesh){m.geometry.userData.keep=1;const mt=m.material;if(mt&&!Array.isArray(mt)){mt.userData.keep=1;if(mt.map)mt.map.userData.keep=1}}})}const c=tpl.clone();c.userData=tpl.userData;return c}}}
+// шейдеры: компилируем заранее на образце персонажа
+function v97Warm(){try{const op=c3Opts({lk:{g:'m',hair:'short'},eq:{body:'vest',head:'helmet',face:'gasmask',back:'backpack',hands:'tgloves'},weapon:'ak'});
+  const ch=CH3D.build('carry',Object.assign({walk:-1},op));C3.sc.add(ch);if(C3.R.compile)C3.R.compile(C3.sc,C3.cam);C3.R.render(C3.sc,C3.cam);C3.sc.remove(ch)}catch(e){}}
+{const _s=c3Setup;c3Setup=function(){_s();v97Memo();C3.cap=coarse()?360:1100;v97Warm()}}
+// какие персонажи сейчас на экране → в паузах дорисовываем им все 8 сторон (и шаги, если ходят)
+const V97Q=new Map();
+{const _g=c3Get;c3Get=function(op,pose,dir,nd,frame){const k=c3Key(op)+'#'+pose+'#'+nd;let q=V97Q.get(k);if(!q){q={op,pose,nd,mv:false};V97Q.set(k,q)}q.t=now;if(frame>=0)q.mv=true;return _g(op,pose,dir,nd,frame)}}
+function v97Fill(dl){const t0=performance.now();const left=()=>dl&&dl.timeRemaining?dl.timeRemaining()>3:performance.now()-t0<6;
+  for(const [k,q] of V97Q){if(now-q.t>4000){V97Q.delete(k);continue}const lk=c3Key(q.op);const fr=q.mv?[-1,0,1,2,3]:[-1];
+    for(const f of fr)for(let d=0;d<q.nd;d++){const key=lk+'#'+q.pose+'#'+q.nd+'.'+d+'#'+f;if(C3.spr.has(key))continue;if(!left())return;if(C3.spr.size>=C3.cap-20)return;
+      try{const cv=c3Render(q.op,q.pose,Math.PI/2-d/q.nd*Math.PI*2,f<0?-1:f/4);C3.spr.set(key,cv);C3.last.set(lk+'#'+q.pose,cv);C3.last.set(lk,cv)}catch(e){return}}}}
+(function v97Loop(){
+  if(window.requestIdleCallback)requestIdleCallback(dl=>{if(typeof C3!=='undefined'&&C3.st===2&&V97Q.size)v97Fill(dl);v97Loop()},{timeout:300});else setTimeout(()=>{if(typeof C3!=='undefined'&&C3.st===2&&V97Q.size)v97Fill(null);v97Loop()},120)})();
+// новый снимок во время кадра — не дольше ~4 мс (остальное доделает фон)
+{const _g2=c3Get;c3Get=function(op,pose,dir,nd,frame){if(now===C3.fn&&performance.now()-C3.t0>4&&C3.fr>0){const lk=c3Key(op);const key=lk+'#'+pose+'#'+nd+'.'+dir+'#'+frame;const cv=C3.spr.get(key);if(cv)return cv;return C3.last.get(lk+'#'+pose)||C3.last.get(lk)||null}return _g2(op,pose,dir,nd,frame)}}
+// позы на спрайтах: лёжа/ползком, сидя, присед — рисуются 3D-моделью (а не поворотом плоской фигуры)
+function v97Pose(c,x,y,o,st,mv){const op=c3Opts(o);const aiming=!!((o.flashT&&now-o.flashT<2200)||(o.swing>0)||(o.lk&&S&&o.lk===S.lk&&typeof firing!=='undefined'&&firing&&op.weapon));
+  const pose=st==='crouch'?(aiming&&op.weapon?'caim':'crouch'):st,nd=pose==='caim'?16:8,a=typeof o.aim==='number'?o.aim:Math.PI/2,dir=((Math.round(a/(Math.PI*2)*nd)%nd)+nd)%nd;
+  const frame=mv&&st!=='sit'?Math.floor((((o.phase||0)/(Math.PI*2))%1+1)%1*4):-1;const cv=c3Get(op,pose,dir,nd,frame);if(!cv)return false;
+  const fy=y+C3.FEET,rx=st==='prone'?15:11,sg=c.createRadialGradient(x,fy,.5,x,fy,rx);sg.addColorStop(0,'rgba(0,0,0,.45)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;ellp(c,x,fy,rx,st==='prone'?6:3.8);c.fill();
+  const k=C3.W/C3.SZ;c.drawImage(cv,x-C3.ax*k,fy-C3.ay*k,C3.W,C3.W);
+  if(o.flashT&&now-o.flashT<60&&op.weapon){const mx=x+Math.cos(a)*20,my=y-(st==='prone'?2:6)+Math.sin(a)*12;c.fillStyle='rgba(255,220,120,.9)';circ(c,mx,my,3.4);c.fillStyle='rgba(255,255,230,.95)';circ(c,mx,my,1.8)}
+  if(o.flash){c.fillStyle='rgba(255,255,255,.3)';ellp(c,x,y+4,12,10);c.fill()}
+  if(o.reload){c.strokeStyle='rgba(242,182,92,.9)';c.lineWidth=1.5;c.beginPath();c.arc(x,y-24,3.5,-Math.PI/2,-Math.PI/2+Math.PI*2*o.reload);c.stroke()}return true}
+{const _dh=drawHuman;drawHuman=function(c,x,y,o){try{if(CB96.spr&&o&&c===ctx&&typeof C3!=='undefined'&&C3.st===2&&!(o.skinCol||o.bare||o.claws||o.tent||o.noC3||o.glow)){
+  const me=S&&o.eq===S.eq&&o.weapon!==undefined&&o.lk===S.lk;let st=null,mv=!!o.moving;
+  if(me){if(!(P.rollT>now))st=P.prone?'prone':P.crouch?'crouch':P.sit?'sit':null;mv=!!P.moving}else if(!o.rl)st=o.pn?'prone':o.ch?'crouch':o.sit?'sit':null;
+  if(st){if(typeof MED!=='undefined')MED.m=c.getTransform();if(v97Pose(c,x,y,o,st,mv))return}}}catch(e){}return _dh(c,x,y,o)}}// полный 3D-вид: лёжа (ползком), сидя, присед — для своего персонажа
+{const _ah=animHuman;animHuman=function(m,st,dt){if(st&&'swing' in st&&typeof P!=='undefined'){st.prone=!!P.prone&&!(P.rollT>now);st.crouch=!!P.crouch&&!P.prone;st.sit=!!P.sit}
+  const r=_ah(m,st,dt);try{if(!m||m.kind!=='h'||!m.body)return r;const B=m.body,H0=m.hipY||.95,t=now/1000;
+    if(st&&(st.prone||st.sit||st.crouch)){m._p97=1;const mv=st.moving?1:0;
+      if(st.prone){const c=Math.sin((st.phase||t*3)),c1=Math.max(0,c)*mv,c2=Math.max(0,-c)*mv;B.rotation.x=Math.PI/2;B.position.set(0,.1,-.45);
+        m.hips.position.y=H0;m.hips.rotation.set(0,0,0);m.torso.rotation.set(0,0,Math.sin(t*7)*.05*mv);
+        for(const [lg,s,k] of [[m.legR,1,c1],[m.legL,-1,c2]]){lg.pv.rotation.set(0,0,s*(.12+.5*k));lg.kn.rotation.set(0,0,-s*(1.1*k))}
+        for(const [a,s,k] of [[m.armR,1,c],[m.armL,-1,-c]]){a.pv.rotation.set(-2.7+.35*k*mv,0,s*.25);a.el.rotation.set(-.45,0,0)}
+        m.head.rotation.set(-1.05,0,0)}
+      else if(st.sit){B.rotation.x=0;B.position.set(0,0,0);m.hips.position.y=H0*.56;m.hips.rotation.set(0,0,0);m.torso.rotation.set(.05,0,0);
+        for(const lg of [m.legR,m.legL]){lg.pv.rotation.set(-1.5,0,0);lg.kn.rotation.set(1.45,0,0)}
+        for(const [a,s] of [[m.armR,1],[m.armL,-1]]){a.pv.rotation.set(-.55,0,s*.12);a.el.rotation.set(-.7,0,0)}}
+      else{B.rotation.x=0;B.position.set(0,0,0);m.hips.position.y=H0*.72;const sw=Math.sin(st.phase||0)*.25*mv;
+        m.legR.pv.rotation.set(-1.0+sw,0,0);m.legR.kn.rotation.set(1.5,0,0);m.legL.pv.rotation.set(-.55-sw,0,0);m.legL.kn.rotation.set(1.2,0,0);m.torso.rotation.x=.28}}
+    else if(m._p97){m._p97=0;B.rotation.x=0;B.position.set(0,0,0);for(const lg of [m.legR,m.legL]){lg.pv.rotation.z=0;lg.kn.rotation.z=0}}}catch(e){}return r}}
+// полный 3D-вид: мелкие детали одной фигуры склеиваются в несколько мешей (меньше вызовов отрисовки)
+const V97M=new Set();
+function v97Merge(m){const keep=new Set();if(m.gun)m.gun.traverse(x=>keep.add(x));const groups=[];m.root.traverse(g=>{if(!g.isMesh&&!keep.has(g))groups.push(g)});
+  const v=new THREE.Vector3(),n=new THREE.Vector3(),nm=new THREE.Matrix3();
+  for(const g of groups){const buck=new Map();g.children.forEach((c,i)=>{if(i===0||!c.isMesh||c.children.length||keep.has(c)||!c.visible||Array.isArray(c.material)||!c.geometry.attributes.normal||c.scale.x*c.scale.y*c.scale.z<0)return;
+      const k=c.material.uuid+'|'+(c.castShadow?1:0);let b=buck.get(k);if(!b)buck.set(k,b=[]);b.push(c)});
+    for(const list of buck.values()){if(list.length<2)continue;let nv=0,ni=0;for(const c of list){const p=c.geometry.attributes.position;nv+=p.count;ni+=c.geometry.index?c.geometry.index.count:p.count}
+      const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let vo=0,io=0;
+      for(const c of list){c.updateMatrix();nm.getNormalMatrix(c.matrix);const G=c.geometry,p=G.attributes.position,q=G.attributes.normal;
+        for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(c.matrix);const j=(vo+i)*3;pos[j]=v.x;pos[j+1]=v.y;pos[j+2]=v.z;n.fromBufferAttribute(q,i).applyMatrix3(nm).normalize();nor[j]=n.x;nor[j+1]=n.y;nor[j+2]=n.z}
+        if(G.index){const I=G.index;for(let i=0;i<I.count;i++)idx[io++]=I.getX(i)+vo}else for(let i=0;i<p.count;i++)idx[io++]=vo+i;vo+=p.count}
+      const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(pos,3));bg.setAttribute('normal',new THREE.BufferAttribute(nor,3));bg.setIndex(new THREE.BufferAttribute(idx,1));bg.computeBoundingSphere();
+      const mm=new THREE.Mesh(bg,list[0].material);mm.castShadow=list[0].castShadow;mm.receiveShadow=list[0].receiveShadow;for(const c of list)g.remove(c);g.add(mm);V97M.add(mm)}}}
+{const _bh=buildHuman;buildHuman=function(o){const m=_bh(o);try{if(m&&m.root)v97Merge(m)}catch(e){console.warn('v97Merge',e)}return m}}
+// склеенные меши убранных фигур освобождают память видеокарты
+setInterval(()=>{try{if(typeof SC==='undefined'||!SC)return;for(const mm of V97M){let o=mm;while(o.parent)o=o.parent;if(o!==SC){mm.geometry.dispose();V97M.delete(mm)}}}catch(e){}},15000);
+// шейдеры 3D-вида компилируются заранее: при входе в 3D и когда появились новые фигуры (не чаще раза в 2 с)
+const V97C={n:-1,t:0,map:null};
+if(typeof sync3==='function'){const _s3=sync3;sync3=function(dt,t){const r=_s3.apply(this,arguments);try{if(typeof R3!=='undefined'&&R3&&R3.compile&&SC&&CAM){const n=V3.ents?V3.ents.size:0,mp=typeof M!=='undefined'&&M?M.id:null;
+  if((n!==V97C.n||mp!==V97C.map)&&performance.now()-V97C.t>2000){V97C.n=n;V97C.map=mp;V97C.t=performance.now();R3.compile(SC,CAM)}}}catch(e){}return r}}
+// только 2D-вид сверху: 3D-вид отключён (по просьбе), кнопка смены вида убрана
+V3.want=false;try{localStorage.setItem('osadok_view','2d')}catch(e){}
+{const _sv=setView;setView=function(){return _sv(false)}}
+cycleView=function(){};
+{const vb=document.getElementById('viewBtn');if(vb)vb.remove()}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
