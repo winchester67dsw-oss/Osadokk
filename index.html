@@ -11265,10 +11265,11 @@ function nyGlow(c,tm){if(!nyHub())return;c.save();c.globalCompositeOperation='li
 const NY3={groups:[],t:0};
 {const _b=build3DMap;build3DMap=function(m){try{nyPrep(m)}catch(e){}_b.apply(this,arguments);NY3.groups=[];if(!WIN.on||!m||m.id!=='hub'||m.interior||typeof WORLD==='undefined')return;try{
   const pole=mat3('#24262c');for(const [x,y] of NY.lamps){const p=mesh3(gCyl(.035,.05,1.95,6),pole);p.position.set(x,.97,y);WORLD.add(p);const arm=mesh3(gBox(.04,.04,.3),pole);arm.position.set(x,1.95,y);WORLD.add(arm);const bow=mesh3(gBox(.16,.1,.05),mat3('#c8282a'));bow.position.set(x,1.3,y+.05);WORLD.add(bow)}
-  const gs=NY.cols.map(col=>{const g=new THREE.Group();const mt=bas3(col);g.userData.mt=mt;WORLD.add(g);return g});NY3.groups=gs;const geo=gSph(.05,6);
+  const gs=NY.cols.map(col=>{const g=new THREE.Group();const mt=bas3(col);g.userData.mt=mt;WORLD.add(g);return g});NY3.groups=gs;const geo=gSph(.05,6);const NYB=gs.map(()=>[]);
   for(const b of (NY.blds||[])){let h=2.4;try{const hv=B3.hgt[b.y0*m.w+b.x0];if(hv)h=hv}catch(e){}
-    for(const [z,dz] of [[b.y1,.03],[b.y0,-.03]])for(let x=b.x0,k=0;x<b.x1;x+=.33,k++){const f=((x-b.x0)%1);const s=mesh3(geo,gs[k%5].userData.mt,false);s.position.set(x+.16,h-.1-Math.sin(Math.PI*f)*.14,z+dz);gs[k%5].add(s)}
-    for(const [xx,dx] of [[b.x0,-.03],[b.x1,.03]])for(let z=b.y0,k=0;z<b.y1;z+=.33,k++){const f=((z-b.y0)%1);const s=mesh3(geo,gs[(k+2)%5].userData.mt,false);s.position.set(xx+dx,h-.1-Math.sin(Math.PI*f)*.14,z+.16);gs[(k+2)%5].add(s)}}
+    for(const [z,dz] of [[b.y1,.03],[b.y0,-.03]])for(let x=b.x0,k=0;x<b.x1;x+=.33,k++){const f=((x-b.x0)%1);NYB[k%5].push(x+.16,h-.1-Math.sin(Math.PI*f)*.14,z+dz)}
+    for(const [xx,dx] of [[b.x0,-.03],[b.x1,.03]])for(let z=b.y0,k=0;z<b.y1;z+=.33,k++){const f=((z-b.y0)%1);NYB[(k+2)%5].push(xx+dx,h-.1-Math.sin(Math.PI*f)*.14,z+.16)}}
+  gs.forEach((g,i)=>{if(NYB[i].length){try{g.add(mesh3(mergeAt(new THREE.IcosahedronGeometry(.055,0),NYB[i]),g.userData.mt,false))}catch(e){for(let j=0;j<NYB[i].length;j+=3){const s=mesh3(geo,g.userData.mt,false);s.position.set(NYB[i][j],NYB[i][j+1],NYB[i][j+2]);g.add(s)}}}});
   const wh=mat3('#eef3f8'),blk=mat3('#151515'),car=bas3('#ff7a1a'),red=mat3('#c8282a');
   for(const [x,y] of NY.snow){const g=new THREE.Group();g.position.set(x,0,y);for(const [yy,r] of [[.28,.3],[.72,.22],[1.04,.16]]){const s=mesh3(gSph(r,12),wh);s.position.y=yy;g.add(s)}const hat=mesh3(gCyl(.11,.11,.2,10),blk);hat.position.y=1.26;g.add(hat);const br=mesh3(gCyl(.17,.17,.02,10),blk);br.position.y=1.17;g.add(br);
     const n=new THREE.Mesh(new THREE.ConeGeometry(.035,.2,6),car);n.rotation.x=Math.PI/2;n.position.set(0,1.04,.24);g.add(n);const sc=mesh3(gCyl(.2,.2,.06,12),red);sc.position.y=.88;g.add(sc);g.rotation.y=Math.random()*.8-.4;WORLD.add(g)}
@@ -11535,6 +11536,71 @@ for(const f of ['mil','ren'])FB_NM[f].forEach((nm,k)=>{const i=BOTS.length,R=rng
   const img=w.querySelector('img');v.onloadeddata=()=>{if(img)img.style.display='none';w.classList.add('hasLogo');v.play().catch(()=>{})};v.onerror=()=>v.remove();w.prepend(v)}catch(e){}};
   const st=document.createElement('style');st.textContent='#title .emw video.osdLogo{display:block;width:min(46vw,250px);height:auto;margin:0 auto;mix-blend-mode:screen;filter:contrast(1.12) brightness(.96);-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}#title .emw.hasLogo{background:none!important;box-shadow:none!important;border:0!important}#title .emw.hasLogo>svg{display:none}#title .hero:has(.emw.hasLogo) h1.srh{display:none}';document.head.append(st);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();setTimeout(put,1500)}
+// ================= v86: КОНТУР МАШИН, FPS В КОЛОКОЛЕ, КД МУТАНТОВ И ПОРУЧЕНИЙ, БЕЗОПАСНЫЕ ЗОНЫ У ЖИТЕЛЕЙ, ЗИМНИЕ МИНИ-СЮЖЕТЫ =================
+// ---------- машины под снегом: рисуем поверх снега, с тёмным контуром и снежной шапкой ----------
+function carSnow(c,px,py,x,y){const vert=tAt(x,y-1)==='='&&tAt(x,y+1)==='='&&!(tAt(x-1,y)==='='&&tAt(x+1,y)==='=');c.save();c.translate(px+16,py+16);if(vert)c.rotate(Math.PI/2);
+  c.strokeStyle='rgba(12,14,20,.95)';c.lineWidth=2.4;rrp(c,-15,-10,30,20,5);c.stroke();
+  c.fillStyle='rgba(244,248,252,.92)';rrp(c,-6,-8,12,16,3);c.fill();c.fillStyle='rgba(236,242,248,.8)';rrp(c,-14,-8.5,6,17,3);c.fill();
+  c.strokeStyle='rgba(12,14,20,.6)';c.lineWidth=.9;rrp(c,-6,-8,12,16,3);c.stroke();c.restore()}
+{const _st=snowTile;snowTile=function(c,m,px,py,x,y){_st.apply(this,arguments);try{if(m.g[y][x]==='c'){const mid=m.id;const h=hash2(x+(mid==='ruins'?500:mid==='swamp'?900:mid==='chem'?1300:0),y);drawCar(c,px,py,x,y,h);carSnow(c,px,py,x,y)}}catch(e){}}}
+// ---------- склейка одинаковых шариков (гирлянды) в один объект: сотни вызовов отрисовки -> один ----------
+function mergeAt(geo,pts){const g0=geo.index?geo.toNonIndexed():geo;const P0=g0.attributes.position.array,N0=g0.attributes.normal?g0.attributes.normal.array:null;const n=pts.length/3,L=P0.length;
+  const pa=new Float32Array(L*n),na=N0?new Float32Array(L*n):null;for(let i=0;i<n;i++){const ox=pts[i*3],oy=pts[i*3+1],oz=pts[i*3+2],b=i*L;for(let j=0;j<L;j+=3){pa[b+j]=P0[j]+ox;pa[b+j+1]=P0[j+1]+oy;pa[b+j+2]=P0[j+2]+oz}if(na)na.set(N0,b)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pa,3));if(na)g.setAttribute('normal',new THREE.BufferAttribute(na,3));g.computeBoundingSphere();g.computeBoundingBox();return g}
+// ---------- боты дальше 16 клеток не рисуются; в Колоколе не больше 3 одиночек и 3 патрульных (меньше фигур — выше FPS) ----------
+{const _bh=botsHere;botsHere=function(){let l=_bh();if(!M||!P)return l;if(!M.interior)l=l.filter(b=>Math.abs(b.x-P.x)<17&&Math.abs(b.y-P.y)<13);if(M.id==='hub'&&l.length>6)l=l.filter(b=>!b.fac).slice(0,3).concat(l.filter(b=>b.fac).slice(0,3));return l}}
+// ---------- безопасные зоны у жителей: рядом с торговцами и теми, кто даёт задания, никто не нападает ----------
+const NSAFE_R=6;let NSC={m:null,l:[]};
+function npcSafeList(){if(NSC.m!==M){NSC.m=M;NSC.l=M&&!M.interior&&!M.arena&&MAPS[M.id]?NPCS.filter(n=>n.map===M.id&&!n.dog&&!n.bot&&!/^(ds_|rr_|nr_)/.test(n.id)).map(n=>[n.x+.5,n.y+.5]):[]}return NSC.l}
+function npcNear(x,y,r){for(const p of npcSafeList())if(Math.abs(p[0]-x)<r&&Math.abs(p[1]-y)<r&&Math.hypot(p[0]-x,p[1]-y)<r)return true;return false}
+{const _is=inSafe;inSafe=function(x,y){return _is(x,y)||npcNear(x,y,NSAFE_R)}}
+{const _ff=farFromPlayers;farFromPlayers=function(x,y,d){return _ff(x,y,d)&&!npcNear(x+.5,y+.5,NSAFE_R+3)}}
+{let was=false,note=0;setInterval(()=>{try{if(!S||!M||M.safe||M.interior)return void(was=false);const i=npcNear(P.x,P.y,NSAFE_R);if(i&&!was&&Date.now()>note){note=Date.now()+60000;log('🛡 Безопасная зона: рядом жители. Здесь не нападают ни мутанты, ни бандиты, ни игроки.','good')}was=i}catch(e){}},600)}
+// ---------- мутанты: после убийства новые появляются не раньше чем через 30 минут ----------
+const MOB_CD=30*60e3;
+{const _wk=worldKill;worldKill=function(e,a){const was=e.dying;_wk.apply(this,arguments);try{if(!was&&!e.summoned&&e.deadT&&M){e.deadT=Math.max(e.deadT,now+MOB_CD);
+  if(!e.lair&&S){const k=S.mobKill=S.mobKill||{};const l=k[M.id]=(k[M.id]||[]).filter(t=>t>Date.now()-MOB_CD);l.push(Date.now());if(l.length>80)l.shift()}}}catch(x){}}}
+{const _pp=populate;populate=function(m,r){_pp(m,r);try{r.enemies=r.enemies.filter(e=>e.summoned||e.lair||!npcNear(e.hx!=null?e.hx:e.x,e.hy!=null?e.hy:e.y,NSAFE_R+1));
+  if(!S||!S.mobKill||!m.mob)return;const l=(S.mobKill[m.id]||[]).filter(t=>t>Date.now()-MOB_CD);if(!l.length)return;const live=r.enemies.filter(e=>!e.summoned&&!e.lair&&e.alive);
+  for(const t of l){const e=live.pop();if(!e)break;e.alive=false;e.hp=0;e.deadT=now+(t+MOB_CD-Date.now())}}catch(x){}}}
+// ---------- ушёл с локации — мутанты, что гнались, возвращаются к своим местам, а не толпятся у перехода ----------
+{const _em=enterMap;enterMap=function(id,x,y){const old=M&&M.id;const r=_em.apply(this,arguments);try{if(old&&old!==id&&RT[old]){let others=false;try{others=mapPlayers(old).some(p=>!p.me)}catch(e){}
+  if(!others)for(const e of RT[old].enemies){if(!e.alive||e.dying||e.summoned||e.hx==null)continue;if(e.seen||e.tg||Math.hypot(e.x-e.hx,e.y-e.hy)>3){e.x=e.hx;e.y=e.hy;e.seen=false;e.tg='';e.leap=null;e.detour=null;e.kx=e.ky=0;e.moving=false}}}}catch(x){}return r}}
+// ---------- поручения: после сдачи у того же жителя новые — через 15 минут ----------
+const RQ_CD=15*60e3;
+{const _ro=rqOffers;rqOffers=function(g){const rq=rqInit();const cd=rq.cd&&rq.cd[g];if(cd&&cd>Date.now())return [];return _ro.apply(this,arguments)}}
+{const _rt=rqTurnIn;rqTurnIn=function(q){const r=_rt.apply(this,arguments);try{const rq=rqInit();rq.cd=rq.cd||{};rq.cd[q.giver]=Date.now()+RQ_CD;if(rq.off[q.giver])rq.off[q.giver].list=[]}catch(e){}return r}}
+{const _rop=rqOptions;rqOptions=function(g,opts,back){_rop.apply(this,arguments);try{const rq=rqInit();const cd=rq.cd&&rq.cd[g];if(cd&&cd>Date.now())opts.append(el('div','muted small','⏳ Новые поручения здесь будут через '+fmtHM(cd-Date.now())+'.'))}catch(e){}}}
+// ---------- четыре зимних мини-сюжета (проходятся один раз) ----------
+const WQ={
+  wi_a1:{giver:'ippolit',lvl:3,t:'Колокол в метель',d:'Сын мой, в метель над городом слышен звон. Колокольня на юге Мёртвого города давно пуста. Сходи, посмотри, кто там звонит. Место отмечено на карте.',goal:{flag:'wiBell'},rew:{caps:3000,xp:500,items:{mandarin:2}}},
+  wi_a2:{giver:'ippolit',pre:'wi_a1',lvl:3,t:'Гнёзда метельниц',d:'Значит, это метельницы бьют крыльями о колокол. Они свили там гнёзда и кидаются на прихожан. Изгони шестерых.',goal:{kill:'wowl',n:6},rew:{caps:5000,xp:900,items:{wgift:1}}},
+  wi_a3:{giver:'ippolit',pre:'wi_a2',lvl:4,t:'Тёплый звон',d:'Колокол на морозе треснет. Принеси четыре пера метельницы — обмотаю язык, и звон будет мягким, как до Катастрофы.',goal:{bring:'w_feather',n:4},rew:{caps:8000,xp:1500,items:{wbox:1}}},
+  wi_b1:{giver:'olya',lvl:7,t:'Зимний госпиталь',d:'Морозы пришли, а бинтов нет. Обморожения лечить нечем. Принеси пять бинтов.',goal:{bring:'bandage',n:5},rew:{caps:4000,xp:800}},
+  wi_b2:{giver:'olya',pre:'wi_b1',lvl:7,t:'Замёрзший сталкер',d:'По рации передали: у западной окраины Города замерзает сталкер. Дойди до него, дай знать, что помощь идёт. Место отмечено на карте.',goal:{flag:'wiFrozen'},rew:{caps:6000,xp:1200,items:{medkit:1}}},
+  wi_b3:{giver:'olya',pre:'wi_b2',lvl:8,t:'Отморозки',d:'Сталкер сказал, его загнали в снег отморозки. Они бродят по Городу и нападают на раненых. Убей пятерых.',goal:{kill:'wzomb',n:5},rew:{caps:10000,xp:2000,items:{wgift:1,medkit:2}}},
+  wi_c1:{giver:'vet',lvl:2,t:'Пропал Бублик',d:'Мой пёс Бублик убежал в метель! Последний раз его видели у болота. Поищи следы на западе Гнилого болота. Место отмечено на карте.',goal:{flag:'wiPup1'},rew:{caps:3000,xp:500}},
+  wi_c2:{giver:'vet',pre:'wi_c1',lvl:3,t:'Волки на следу',d:'Следы и волчьи рядом… Ледяные волки идут за ним! Перебей четырёх, пока они его не нагнали.',goal:{kill:'wwolf',n:4},rew:{caps:5000,xp:900,items:{wgift:1}}},
+  wi_c3:{giver:'vet',pre:'wi_c2',lvl:4,t:'Бублик, домой!',d:'Охотники видели собаку в развалинах на западе Мёртвого города. Найди Бублика и скажи ему, что я жду. Место отмечено на карте.',goal:{flag:'wiPup2'},rew:{caps:8000,xp:1500,items:{wbox:1}}},
+  wi_d1:{giver:'zoya',lvl:5,t:'Последний караван',d:'Внучек мой шёл с караваном из Города, да метель их накрыла. Найди их грузовик на востоке Города. Место отмечено на карте.',goal:{flag:'wiTruck'},rew:{caps:4000,xp:800}},
+  wi_d2:{giver:'zoya',pre:'wi_d1',lvl:6,t:'Шатун у каравана',d:'Грузовик разорён, а следы огромные… Ледяной шатун! Внучек успел спрятаться. Убей зверя, чтобы он мог вернуться.',goal:{kill:'wbear',n:1},rew:{caps:9000,xp:2000,items:{wgift:1}}},
+  wi_d3:{giver:'zoya',pre:'wi_d2',lvl:7,t:'Тулуп для внучка',d:'Вернулся, живой! Только тулуп его волки порвали. Принеси шкуру шатуна — сошью новый, на всю зиму.',goal:{bring:'w_bpelt',n:1},rew:{caps:14000,xp:3000,items:{wbox:2,shampan:1}}}};
+for(const [id,q] of Object.entries(WQ)){if(!NPCS.some(n=>n.id===q.giver)||(!q.goal.flag&&!(q.goal.kill?EN[q.goal.kill]:ITEMS[q.goal.bring]))){delete WQ[id];continue}if(q.rew.items)for(const k of Object.keys(q.rew.items))if(!ITEMS[k])delete q.rew.items[k];q.x10=1;q.winter=1;QUESTS[id]=q}
+const WQPT={wiBell:{q:'wi_a1',map:'ruins',p:mxNearWalk(MAPS.ruins,40,60),msg:'Колокольня! На перекладине — гнёзда метельниц, колокол качается от их крыльев. Возвращайтесь к Брату Ипполиту.'},
+  wiFrozen:{q:'wi_b2',map:'city',p:mxNearWalk(MAPS.city,12,100),msg:'Сталкер жив! Вы укрыли его своим шарфом и передали по рации координаты. Возвращайтесь к Медсестре Оле.'},
+  wiPup1:{q:'wi_c1',map:'swamp',p:mxNearWalk(MAPS.swamp,10,28),msg:'Маленькие собачьи следы… а рядом крупные волчьи. Возвращайтесь к Ветеринару Тоне.'},
+  wiPup2:{q:'wi_c3',map:'ruins',p:mxNearWalk(MAPS.ruins,8,52),msg:'Из-под обломков выглядывает лохматая морда. Бублик! Он виляет хвостом и бежит в сторону Колокола. Возвращайтесь к Тоне.'},
+  wiTruck:{q:'wi_d1',map:'city',p:mxNearWalk(MAPS.city,108,60),msg:'Занесённый снегом грузовик. Ящики разбиты, вокруг огромные следы. Возвращайтесь к Бабке Зое.'}};
+setInterval(()=>{try{if(!S||!M)return;for(const [f,o] of Object.entries(WQPT)){if(S.flags[f]||!QUESTS[o.q]||S.quests[o.q]?.st!=='active'||M.id!==o.map)continue;if(Math.hypot(P.x-o.p[0]-.5,P.y-o.p[1]-.5)<2.4){S.flags[f]=1;log('«'+QUESTS[o.q].t+'»: '+o.msg,'good');try{sfx.level()}catch(e){}dirty=true}}}catch(e){}},700);
+{const _rt=rqTargets;rqTargets=function(){const out=_rt();try{if(S&&M){for(const [f,o] of Object.entries(WQPT))if(!S.flags[f]&&S.quests[o.q]?.st==='active'&&M.id===o.map)out.push({x:o.p[0]+.5,y:o.p[1]+.5,t:QUESTS[o.q].t});
+  for(const [id,q] of Object.entries(WQ)){if(S.quests[id]?.st!=='active'||!questDone(id))continue;const g=NPCS.find(n=>n.id===q.giver);if(g&&g.map===M.id)out.push({x:g.x+.5,y:g.y+.5,t:'сдать: '+q.t})}}}catch(e){}return out}}
+// 3D: у далёких фигур (дальше 6 клеток) не рисуем мелкие детали — глаза, пуговицы, пряжки. Вблизи всё как было.
+{const _s3=sync3;sync3=function(dt,t){_s3.apply(this,arguments);try{const dyn=SC.children.find(c=>c.type==='Group'&&c!==WORLD&&c.children.length);if(!dyn)return;
+  for(const g of dyn.children){if(!g.visible||!g.children.length)continue;let sm=g.userData._sm;if(!sm){sm=[];const s=new THREE.Vector3();g.traverse(x=>{if(!x.isMesh||x===g)return;if(!x.geometry.boundingSphere)x.geometry.computeBoundingSphere();x.getWorldScale(s);if(x.geometry.boundingSphere.radius*Math.max(s.x,s.y,s.z)<.05)sm.push(x)});if(sm.length<3)sm=[];g.userData._sm=sm}
+    if(!sm.length)continue;const far=Math.abs(g.position.x-P.x)>6||Math.abs(g.position.z-P.y)>6;for(const x of sm){if(far){if(x.visible){x.visible=false;x.userData._lod=1}}else if(x.userData._lod){x.visible=true;x.userData._lod=0}}}}catch(e){}}}
+// исправление: после больницы/помещений 3D-вид иногда оставался чёрным (холст 3D не показывался снова)
+{const _sv=setView;setView=function(is3d){const r=_sv.apply(this,arguments);try{if(V3.on&&V3.ready){const c=document.getElementById('cv3');if(c)c.hidden=false}}catch(e){}return r}}
+setInterval(()=>{try{if(V3.on&&V3.ready){const c=document.getElementById('cv3');if(c&&c.hidden)c.hidden=false}}catch(e){}},1000);
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
