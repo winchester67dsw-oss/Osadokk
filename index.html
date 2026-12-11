@@ -11735,7 +11735,7 @@ function dlyOpen(auto){const s=dlyState();openWin('🎁 Подарок за вх
 // показываем один раз за вход, когда игрок в игре и ничего не мешает
 {let shownD=-1;setInterval(()=>{if(!S||!M||!titleEl.hidden||!ov.hidden||(typeof TUT!=='undefined'&&TUT.on)||document.getElementById('suiOv'))return;const s=dlyState();if(s.claimed||shownD===s.d)return;shownD=s.d;dlyOpen(true)},2000)}
 // ---------- недельный рейтинг: опыт и мутанты за неделю; топ-3 по опыту получают награду ----------
-const WK_PRIZE=[[1000000,[['medkit_sci',3],['grenade',3]]],[600000,[['medkit_army',3]]],[300000,[['medkit_army',2]]]];// v91: ×100
+const WK_PRIZE=[[100000,[['medkit_sci',3],['grenade',3]]],[60000,[['medkit_army',3]]],[30000,[['medkit_army',2]]]];// v92: ×10 от исходных
 function myTotXp(){let tx=S.xp;for(let l=1;l<S.lvl;l++)tx+=xpFor(l);return tx}
 function myMk(){let mk=0;for(const [k,v] of Object.entries(S.stats.k||{}))if(EN[k]&&!EN[k].human)mk+=v;return mk}
 function wkSync(){if(!S)return;const id=WKID();S.wk=S.wk||{id,x0:myTotXp(),m0:myMk()};if(S.wk.id!==id){const fx=Math.max(0,myTotXp()-S.wk.x0),fm=Math.max(0,myMk()-S.wk.m0);
@@ -11750,7 +11750,7 @@ const wkX=()=>{const w=wkSync();return w?Math.max(0,myTotXp()-w.x0):0},wkM=()=>{
 {const _rr=ratingRows;ratingRows=function(){const W=WKID();return _rr.apply(this,arguments).map(r=>r.me?r:{...r,wx:r.wk===W?r.wx||0:0,wm:r.wk===W?r.wm||0:0}).filter(r=>r.me||!(typeof rateCat!=='undefined'&&(rateCat==='wx'||rateCat==='wm'))||(r[rateCat]||0)>0)}}
 RCATS.push(['wx','Неделя: опыт','опыта'],['wm','Неделя: мутанты','убито']);
 {const _rv=TABVIEW.rating;TABVIEW.rating=function(b){const r=_rv.apply(this,arguments);try{if(rateCat==='wx'||rateCat==='wm'){const p=el('div','note');
-  p.innerHTML='🏆 <b>Недельный рейтинг</b> — до конца недели '+fmtDH(wkEndsIn())+' (сброс в понедельник 00:00 по Москве). Топ-3 по опыту за неделю получают награду: 🥇 1 000 000 крышек и 3 научные аптечки, 🥈 600 000 крышек и 3 армейские аптечки, 🥉 300 000 крышек и 2 армейские аптечки. Награду забирают сами победители при следующем входе.';
+  p.innerHTML='🏆 <b>Недельный рейтинг</b> — до конца недели '+fmtDH(wkEndsIn())+' (сброс в понедельник 00:00 по Москве). Топ-3 по опыту за неделю получают награду: 🥇 100 000 крышек и 3 научные аптечки, 🥈 60 000 крышек и 3 армейские аптечки, 🥉 30 000 крышек и 2 армейские аптечки. Награду забирают сами победители при следующем входе.';
   const L=b.querySelector('.list');if(L)L.before(p);else b.append(p)}}catch(e){}return r}}
 // награда победителям прошлой недели (каждый проверяет себя сам, после загрузки рейтинга)
 function wkLastRank(){const prev=WKID()-1;const w=wkSync();const mine=w&&w.last&&w.last.id===prev?w.last.x:null;if(mine==null||mine<=0)return -1;
