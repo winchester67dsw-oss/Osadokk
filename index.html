@@ -10697,7 +10697,7 @@ if(typeof buildEnemy3==='function'){const _b3=buildEnemy3;buildEnemy3=function(e
 // ---------- навесы над жителями на улице ----------
 const WFLOOR=(m,x,y)=>{const ch=m.g[y]&&m.g[y][x];if(ch==='_'||ch===':')return true;if(FLOORISH.has(ch)){let n=0;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const q=m.g[y+b]&&m.g[y+b][x+a];if(q==='_'||q===':')n++}return n>=2}return false};
 const CANO={};
-function canoList(m){if(!m)return [];if(CANO[m.id])return CANO[m.id];const out=[];if(!m.interior&&WIN.on)for(const n of NPCS){if(n.map!==m.id||n.dog||typeof n.x!=='number')continue;if(WFLOOR(m,n.x,n.y))continue;
+function canoList(m){if(!m)return [];if(CANO[m.id])return CANO[m.id];const out=[];if(!m.interior&&WIN.on)for(const n of NPCS){if(n.map!==m.id||n.dog||n.street||typeof n.x!=='number')continue;if(WFLOOR(m,n.x,n.y))continue;
     const ok=(x0,x1)=>{for(let y=n.y-1;y<=n.y;y++)for(let x=x0;x<=x1;x++){const ch=m.g[y]&&m.g[y][x];if(ch==null||ch==='f'||ch==='#'||ch==='B'||ch==='R'||ch==='D')return false}return true};
     let r=null;for(const [a,b] of [[-1,1],[-2,0],[0,2],[-1,0],[0,1]])if(ok(n.x+a,n.x+b)){r={x0:n.x+a,x1:n.x+b,y0:n.y-1,y1:n.y,n:n.id};break}if(!r)r={x0:n.x,x1:n.x,y0:n.y,y1:n.y,n:n.id};out.push(r)}
   return CANO[m.id]=out}
@@ -11601,6 +11601,33 @@ setInterval(()=>{try{if(!S||!M)return;for(const [f,o] of Object.entries(WQPT)){i
 // исправление: после больницы/помещений 3D-вид иногда оставался чёрным (холст 3D не показывался снова)
 {const _sv=setView;setView=function(is3d){const r=_sv.apply(this,arguments);try{if(V3.on&&V3.ready){const c=document.getElementById('cv3');if(c)c.hidden=false}}catch(e){}return r}}
 setInterval(()=>{try{if(V3.on&&V3.ready){const c=document.getElementById('cv3');if(c&&c.hidden)c.hidden=false}}catch(e){}},1000);
+// ================= v87: СВЕТЛЫЙ РЖАВЫЙ КОЛОКОЛ НОЧЬЮ, КОСТРЫ И ЖИТЕЛИ НА УЛИЦЕ =================
+// ---------- ночью в Колоколе светло: горят фонари и костры ----------
+{const _dl=darkLevel;darkLevel=function(cyc){const d=_dl.apply(this,arguments);return M&&M.id==='hub'&&!M.interior?Math.min(d,.16):d}}
+// ---------- новые костры на площади ----------
+const HUBF=[[31,12],[8,27],[29,27]];
+try{const g=MAPS.hub.g;for(const [x,y] of HUBF)if(g[y]&&g[y][x]==='.')g[y][x]='f'}catch(e){console.error('v87 fires',e)}
+// ---------- жители на улице: кто-то греется компанией у костра, кто-то стоит один у фонаря ----------
+{const A=(x,y,tx,ty)=>Math.atan2(ty-y,tx-x);const lk=(g,skin,hair,hc,outfit,extra)=>Object.assign({g,skin,hair,hc,outfit,eye:skin%3},extra||{});
+  const H=[
+    // компания у костра на востоке площади
+    {id:'hr_kolya',x:30,y:11,fx:31,fy:12,n:'Кочегар Коля',lk:lk('m',2,'short','black',2,{beard:'stubble'}),eq:{body:'telo',head:'ushanka'},lines:['Подкинь дровишек, а? Руки не чувствую.','В Колоколе ночью светло — фонари Люда починила. А за стеной — темень.','Слыхал? Дед Трескун опять мешок потерял.']},
+    {id:'hr_valya',x:32,y:11,fx:31,fy:12,n:'Тётя Валя',lk:lk('f',1,'bob','chestnut',1),eq:{body:'telo',face:'wscarf'},lines:['Чаю хочешь? Из шиповника, с болота.','Коля опять байки травит. Не верь ему.','Мой сын ушёл в Город. Вернётся к Новому году, обещал.']},
+    {id:'hr_tim',x:31,y:13,fx:31,fy:12,n:'Тимка',lk:lk('m',0,'curly','ginger',0),eq:{body:'jacket',head:'ushanka'},lines:['Я, когда вырасту, буду как ты — сталкером!','А правда, что за стеной ледяные волки?','Тётя Валя не пускает меня к переходу.']},
+    // пара у костра на юго-западе
+    {id:'hr_semen',x:7,y:26,fx:8,fy:27,n:'Старик Семёныч',lk:lk('m',1,'bald','white',2,{beard:'beard'}),eq:{body:'telo',head:'ushanka'},lines:['Я ещё до Катастрофы тут жил. Тогда тоже снег был. Белый.','Костёр, гитара и тишина — что ещё нужно.','Береги ноги, сынок. Без ног в Пустоши никак.']},
+    {id:'hr_lena',x:9,y:26,fx:8,fy:27,n:'Почтальонша Лена',lk:lk('f',0,'ponytail','blond',3),eq:{body:'jacket',face:'wscarf'},lines:['Письма в Заречный ношу. Если есть что передать — говори.','Семёныч опять про довоенный снег рассказывает.','Ночью в Колоколе спокойно. Тут все свои.']},
+    // компания у костра на юго-востоке
+    {id:'hr_bors',x:28,y:26,fx:29,fy:27,n:'Борщ',lk:lk('m',3,'mohawk','rust',1,{beard:'mustache'}),eq:{body:'jacket',head:'bandana'},lines:['Чего уставился? Садись, грейся.','Я с караванами хожу. Завтра опять в путь.','Метель в Чернолесье такая, что своих рук не видно.']},
+    {id:'hr_masha',x:30,y:26,fx:29,fy:27,n:'Маша Гитара',lk:lk('f',2,'long','black',2),eq:{body:'telo',head:'ushanka'},lines:['Спеть? Только не про радиацию, надоело.','Шура в баре играет лучше. Но у костра — душевнее.','С наступающим, сталкер!']},
+    {id:'hr_gena',x:29,y:28,fx:29,fy:27,n:'Генка Сварщик',lk:lk('m',0,'undercut','ash',0),eq:{body:'telo'},lines:['Фонари на площади я варил. Стоят, не падают.','Если что сломалось — к Люде. Я только варю.','Слышишь, как трещит? Хорошие дрова, сухие.']},
+    // одиночки у фонарей
+    {id:'hr_storozh',x:6,y:11,tx:5.5,ty:10.5,n:'Сторож Петрович',lk:lk('m',1,'short','ash',2,{beard:'beard'}),eq:{body:'telo',head:'ushanka'},lines:['Дежурю. Фонарь горит — значит, порядок.','Мутанты сюда не суются. Свет не любят.','Иди, иди. Не мешай нести службу.']},
+    {id:'hr_poet',x:10,y:16,tx:9.5,ty:17.5,n:'Мечтатель Юра',lk:lk('m',2,'slick','chestnut',1),eq:{body:'jacket',face:'wscarf'},lines:['Смотри, как снег падает в свете фонаря…','Я пишу стихи. Про Пустошь. Никто не читает.','Когда-нибудь тут снова будет город. Настоящий.']}];
+  for(const h of H){if(NPCS.some(n=>n.id===h.id))continue;const g=MAPS.hub.g;if(!g[h.y]||!walkable(g[h.y][h.x]))continue;
+    NPCS.push({id:h.id,map:'hub',x:h.x,y:h.y,a:h.fx!=null?A(h.x+.5,h.y+.5,h.fx+.5,h.fy+.5):A(h.x+.5,h.y+.5,h.tx,h.ty)+Math.PI,n:h.n,role:'Житель Ржавого Колокола',lk:h.lk,eq:h.eq,lines:h.lines,street:1})}}
+// чтобы площадь не тормозила: одиночек-ботов в Колоколе теперь не больше 2 и патрульных не больше 2
+{const _bh=botsHere;botsHere=function(){let l=_bh();if(M&&M.id==='hub'&&l.length>4)l=l.filter(b=>!b.fac).slice(0,2).concat(l.filter(b=>b.fac).slice(0,2));return l}}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
