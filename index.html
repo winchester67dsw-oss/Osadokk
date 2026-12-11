@@ -11825,6 +11825,84 @@ function portPaint(c,id){const o=PORT_IMG[id];if(!o)return false;const x=c.getCo
   const g=x.createRadialGradient(c.width/2,c.height*.45,c.width*.1,c.width/2,c.height/2,c.width*.7);g.addColorStop(0,'#3a342b');g.addColorStop(1,'#1b1814');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
   x.imageSmoothingQuality='high';x.drawImage(o.im,o.sx,o.sy,o.sw,o.sw,0,0,c.width,c.height);return true}
 {const _pt=portrait;portrait=function(npc,size=110){const c=_pt.apply(this,arguments);const id=npc&&(PORT_ALIAS[npc.id]||npc.id);if(id&&PORT_SHEETS&&Object.values(PORT_SHEETS).some(a=>a.includes(id))){c.dataset.port=id;portPaint(c,id)}return c}}
+// ================= v95: ПЕРСОНАЖИ — НОВЫЕ 3D-МОДЕЛИ И ДВИЖЕНИЯ =================
+// Модель: суставы (плечи, локти, колени), кисти с большим пальцем, воротник, молния, карманы, пряжка, подсумок,
+// подошвы и голенища ботинок, наколенники к броне, уши, брови, рот, подбородок.
+// Движения: ходьба и бег (смешиваются по скорости), покачивание бёдер и корпуса, наклон при беге,
+// дыхание и перенос веса в покое, позы ожидания у жителей, низкая стойка с оружием, прицел с отдачей,
+// перезарядка, замах и удар с разворотом корпуса, вздрагивание от урона, ковыляние мутантов.
+const HM95={hex:m=>m&&m.material&&m.material.color?'#'+m.material.color.getHexString():'#555555',on:true};
+function hm95Detail(m,o){const lk=o.lk||{},eq=o.eq||{};const ch=m.torso.children[0],pel=m.hips.children[0];
+  const bc=HM95.hex(ch),pants=HM95.hex(pel),sk=o.skinCol||SKINS[lk.skin|0]||SKINS[1],hc=(HCOL[lk.hc]||HCOL.black)[1],fem=lk.g==='f';
+  const add=(p,g,mt,x,y,z)=>{const q=mesh3(g,mt);q.position.set(x,y,z);q.castShadow=false;p.add(q);return q};
+  const vest=['vest','mil_vest','exo','plate'].includes(eq.body)||(ITEMS[eq.body]?.set|0)>=5;
+  for(const s of[-1,1])add(m.torso,gSph(.058,10),mat3(o.bare?sk:bc),s*(fem?.19:.22),.47,0).scale.set(1,.8,1);
+  if(!o.bare){add(m.torso,gCyl(.085,.1,.06,10),mat3(shade(bc,-.14)),0,.53,0);
+    if(!vest){add(m.torso,gBox(.012,.3,.012),mat3(shade(bc,-.35)),0,.3,.126);for(const s of[-1,1])add(m.torso,gBox(.065,.05,.014),mat3(shade(bc,-.18)),s*.085,.37,.12)}}
+  add(m.torso,gBox(.05,.04,.014),mat3('#a89a6a'),0,.03,.112);
+  if(!o.bare)add(m.torso,gRBox(.075,.085,.05,.015),mat3('#3a3424'),.15,0,.08);
+  for(const [a,s] of [[m.armL,-1],[m.armR,1]]){add(a.el,gSph(.05,8),mat3(shade(o.bare?sk:bc,-.05)),0,0,0);
+    if(!o.bare&&!o.claws)add(a.el,gCyl(.052,.05,.035,8),mat3(shade(bc,-.25)),0,-.235,0);
+    const hd=a.el.children.find(x=>x.isMesh&&Math.abs(x.position.y+.29)<.01);
+    if(hd&&!o.claws){hd.scale.set(.85,1.2,.7);const th=mesh3(gCap(.017,.035),hd.material);th.castShadow=false;th.position.set(-s*.035,-.265,.03);th.rotation.z=s*.6;a.el.add(th)}}
+  for(const [l,s] of [[m.legL,-1],[m.legR,1]]){add(l.kn,gSph(.064,8),mat3(pants),0,0,0);
+    if(vest)add(l.kn,gRBox(.095,.1,.05,.02),mat3('#2e3226'),0,-.03,.06);
+    if(!o.bare)add(l.pv,gRBox(.05,.09,.1,.02),mat3(shade(pants,-.12)),s*.072,-.22,0);
+    add(l.kn,gBox(.125,.025,.27),mat3('#141110'),0,-.455,.05);add(l.kn,gCyl(.066,.066,.05,8),mat3('#2a2018'),0,-.33,0)}
+  const sc=o.bighead?1.5:1,fg=o.face||eq.face||(eq.head==='s4h'?'gasmask':null);
+  if(!o.hood&&!['ushanka','helmet','s1h','s3h','s4h','s5h','s6h'].includes(eq.head))for(const s of[-1,1])add(m.head,gSph(.028,6),mat3(shade(sk,-.06)),s*.104*sc,0,0).scale.set(.45,1,.8);
+  if(!o.noface&&fg!=='gasmask'&&fg!=='balaclava'){
+    for(const s of[-1,1]){const b=add(m.head,gBox(.042,.011,.012),mat3(shade(hc,-.2)),s*.042*sc,.045*sc,.098*sc);b.rotation.z=-s*.12}
+    if(fg!=='respirator'&&!o.raider)add(m.head,gBox(.045,.009,.01),mat3(shade(sk,-.38)),0,-.058*sc,.102*sc);
+    add(m.head,gSph(.075,8),mat3(sk),0,-.05*sc,.03*sc).scale.set(sc,.8*sc,sc)}
+}
+{const _bh=buildHuman;buildHuman=function(o){const m=_bh(o);try{if(HM95.on)hm95Detail(m,o||{})}catch(e){console.warn('hm95',e)}return m}}
+function hm95Arm(a,x,y,z,ex,ez,k){const p=a.pv.rotation,e=a.el.rotation;p.x+=(x-p.x)*k;p.y+=(y-p.y)*k;p.z+=(z-p.z)*k;e.x+=(ex-e.x)*k;e.z+=(ez-e.z)*k}
+{const _ah=animHuman;animHuman=function(m,st,dt){if(!HM95.on||!m.legL)return _ah(m,st,dt);
+  if('swing' in st&&typeof P!=='undefined'){st.reload=P.reloadT>0&&P.reloadDur?1-P.reloadT/P.reloadDur:0;st.hurt=P.hurt>now}
+  const A=m._a||(m._a={ph:0,sp:0,mv:0,run:0,px:null,pz:null,lp:0,hurtT:-1e9,h0:false});
+  dt=Math.min(.1,Math.max(.001,dt||.016));const t=now/1000,seed=st.seed||0,pos=m.root.position;
+  let d=0;if(A.px!==null)d=Math.hypot(pos.x-A.px,pos.z-A.pz);A.px=pos.x;A.pz=pos.z;if(d>1.2)d=0;
+  A.sp+=(d/dt-A.sp)*Math.min(1,dt*6);const mvT=st.moving?1:0;A.mv+=(mvT-A.mv)*Math.min(1,dt*9);
+  const runT=Math.max(0,Math.min(1,(A.sp-2.6)/1.5))*mvT;A.run+=(runT-A.run)*Math.min(1,dt*5);
+  if(st.moving){if(d>1e-4)A.ph+=d*(5.2-1.4*A.run);else{const dp=(st.phase||0)-A.lp;A.ph+=dp>0&&dp<2?dp*.8:dt*7}}A.lp=st.phase||0;
+  if(st.hurt&&!A.h0)A.hurtT=now;A.h0=!!st.hurt;
+  const k=Math.min(1,dt*14),mv=A.mv,rn=A.run,idle=1-mv,s=Math.sin(A.ph),c=Math.cos(A.ph),zomb=!!st.reach;
+  const amp=(.55+.2*rn)*mv*(zomb?.7:1),ws=Math.sin(t*.45+seed*3.1);
+  // ноги и бёдра
+  m.legL.pv.rotation.x=s*amp;m.legR.pv.rotation.x=-s*amp;
+  m.legL.kn.rotation.x=mv*((.75+.95*rn)*Math.max(0,-c)+.2*rn)+.05+Math.max(0,ws)*.14*idle;
+  m.legR.kn.rotation.x=mv*((.75+.95*rn)*Math.max(0,c)*(zomb?.35:1)+.2*rn)+.05+Math.max(0,-ws)*.14*idle;
+  m.legL.pv.rotation.z=-.03*idle;m.legR.pv.rotation.z=.03*idle;
+  m.hips.position.y=.95+(Math.abs(c)-.5)*(.045+.05*rn)*mv-.045*rn+Math.sin(t*1.55)*.006-Math.abs(ws)*.012*idle;
+  m.hips.position.x=s*.018*mv*(1-rn)+ws*.02*idle;m.hips.rotation.y=s*.14*mv;m.hips.rotation.z=-ws*.035*idle+(zomb?s*.06*mv:0);
+  // корпус и голова
+  const aim=m.ranged&&!st.relax&&!(st.reload>0),yawMul=aim?.3:1;
+  let tx=mv*(.06+.28*rn)+(st.hunch||0),ty=-s*.22*mv*yawMul,tz=ws*.025*idle+(zomb?-s*.1*mv:0);
+  const ch=m.torso.children[0];if(ch&&ch.scale)ch.scale.y=1+Math.sin(t*2.4+seed)*.018*(1+rn);
+  const rec=(st.recoil||0);tx-=rec*.12;
+  const hf=now-A.hurtT<700?Math.exp(-(now-A.hurtT)/150):0;tx-=hf*.35;tz+=hf*.12*Math.sin(seed*7+1);
+  let hx=-tx*.55-rec*.1-hf*.3,hy=-ty-m.hips.rotation.y,hz=0;
+  if(!aim&&!st.swing)hy+=(Math.sin(t*.37+seed*5)*.35+Math.sin(t*1.13+seed)*.1)*(idle*.9+.15);
+  // руки
+  const sw=st.swing||0,rl=st.reload||0,v=Math.floor(Math.abs(seed*7.31))%4;
+  if(rl>0&&m.ranged){const env=Math.sin(Math.PI*rl);
+    hm95Arm(m.armR,-1.05,-.12,0,-.55,env*.5,k);
+    if(rl<.45)hm95Arm(m.armL,-1.3+rl/.45*1.1,.2,0,-.6,0,k);else if(rl<.75)hm95Arm(m.armL,-.2-(rl-.45)/.3*.95,.35,0,-1.1,0,k);
+    else hm95Arm(m.armL,-1.2+Math.sin((rl-.75)*44)*.09,.5,0,-.7,0,k);hx+=env*.35;tx+=env*.08}
+  else if(aim){hm95Arm(m.armR,-1.45+rec*.25,-.12,0,-.12,0,k);hm95Arm(m.armL,-1.3+rec*.25,.55,0,-.5,0,k);hx+=.04}
+  else if(zomb){const r=Math.sin(t*4+seed)*.15;hm95Arm(m.armR,-1.25+r-s*.1*mv,0,.05,-.2,0,k);hm95Arm(m.armL,-1.25-r+s*.1*mv,0,-.05,-.2,0,k);hz=Math.sin(t*.9+seed)*.18}
+  else if(sw>0){const u=1-sw,e=u<.22?-u/.22*.15:Math.pow((u-.22)/.78,.6);
+    hm95Arm(m.armR,-2.45+e*3.05,0,.35-e*.6,-.6+e*.45,0,Math.min(1,dt*30));hm95Arm(m.armL,-.5-e*.3,.2,-.1,-.8,0,k);ty=.45-e*.9;tx+=.16*e;hy=-ty*.5}
+  else if(m.ranged){const pump=s*.12*mv*(1+rn);hm95Arm(m.armR,-.55+pump-rn*.3,-.1,0,-.95-rn*.3,0,k);hm95Arm(m.armL,-.65-pump-rn*.3,.4,0,-1.05,0,k)}
+  else if(idle>.6&&st.relax&&!m.gun&&v){
+    if(v===1){hm95Arm(m.armR,-.55,-.55,0,-1.85,0,k);hm95Arm(m.armL,-.45,.55,0,-1.75,0,k)}
+    else if(v===2){hm95Arm(m.armR,.15,0,.5,-.35,-1.1,k);hm95Arm(m.armL,.15,0,-.5,-.35,1.1,k)}
+    else{const rb=Math.sin(t*6+seed)*.12;hm95Arm(m.armR,-.95+rb,-.35,0,-.9,0,k);hm95Arm(m.armL,-.95-rb,.35,0,-.9,0,k);hx+=.15}}
+  else{const aa=(.45+.45*rn)*mv,el=-(.15+1.15*rn*mv)-Math.sin(t*1.5+seed)*.03*idle;
+    hm95Arm(m.armL,-s*aa+.04*idle,0,-.06*idle,el-Math.max(0,s)*.25*mv,0,k);
+    hm95Arm(m.armR,s*aa-(m.melee&&m.gun?.25:0)+.04*idle,0,.06*idle,el-Math.max(0,-s)*.25*mv-(m.gun?.1:0),0,k)}
+  const T=m.torso.rotation,H=m.head.rotation;T.x+=(tx-T.x)*k;T.y+=(ty-T.y)*Math.min(1,dt*(sw>0?30:14));T.z+=(tz-T.z)*k;H.x+=(hx-H.x)*k;H.y+=(hy-H.y)*Math.min(1,dt*6);H.z+=(hz-H.z)*k}}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
