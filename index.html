@@ -11798,6 +11798,21 @@ function icoPaint(c,id){if(!ICON_IMG[id])return false;const x=c.getContext('2d')
 {const _ic=iconCanvas;iconCanvas=function(id,size=40){if(!icoHas(id))return _ic.call(this,id,size);const has3=typeof C3!=='undefined';const st=has3?C3.st:0;if(has3)C3.st=0;let c;try{c=_ic.call(this,id,size)}finally{if(has3)C3.st=st}c.dataset.ico=id;icoPaint(c,id);return c}}
 // предметы, лежащие на земле: та же картинка, маленькая
 {const _di=drawItem;drawItem=function(c,id,x,y,t){if(!ICON_IMG[id])return _di.apply(this,arguments);c.fillStyle='rgba(0,0,0,.3)';ellp(c,x,y+7,6,2);c.fill();icoBlit(c,id,x-9,y-10,18,18)}}
+// ================= v94: РИСОВАННЫЕ ПОРТРЕТЫ ЖИТЕЛЕЙ =================
+// Портреты в окне разговора — из листов icons/<лист>.png (4×4, клетка 128px). Если картинки нет — прежний портрет из кода.
+const PORT_SHEETS={
+ npc1:['seny','kalibr','habar','tolik','grisha','luda','zoya','pasha','ippolit','mityai','shura','valet','gosha','hmury','olya','grom'],
+ npc2:['ren_rec','ren_trader','ren_boss','ren_master','ren_gun','mil_rec','mil_trader','mil_boss','mil_master','mil_gun','hunter','vet','mihalych','patient','bolotnik','auction'],
+ npc3:['rr_stepan','rr_lida','ds_shram','ds_c1','ds_guard','ds_snitch','ds_cour','nr_trader','ny_ded','ny_sneg','hr_kolya','hr_valya','hr_tim','hr_semen','hr_lena','hr_bors'],
+ npc4:['hr_masha','hr_gena','hr_storozh','hr_poet','ds_c2','ds_dec0','ds_dec1','ds_dec2','ds_dec3','ds_dec4','ds_dec5','ds_dec6','','','',''],
+};
+const PORT_ALIAS={nr_stepan:'rr_stepan'};
+const PORT_IMG={};
+for(const [sh,ids] of Object.entries(PORT_SHEETS)){const im=new Image();im.decoding='async';im.onload=()=>{const cw=im.naturalWidth/4;ids.forEach((id,i)=>{if(id)PORT_IMG[id]={im,sx:(i%4)*cw,sy:Math.floor(i/4)*cw,sw:cw}});document.querySelectorAll('canvas[data-port]').forEach(c=>portPaint(c,c.dataset.port))};im.src='icons/'+sh+'.png?v=1'}
+function portPaint(c,id){const o=PORT_IMG[id];if(!o)return false;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
+  const g=x.createRadialGradient(c.width/2,c.height*.45,c.width*.1,c.width/2,c.height/2,c.width*.7);g.addColorStop(0,'#3a342b');g.addColorStop(1,'#1b1814');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+  x.imageSmoothingQuality='high';x.drawImage(o.im,o.sx,o.sy,o.sw,o.sw,0,0,c.width,c.height);return true}
+{const _pt=portrait;portrait=function(npc,size=110){const c=_pt.apply(this,arguments);const id=npc&&(PORT_ALIAS[npc.id]||npc.id);if(id&&PORT_SHEETS&&Object.values(PORT_SHEETS).some(a=>a.includes(id))){c.dataset.port=id;portPaint(c,id)}return c}}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
