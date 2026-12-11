@@ -11716,7 +11716,8 @@ const DLY=[
   {caps:200,it:[['stim',1],['energy',2]]},
   {caps:300,it:[['medkit_army',1],['grenade',1]]},
   {caps:800,rare:[['mod_red',1],['art_pebble',1],['pack30',1],['det1',1],['grenade',4],['medkit_sci',2]]}];
-const dlyCaps=i=>DLY[i].caps+Math.min(500,(S.lvl|0)*10);
+const DLY_MUL=100;// v90: крышки за вход ×100
+const dlyCaps=i=>(DLY[i].caps+Math.min(500,(S.lvl|0)*10))*DLY_MUL;
 function dlyState(){S.daily=S.daily||{d:0,st:0};const d=MSKD(),last=S.daily.d|0;const next=last===d?S.daily.st:(last===d-1?(S.daily.st%7)+1:1);return {d,claimed:last===d,day:next}}
 function dlyClaim(){const s=dlyState();if(s.claimed)return null;const r=DLY[s.day-1];const c=dlyCaps(s.day-1);S.caps+=c;const got=['+'+c+' крышек'];
   let it=r.it||[];if(r.rare){const p=r.rare[Math.floor(Math.random()*r.rare.length)];it=[p]}
