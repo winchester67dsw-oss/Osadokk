@@ -11766,6 +11766,15 @@ setInterval(()=>{if(S&&!document.hidden)try{wkSync();wkPrizeCheck()}catch(e){}},
 {const _sv=TABVIEW.settings;TABVIEW.settings=function(b){const r=_sv.apply(this,arguments);try{const box=el('div');box.append(el('div','sec','🎁 Подарок за вход'));const s=dlyState();const row=el('div','startrow');row.append(btn(s.claimed?'Посмотреть серию (день '+s.day+' из 7)':'Забрать подарок дня '+s.day,()=>{closeWin();dlyOpen(false)},'btn primary'));box.append(row);b.prepend(box)}catch(e){}return r}}
 {const _pv=TABVIEW.profile;if(_pv)TABVIEW.profile=function(b){const r=_pv.apply(this,arguments);try{const box=el('div','refbox');box.append(el('div','sec','🏆 Эта неделя'));box.append(el('div','rr','Опыт за неделю: '+wkX().toLocaleString('ru-RU')+' · мутантов: '+wkM()));box.append(el('div','rr','До конца недели: '+fmtDH(wkEndsIn())));
   const s=dlyState();box.append(el('div','rr','Серия входов: '+(s.claimed?s.day:Math.max(0,s.day-1))+' из 7'));const rw=el('div','rl');rw.append(btn('Недельный рейтинг',()=>{rateCat='wx';openTab('rating')},'btn'),btn('Подарок за вход',()=>{closeWin();dlyOpen(false)},'btn'));box.append(rw);b.append(box)}catch(e){}return r}}
+// ================= v93: РИСОВАННЫЕ ИКОНКИ ПРЕДМЕТОВ =================
+// Иконки из файлов icons/<id>.png (нарисованы отдельно). Для предметов без файла — прежняя иконка, нарисованная кодом.
+const ICON_FILES=['knife','crowbar','pm','ak','can','water','bandage','medkit','antirad'];
+const ICON_IMG={};
+for(const id of ICON_FILES){const im=new Image();im.decoding='async';im.onload=()=>{ICON_IMG[id]=im;document.querySelectorAll('canvas[data-ico="'+id+'"]').forEach(c=>{try{icoPaint(c,id)}catch(e){}})};im.src='icons/'+id+'.png?v=1'}
+function icoPaint(c,id){const im=ICON_IMG[id];if(!im)return false;const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';const p=c.width*.04;x.drawImage(im,p,p,c.width-2*p,c.height-2*p);return true}
+{const _ic=iconCanvas;iconCanvas=function(id,size=40){const c=_ic.call(this,id,size);if(ICON_FILES.includes(id)){c.dataset.ico=id;icoPaint(c,id)}return c}}
+// предметы, лежащие на земле: та же картинка, маленькая
+{const _di=drawItem;drawItem=function(c,id,x,y,t){const im=ICON_IMG[id];if(!im)return _di.apply(this,arguments);c.fillStyle='rgba(0,0,0,.3)';ellp(c,x,y+7,6,2);c.fill();c.drawImage(im,x-9,y-10,18,18)}}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
