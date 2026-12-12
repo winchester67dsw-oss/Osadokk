@@ -467,8 +467,8 @@ const SETHEAD={
     c.fillStyle='#2a2e33';rrp(c,x-4,hy+4.6,8,2.4,1);c.fill();c.fillStyle='#e0782a';c.fillRect(x-6.8,hy-.8,1.2,2.4);c.fillRect(x+5.6,hy-.8,1.2,2.4)},
 };
 const QUESTS={
- q_rats:{giver:'zoya',t:'Крысиная напасть',d:'Мутокрысы в Мёртвом городе сожрали мои запасы. Убей пятерых, пусть остальные поймут намёк.',goal:{kill:'rat',n:5},rew:{caps:40,xp:50,items:{jerky:2,a12:8}}},
- q_king:{giver:'zoya',pre:'q_rats',t:'Крысиный король',d:'Говорят, у них есть король. В короне из кастрюльной крышки. Он в юго-восточном квартале Мёртвого города.',goal:{kill:'king',n:1},rew:{caps:120,xp:220,items:{ratfang:1}}},
+ q_rats:{giver:'zoya',t:'Крысиная напасть',d:'Мутокрысы в Рубеже сожрали мои запасы. Убей пятерых, пусть остальные поймут намёк.',goal:{kill:'rat',n:5},rew:{caps:40,xp:50,items:{jerky:2,a12:8}}},
+ q_king:{giver:'zoya',pre:'q_rats',t:'Крысиный король',d:'Говорят, у них есть король. В короне из кастрюльной крышки. Он в юго-восточном квартале Рубежа.',goal:{kill:'king',n:1},rew:{caps:120,xp:220,items:{ratfang:1}}},
  q_scrap:{giver:'grisha',t:'Металл для стены',d:'Стене нужен металл. Принеси 6 металлолома. Да, опять.',goal:{bring:'scrap',n:6},rew:{caps:25,xp:30},rep:1},
  q_water:{giver:'tolik',t:'Сухой закон',d:'Бар пересыхает. Принеси 4 мутной воды с болота, остальное — профессиональная тайна.',goal:{bring:'dwater',n:4},rew:{caps:20,xp:25,items:{can:1}},rep:1},
  q_dog:{giver:'luda',t:'Где Бублик?',d:'Мой пёс Бублик убежал на Гнилое болото. Ищи старую хижину на юго-востоке. Две головы — это нормально, это он.',goal:{flag:'dogFound'},rew:{caps:60,xp:100,items:{gasmask:1}}},
@@ -518,7 +518,7 @@ function genHub(){
   for(let i=0;i<60;i++){const x=2+Math.floor(R()*(W-4)),y=2+Math.floor(R()*(H-4));if(freeAround(g,x,y,['.',','])&&!keep.some(([a,b])=>Math.abs(a-x)<=1&&Math.abs(b-y)<=1))g[y][x]=R()<.55?'T':'o'}
   g[14][39]='=';g[15][39]='=';g[29][19]='=';g[29][20]='=';
   return {id:'hub',name:'Ржавый Колокол',safe:true,w:W,h:H,g,fires:[{id:'hub',x:14,y:11,n:'Костёр Ржавого Колокола',sx:15.5,sy:12.5}],
-    exits:[{x:39,y:14,w:1,h:2,to:'ruins',tx:1,ty:20,label:'Мёртвый город'},{x:19,y:29,w:2,h:1,to:'swamp',tx:22,ty:1,label:'Гнилое болото'}],spawns:[],pickups:[]};
+    exits:[{x:39,y:14,w:1,h:2,to:'ruins',tx:1,ty:20,label:'Рубеж'},{x:19,y:29,w:2,h:1,to:'swamp',tx:22,ty:1,label:'Гнилое болото'}],spawns:[],pickups:[]};
 }
 function genRuins(){
   const W=56,H=42,g=grid(W,H,'.'),R=rng(1313);
@@ -546,7 +546,7 @@ function genRuins(){
   const pickups=[];const pool=['scrap','scrap','scrap','rag','rag','tape','spring','powder','can','dwater','rubber','wire','watch','a9','a12','board'];
   for(let i=0;i<38;i++){const p=randFree(g,R,x=>x>6);if(p)pickups.push({x:p[0],y:p[1],item:pool[Math.floor(R()*pool.length)],q:1})}
   let kp=[49,37];if(!walkable(g[37][49])){for(let d=1;d<6;d++){if(walkable(g[37][49-d])){kp=[49-d,37];break}if(walkable(g[37-d][49])){kp=[49,37-d];break}}}
-  return {id:'ruins',name:'Мёртвый город',w:W,h:H,g,bossAt:{king:kp},fires:[{id:'ruins',x:4,y:16,n:'Лагерь Ордена',sx:5.5,sy:17.5}],
+  return {id:'ruins',name:'Рубеж',w:W,h:H,g,bossAt:{king:kp},fires:[{id:'ruins',x:4,y:16,n:'Лагерь Ордена',sx:5.5,sy:17.5}],
     exits:[{x:0,y:20,w:1,h:2,to:'hub',tx:38,ty:14,label:'Ржавый Колокол'},{x:55,y:20,w:1,h:2,to:'chem',tx:1,ty:18,label:'Химкомбинат «Заря»'}],spawns,pickups};
 }
 function genSwamp(){
@@ -588,7 +588,7 @@ function genChem(){
   const pickups=[];const pool=['battery','battery','wire','wire','board','scrap','scrap','powder','gunparts','a545','antirad','water','rubber','watch'];
   for(let i=0;i<36;i++){const p=randFree(g,R,x=>x>6);if(p)pickups.push({x:p[0],y:p[1],item:pool[Math.floor(R()*pool.length)],q:1})}
   return {id:'chem',name:'Химкомбинат «Заря»',rad:true,w:W,h:H,g,fires:[{id:'chem',x:3,y:15,n:'Стоянка у проходной',sx:4.5,sy:16.5}],
-    exits:[{x:0,y:18,w:1,h:2,to:'ruins',tx:54,ty:20,label:'Мёртвый город'}],spawns,pickups};
+    exits:[{x:0,y:18,w:1,h:2,to:'ruins',tx:54,ty:20,label:'Рубеж'}],spawns,pickups};
 }
 const MAPS={hub:genHub(),ruins:genRuins(),swamp:genSwamp(),chem:genChem()};
 const ALLFIRES=Object.values(MAPS).flatMap(m=>m.fires.map(f=>({...f,m:m.id})));
@@ -667,7 +667,7 @@ function enterMap(id,x,y){
   M=MAPS[id];S.map=id;projs=[];parts=[];fxLights=[];rtFor(id);
   P.x=x;P.y=y;
   document.getElementById('mapname').textContent=M.name+(M.safe?' · безопасно':M.rad?' · радиация':' · опасно')+(M.pvp?' · PvP':'');if(M.pvp&&!M.interior)log('Опасная зона PvP: здесь игроки могут нападать друг на друга. Убийство честных игроков портит репутацию.','bad');
-  const first={ruins:['seenRuins','Мёртвый город. Мутокрысы, слепые псы и банда Ржавых Воронов. Держи ствол наготове.'],swamp:['seenSwamp','Гнилое болото. Зелёная вода фонит — без противогаза лучше не лезть.'],chem:['seenChem','Химкомбинат «Заря». Светляки взрываются, если подпустить их близко. Стреляй издалека.']}[id];
+  const first={ruins:['seenRuins','Рубеж. Мутокрысы, слепые псы и банда Ржавых Воронов. Держи ствол наготове.'],swamp:['seenSwamp','Гнилое болото. Зелёная вода фонит — без противогаза лучше не лезть.'],chem:['seenChem','Химкомбинат «Заря». Светляки взрываются, если подпустить их близко. Стреляй издалека.']}[id];
   if(first&&!S.flags[first[0]]){S.flags[first[0]]=1;log(first[1],'bad')}
   sendPresence();dirty=true;
 }
@@ -998,7 +998,7 @@ function npcDialog(n){
     if(n.id==='luda')opts.append(btn('Верстак: улучшить снаряжение',()=>workbench(n)));
     if(n.id==='tolik')opts.append(btn('Сыграть в кости',()=>dice(n)));
     if(n.id==='pasha')opts.append(btn('Сменить причёску и цвет',()=>barber(n)));
-    if(['zoya','grisha','luda','habar'].includes(n.id))opts.append(btn('Спросить, что нового',()=>{const rum=['Говорят, у болота стоит хижина, а в хижине — пёс. Или два пса.','Вороны боятся только Ордена Фильтра. И своих же ворон.','Светляка подпускать нельзя. Бах — и ты светишься.','Мутокрысы бегают стаями. Одна крыса — к беде, пять — к ужину.','Заперто — не значит пусто. В Мёртвом городе полно ящиков.','У каждого костра можно передохнуть. И очнуться там, если что.','На Химкомбинате аккумуляторов — хоть генератор собирай.'];log(n.n+': «'+rum[Math.floor(Math.random()*rum.length)]+'»')}));
+    if(['zoya','grisha','luda','habar'].includes(n.id))opts.append(btn('Спросить, что нового',()=>{const rum=['Говорят, у болота стоит хижина, а в хижине — пёс. Или два пса.','Вороны боятся только Ордена Фильтра. И своих же ворон.','Светляка подпускать нельзя. Бах — и ты светишься.','Мутокрысы бегают стаями. Одна крыса — к беде, пять — к ужину.','Заперто — не значит пусто. В Рубеже полно ящиков.','У каждого костра можно передохнуть. И очнуться там, если что.','На Химкомбинате аккумуляторов — хоть генератор собирай.'];log(n.n+': «'+rum[Math.floor(Math.random()*rum.length)]+'»')}));
     opts.append(btn('Уйти',closeWin));
   })}
 function shopBuy(n){
@@ -2041,7 +2041,7 @@ function mapView(b){
   const left=el('div');left.append(el('div','sec',M.name),cnv);const lg2=el('div','legend');for(const [col,t] of [['#ffb347','вы'],['#6ab8ff','другие игроки'],['#f2d26a','жители'],['#ff9a3a','костёр (найден)'],['#7a5a3a','костёр (не найден)'],['#f2b65c','выход'],['#ec4a2a','босс']]){const sp=el('span');const i=el('i');i.style.background=col;sp.append(i,document.createTextNode(t));lg2.append(sp)}left.append(lg2);
   const right=el('div');right.append(el('div','sec','Пустошь'));const l=el('div','list');
   for(const m of Object.values(MAPS)){const r=el('div','row'+(m.id===M.id?' done':''));const gw=el('div','grow');const f=m.fires[0];gw.append(el('div','t',m.name+(m.id===M.id?' · вы здесь':'')),el('div','s',(m.safe?'Безопасно':m.rad?'Радиация, опасно':'Опасно')+' · костёр: '+(S.fires.includes(f.id)?'найден':'не найден')));r.append(gw);l.append(r)}
-  right.append(l,el('p','note','Дороги: Ржавый Колокол → Мёртвый город → Химкомбинат «Заря». На юг от Колокола — Гнилое болото. Между найденными кострами можно перемещаться.'));
+  right.append(l,el('p','note','Дороги: Ржавый Колокол → Рубеж → Химкомбинат «Заря». На юг от Колокола — Гнилое болото. Между найденными кострами можно перемещаться.'));
   wrap.append(left,right);b.append(wrap)}
 function settingsView(b){
   b.append(el('div','sec','Звук'));
@@ -2595,10 +2595,10 @@ function genCity(){
   const bar=genBar(),cel=genCellar();MAPS.bar=bar;MAPS.cellar=cel;
   linkPair('hub',29,9,'bar',12,14,'Бар «Ржавая кружка»','Выход на улицу');linkPair('hub',11,4,'cellar',2,2,'Подвал Сени','Наверх');
   const tol=NPCS.find(n=>n.id==='tolik');Object.assign(tol,{map:'bar',x:7,y:2,a:Math.PI/2});
-  // подвалы Мёртвого города
+  // подвалы Рубежа
   const rg=MAPS.ruins.g,RR=rng(777);let made=0;
   for(let t=0;t<4000&&made<2;t++){const x=20+Math.floor(RR()*30),y=2+Math.floor(RR()*36);if(rg[y][x]==='_'&&freeAround(rg,x,y,['_'])){rg[y][x]='H';made++;const id='ruins_b'+made;
-    MAPS[id]=genInterior({id,name:'Подвал в Мёртвом городе',w:22,h:14,seed:900+made*17,theme:'base',up:true,tier:1});linkPair('ruins',x,y,id,2,2,'Подвал','Наверх')}}
+    MAPS[id]=genInterior({id,name:'Подвал в Рубеже',w:22,h:14,seed:900+made*17,theme:'base',up:true,tier:1});linkPair('ruins',x,y,id,2,2,'Подвал','Наверх')}}
   // восток Химкомбината — дорога в город
   MAPS.chem.g[18][49]='=';MAPS.chem.g[19][49]='=';
   const city=genCity();MAPS.city=city;MAPS.chem.exits.push({x:49,y:18,w:1,h:2,to:'city',tx:1,ty:city.ey,label:'Город Заречный'});
@@ -3073,7 +3073,7 @@ TABVIEW.quests=function(b){questsView(b);const rq=rqInit();b.append(el('div','se
 
 // ---------- Карта мира ----------
 {const _mv=mapView;mapView=function(b){if(!M.interior){_mv(b);const right=b.querySelector('.mapwrap > div:last-child .list');if(right){right.replaceChildren();for(const id of OUTDOOR){const m=MAPS[id];const r=el('div','row'+(m.id===M.id?' done':''));const gw=el('div','grow');const f=m.fires[0];gw.append(el('div','t',m.name+(m.id===M.id?' · вы здесь':'')),el('div','s',(m.safe?'Безопасно':m.pvp?'Опасно · PvP':m.rad?'Радиация, опасно':'Опасно')+(f?' · костёр: '+(S.fires.includes(f.id)?'найден':'не найден'):'')));r.append(gw);right.append(r)}}
-    const note=b.querySelector('.note');if(note)note.textContent='Дороги: Ржавый Колокол → Мёртвый город → Химкомбинат «Заря» → Город Заречный. На юг от Колокола — Гнилое болото. Между найденными кострами можно перемещаться.';return}
+    const note=b.querySelector('.note');if(note)note.textContent='Дороги: Ржавый Колокол → Рубеж → Химкомбинат «Заря» → Город Заречный. На юг от Колокола — Гнилое болото. Между найденными кострами можно перемещаться.';return}
     const s=Math.min(14,Math.floor(560/M.w));const cnv=document.createElement('canvas');const d=Math.min(2,window.devicePixelRatio||1);cnv.width=M.w*s*d;cnv.height=M.h*s*d;cnv.style.cssText='width:100%;max-width:'+(M.w*s)+'px;border-radius:10px;border:1px solid var(--line)';const c=cnv.getContext('2d');c.scale(d,d);
     for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++){c.fillStyle=MINICOL(M.g[y][x]);c.fillRect(x*s,y*s,s,s)}
     for(const t of rqTargets()){c.fillStyle='#c78aff';circ(c,t.x*s,t.y*s,5)}c.fillStyle='#ffb347';circ(c,P.x*s,P.y*s,5);
@@ -4785,7 +4785,7 @@ addEventListener('resize',()=>setTimeout(applyRotl,60));addEventListener('orient
   const r=el('div','startrow');for(const [k,n] of [['auto',IOS?'Авто (вкл. на iPhone)':'Авто (только iPhone)'],['on','Всегда'],['off','Выкл.']])r.append(btn(n,()=>{ROTL.mode=k;try{localStorage.setItem('osadok_rotl',k)}catch(e){}applyRotl();openTab('settings')},ROTL.mode===k?'btn primary':'btn'));box.append(r);b.append(box)}_sv(b)}}
 
 // ================= КАРТЫ: СЕКТОРА И «ЖИВАЯ» ЗЕМЛЯ =================
-// У каждой локации своя сетка секторов: посёлок 10×10, болото 15×10, Мёртвый город 16×12 и т. д. —
+// У каждой локации своя сетка секторов: посёлок 10×10, болото 15×10, Рубеж 16×12 и т. д. —
 // чем крупнее локация, тем больше клеток. Имя сектора — «столбец.ряд», считая слева и сверху: 1.1, 3.10.
 // Сетка и подписи рисуются в кэш земли один раз и не тормозят игру.
 const SECGRID={hub:[10,10],swamp:[15,10],ruins:[16,12],chem:[14,12],city:[30,24],lab1:[10,8],lab2:[10,8],lab3:[10,8]};
@@ -4820,7 +4820,7 @@ if(typeof drawPlan==='function'){const _dp=drawPlan;drawPlan=function(m,maxW){co
 // переключатель сетки в «Настройках»
 {const _sv=TABVIEW.settings;TABVIEW.settings=b=>{const box=el('div');box.append(el('div','sec','Сетка секторов на карте'));const r=el('div','startrow');
   r.append(btn('Показывать',()=>{GRID.on=true;try{localStorage.setItem('osadok_grid','1')}catch(e){}TC.chunks.clear();openTab('settings')},GRID.on?'btn primary':'btn'),btn('Скрыть',()=>{GRID.on=false;try{localStorage.setItem('osadok_grid','0')}catch(e){}TC.chunks.clear();openTab('settings')},GRID.on?'btn':'btn primary'));
-  box.append(r,el('p','muted small','У каждой локации своя сетка секторов: посёлок 10×10, болото 15×10, Мёртвый город 16×12, Заречный 30×24 — чем крупнее локация, тем больше клеток. Номер сектора — «столбец.ряд», считая слева и сверху. Он показан на мини-карте и на плане во вкладке «Карта».'));b.append(box);_sv(b)}}
+  box.append(r,el('p','muted small','У каждой локации своя сетка секторов: посёлок 10×10, болото 15×10, Рубеж 16×12, Заречный 30×24 — чем крупнее локация, тем больше клеток. Номер сектора — «столбец.ряд», считая слева и сверху. Он показан на мини-карте и на плане во вкладке «Карта».'));b.append(box);_sv(b)}}
 
 // ================= ИЗНОС СНАРЯЖЕНИЯ, ПОЧИНКА, ГИЛЬЗЫ =================
 // У оружия, брони, касок, противогазов и перчаток есть состояние 0–100%. Износ пока низкий.
@@ -9388,7 +9388,7 @@ function dsSkip(e,p,d,r){if(p.df&2)return true;if(!(p.df&1)||d.fac!=='crows')ret
 function dsHide(e){return DS_ON&&!!(S&&S.ds&&S.ds.pass)&&dsIn9()&&!e.ds}
 const DS_STEPS={1:'Поговорите со Степаном в баре — он что-то недоговаривает.',
   11:'Соберите 50000 крышек и отнесите Шраму: Дом №9 в Заречном, 4 этаж. Часовой у входа берёт 5000 за проход.',12:'Шрам требует ещё 10000 крышек «процентов».',13:'Долг уплачен. Вернитесь к Степану в бар.',
-  21:'Соберите дань: 5 жетонов с Чистильщиков на Гнилом болоте.',22:'Подожгите склад торговца Жилы в Мёртвом городе.',
+  21:'Соберите дань: 5 жетонов с Чистильщиков на Гнилом болоте.',22:'Подожгите склад торговца Жилы в Рубеже.',
   23:'Зайдите к Шраму (Дом №9, 4 этаж) за посылкой. Часовой берёт 5000 за проход.',230:'Отнесите посылку курьеру Воронов в Чернолесье. Не открывайте.',
   24:'Вернитесь к Шраму (Дом №9, 4 этаж) — у него последнее дело.',25:'Шрам велел убрать Сталкера Митяя. Он в баре «Ржавая кружка».',
   31:'Разберитесь с часовым у входа в Дом №9: напоите водкой или вырубите.',32:'Допросите Сиплого на 1 этаже Дома №9.',33:'Логово Шрама — 4 этаж Дома №9. Сначала охрана, потом сам Шрам.',
@@ -9502,7 +9502,7 @@ setInterval(()=>{if(!DS_ON||!S||!M||dsSt()!==33||M.id!=='cb9_4'||!S.ds.sp||S.ds.
   const D=S.ds;D.boss=1;DSS.bT=Date.now()+4000;const p=dsPos('office');dsSay(DS_SHRAM,'Ну всё, ангел. Сам так сам.','#ec7a62');setTimeout(()=>{if(M.id!=='cb9_4')return;DS_SHRAM.map='-';const b=dsSpawn('gunner',p[0],p[1],'boss',5*dsHpK());b.dsBoss=1;log('⚠ Шрам берётся за автомат!','bad')},1200)},700);
 // ---------- убийства ----------
 {const _ck=creditKill;creditKill=function(e){const r=_ck.apply(this,arguments);try{if(!DS_ON||!e||!e.ds)return r;const st=dsSt(),D=S.ds;
-  if(e.ds==='tax'&&st===21){D.n=(D.n|0)+1;add('ds_tag',1);floatText(e.x,e.y-1,'+ жетон дани','#f2d28a');dirty=true;if(D.n>=5)dsSet(22,'Дань собрана. Теперь склад торговца Жилы в Мёртвом городе — Жила тоже не платит.')}
+  if(e.ds==='tax'&&st===21){D.n=(D.n|0)+1;add('ds_tag',1);floatText(e.x,e.y-1,'+ жетон дани','#f2d28a');dirty=true;if(D.n>=5)dsSet(22,'Дань собрана. Теперь склад торговца Жилы в Рубеже — Жила тоже не платит.')}
   else if(e.dsBoss&&st===33)dsFinish(e)}catch(x){}return r}}
 // ---------- путь 3: Шрам повержен — добить или вырубить, книгу — в огонь ----------
 async function dsFinish(e){const D=S.ds;D.sh=[e.x-.5,e.y-.5];DS_LIE.add(DS_SHRAM.lk);Object.assign(DS_SHRAM,{map:'cb9_4',x:D.sh[0],y:D.sh[1]});await dsWait(900);dsSay(DS_SHRAM,'Кх… Ну давай, ангел…','#ec7a62');await dsWait(900);
@@ -9692,7 +9692,7 @@ function rollPose(c,x,y,k,dir){const ease=t=>t*t*(3-2*t);
 
 // ================= v67: СЮЖЕТНЫЙ КВЕСТ «НОВЫЙ МАРШРУТ» (ТОЛЬКО ТЕСТ) =================
 // После «Долга Степана». Колоколу нужна новая дорога за реку — старую держат Вороны. Степан берётся вести второй грузовик.
-// Игрок разведывает путь (Гнилое болото, Мёртвый город, Чернолесье), добывает для грузовика бензин, колесо и аккумулятор,
+// Игрок разведывает путь (Гнилое болото, Рубеж, Чернолесье), добывает для грузовика бензин, колесо и аккумулятор,
 // а потом охраняет грузовик в Чернолесье: он едет сам, на пути три засады. Взорвут грузовик — снова с последней засады.
 // Награда — караванщик в Колоколе с товарами из-за реки. Всё — только у этого игрока.
 // ПОКА ТОЛЬКО В ТЕСТОВЫХ КОМНАТАХ (?room=…): в основном мире его нет, пока администратор не решит.
@@ -9704,8 +9704,8 @@ Object.assign(ITEMS,{
 WT.nr_fuel=8;WT.nr_wheel=10;WT.nr_batt=6;
 const nrSt=()=>S&&S.nr?S.nr.st|0:0;
 function nrSet(st,msg){S.nr=S.nr||{};Object.assign(S.nr,{st,sp:{}});dirty=true;if(msg)log(msg,'good');nrHud();try{saveLocal()}catch(e){}}
-const NR_STEPS={1:'Поговорите со Степаном в баре.',2:'Разведайте путь: отметьте опасные места на Гнилом болоте, в Мёртвом городе и в Чернолесье.',
-  3:'Добудьте для грузовика бензин (Химкомбинат), колесо (Заречный) и аккумулятор (подвал Мёртвого города).',4:'Отнесите всё Степану в бар.',
+const NR_STEPS={1:'Поговорите со Степаном в баре.',2:'Разведайте путь: отметьте опасные места на Гнилом болоте, в Рубеже и в Чернолесье.',
+  3:'Добудьте для грузовика бензин (Химкомбинат), колесо (Заречный) и аккумулятор (подвал Рубежа).',4:'Отнесите всё Степану в бар.',
   5:'Грузовик ждёт у въезда в Чернолесье. Охраняйте его до реки — держитесь рядом.',6:'Доехали! Поговорите со Степаном у реки.',99:'Пройден.'};
 // ---------- точки ----------
 const NRP={};
@@ -9768,7 +9768,7 @@ setInterval(()=>{try{if(!NR_ON||!S||!M||M.id!=='wild'||nrSt()!==5||!S.nr.tk)retu
   for(const e of nrFoes())if(Math.hypot(e.x-tk.x,e.y-tk.y)>16){const q=rrFree(M,tk.x+(Math.random()-.5)*8,tk.y+(Math.random()-.5)*8,2,6);e.x=q[0]+.5;e.y=q[1]+.5;e.tg=myNetId()}}catch(e){}},3000);
 function nrRing(types,cx,cy,r0,r1,tag,mul){types.forEach((t,i)=>{const a=i/types.length*Math.PI*2;const q=rrFree(M,cx+Math.cos(a)*(r0+r1)/2,cy+Math.sin(a)*(r0+r1)/2,0,3);nrSpawn(t,q[0],q[1],tag,mul)})}
 function nrCheck(id){if(!NR_ON||!S||!S.nr||!M||M.id!==id)return;const st=nrSt(),D=S.nr;D.sp=D.sp||{};
-  // разведка: дошёл до точки — отметил (в Мёртвом городе на точке ждут псы)
+  // разведка: дошёл до точки — отметил (в Рубеже на точке ждут псы)
   if(st===2){D.sc=D.sc||[];NR_SCOUT.forEach(([m,k,txt],i)=>{if(m!==id||D.sc[i])return;const p=nrPos(k);
     if(id==='ruins'&&!D.sp.dogs&&Math.hypot(P.x-p[0]-.5,P.y-p[1]-.5)<14){D.sp.dogs=1;nrRing(['dog','dog','dog'],p[0],p[1],3,5,'scout',nrHpK());log('У завала — стая слепых псов. Видимо, тоже разведчики.','bad')}
     if(Math.hypot(P.x-p[0]-.5,P.y-p[1]-.5)<2.2){D.sc[i]=1;dirty=true;floatText(P.x,P.y-1.2,'📍 Отмечено','#f2d28a',true);log('📍 Разведка: '+MAPS[m].name+' — '+txt+'.','good');
@@ -9826,7 +9826,7 @@ function nrCancel(){if(!confirm('Отменить «Новый маршрут»?
 {const _nd=npcDialog;npcDialog=function(n){_nd(n);if(!NR_ON||!S)return;const o=ov.querySelector('.opts');if(!o)return;const add=(t,fn,cls)=>o.insertBefore(btn(t,fn,cls||'btn primary'),o.lastElementChild);const st=nrSt(),D=S.nr||{};
   if(n.id==='rr_stepan'){
     if(st===0&&typeof dsSt==='function'&&dsSt()>=99)add('📜 «Чем займёмся, Степан?»',()=>{closeWin();nrTalk('Водитель Степан',['— Пока Вороны держат старую дорогу, Колокол у них на поводке. Каждая банка тушёнки — через их таможню.','— Есть другая дорога. Через болото, город и Чернолесье — к броду. Никто по ней не ездил. Ну, кто ездил — не рассказывал.','— Второй грузовик у меня есть. Ржавый, злой, без колеса. Поведу его сам. А ты — охраняй. Ну что, проложим маршрут?'],
-      [btn('Проложим',()=>{closeWin();S.nr={st:0};nrSet(2,'Сначала разведка: Гнилое болото, Мёртвый город и Чернолесье. Отметьте опасные места.')},'btn primary'),btn('Не сейчас',()=>closeWin())])});
+      [btn('Проложим',()=>{closeWin();S.nr={st:0};nrSet(2,'Сначала разведка: Гнилое болото, Рубеж и Чернолесье. Отметьте опасные места.')},'btn primary'),btn('Не сейчас',()=>closeWin())])});
     if(st===4&&NR_PARTS.every(([id])=>has(id)))add('🔧 Отдать бензин, колесо и аккумулятор',()=>{closeWin();for(const [id] of NR_PARTS)take(id,1);nrSet(5,'Степан: «Ну, зверь, просыпайся!» Грузовик ждёт у въезда в Чернолесье (со стороны Гнилого болота).');
       log('Степан ковыряется в моторе. Мотор кашляет, чихает — и рычит. Степан тоже.','sys')});
     if(st>=1&&st<99)add('✖ Отменить квест «Новый маршрут»',()=>{closeWin();nrCancel()},'btn')}
@@ -10756,7 +10756,7 @@ const SNOWG=new Set(['.',',','T','=','c','r','g','%','f','A','S']);
 function snowyAt(m,x,y){if(!WIN.on||!m||m.interior)return false;const ch=m.g[y]&&m.g[y][x];if(ch==null||SNOWX.has(ch))return false;if(WFLOOR(m,x,y))return false;if(canoAt(m,x,y))return false;return true}
 function snowTile(c,m,px,py,x,y){const ch=m.g[y][x];const road=ch==='='||ch==='c';const obj=!SNOWG.has(ch);c.save();c.beginPath();c.rect(px,py,T,T);c.clip();
   if(obj){const g=c.createRadialGradient(px+16,py+16,4,px+16,py+16,22);g.addColorStop(0,'rgba(232,238,245,.15)');g.addColorStop(.6,'rgba(232,238,245,.7)');g.addColorStop(1,'rgba(232,238,245,.92)');c.fillStyle=g;c.fillRect(px,py,T,T);c.restore();return}
-  c.globalAlpha=road?.8:.95;c.fillStyle='#cfd8e3';c.fillRect(px,py,T,T);c.globalAlpha=1;
+  c.globalAlpha=road?.8:.95;c.fillStyle='#cfd8e3';c.fillRect(px,py,T,T);c.globalAlpha=1;gptTex(c,road?'snowroad':'snow',px,py,x,y,.8);
   for(let gy=Math.floor(y/2)-1;gy<=Math.floor(y/2)+1;gy++)for(let gx=Math.floor(x/2)-1;gx<=Math.floor(x/2)+1;gx++){const hh=hash2(gx*19+5,gy*23+7);const cx=(gx*2+hash2(gx*3,gy)*2)*T,cy=(gy*2+hash2(gx,gy*3)*2)*T,r=(1.1+hh*1.3)*T;
     const g=c.createRadialGradient(cx,cy,0,cx,cy,r);if(hh>.5){g.addColorStop(0,'rgba(240,245,250,.55)');g.addColorStop(1,'rgba(240,245,250,0)')}else{g.addColorStop(0,'rgba(120,142,180,.34)');g.addColorStop(1,'rgba(120,142,180,0)')}c.fillStyle=g;c.fillRect(px,py,T,T)}
   if(road){const q=(a,b)=>{const k=m.g[y+b]&&m.g[y+b][x+a];return k==='='||k==='c'};
@@ -11302,7 +11302,7 @@ function nyDrawDay(c,tm){if(!nyHub())return;c.save();const blink=Math.floor(tm/4
 function nyGlow(c,tm){if(!nyHub())return;c.save();c.globalCompositeOperation='lighter';const blink=Math.floor(tm/450);
   const halo=(x,y,r,col,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=a;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
   if(NY.blds)for(const b of NY.blds)for(const [yy,top] of [[b.y1,0],[b.y0,1]]){const Y=yy*T+(top?2:-3);let k=0;for(let x=b.x0;x<b.x1;x++)for(const q of [.25,.5,.75]){k++;if((k+blink)%3===0)continue;halo(x*T+q*T,Y+(4*q*(1-q))*3+1.5,7,NY.cols[(k+x)%5],.85)}}
-  for(const [x,y] of NY.lamps){halo(x*T+7,y*T-23,22,'rgba(255,220,150,.9)',.9);halo(x*T+4,y*T,30,'rgba(255,200,120,.35)',.8)}
+  for(const [x,y] of NY.lamps){halo(x*T+7,y*T-23,22,'rgba(255,220,150,.9)',.9);const rd=y===28.4,vd=x===14.4;halo(x*T+(vd?-40:4),y*T+(rd?42:0),rd||vd?128:46,'rgba(255,196,110,'+(rd||vd?.5:.35)+')',.9)}
   c.restore()}
 {const _af=drawAutumnFx;drawAutumnFx=function(c){try{if(nyHub()){if(!M.lamps)nyPrep(M);nyDrawDay(c,now)}}catch(e){}return _af(c)}}
 {const _nt=nvgTint;nvgTint=function(c,W,H){const r=_nt.apply(this,arguments);try{if(nyHub()&&!(typeof B3!=='undefined'&&B3&&B3.on)){const cyc=timeLock==='day'?.5:timeLock==='night'?0:(typeof realCyc==='function'?realCyc():(Date.now()/1000%5760)/5760);if(darkLevel(cyc)>.15)nyGlow(c,now)}}catch(e){}return r}}
@@ -11361,7 +11361,7 @@ function mxTrail(g,R,xa,xb,yy,H){let y=yy;for(let x=xa;x<xb;x++){if(SOLID.has(g[
 function mxLake(g,R,cx,cy,rx,ry,x0,x1,H){for(let y=1;y<H-1;y++)for(let x=x0;x<x1;x++){const d=Math.hypot((x-cx)/rx,(y-cy)/ry);if(d<1)g[y][x]=d<.62?'W':'~'}}
 const MX_OLD={};
 try{
-// Мёртвый город: +28 рядов на юг
+// Рубеж: +28 рядов на юг
 {const m=MAPS.ruins;MX_OLD.ruins=[m.w,m.h];const A=m.w*m.h,y0=mxGrowS(m,28,'.','#'),g=m.g,R=rng(5151),W=m.w,H=m.h;
   for(const x of [14,28,42])for(let y=y0;y<H-1;y++){g[y][x]='=';g[y][x+1]='='}
   for(const y of [52,62])for(let x=1;x<W-1;x++){g[y][x]='=';g[y+1][x]='='}
@@ -11618,7 +11618,7 @@ const RQ_CD=15*60e3;
 {const _rop=rqOptions;rqOptions=function(g,opts,back){_rop.apply(this,arguments);try{const rq=rqInit();const cd=rq.cd&&rq.cd[g];if(cd&&cd>Date.now())opts.append(el('div','muted small','⏳ Новые поручения здесь будут через '+fmtHM(cd-Date.now())+'.'))}catch(e){}}}
 // ---------- четыре зимних мини-сюжета (проходятся один раз) ----------
 const WQ={
-  wi_a1:{giver:'ippolit',lvl:3,t:'Колокол в метель',d:'Сын мой, в метель над городом слышен звон. Колокольня на юге Мёртвого города давно пуста. Сходи, посмотри, кто там звонит. Место отмечено на карте.',goal:{flag:'wiBell'},rew:{caps:3000,xp:500,items:{mandarin:2}}},
+  wi_a1:{giver:'ippolit',lvl:3,t:'Колокол в метель',d:'Сын мой, в метель над городом слышен звон. Колокольня на юге Рубежа давно пуста. Сходи, посмотри, кто там звонит. Место отмечено на карте.',goal:{flag:'wiBell'},rew:{caps:3000,xp:500,items:{mandarin:2}}},
   wi_a2:{giver:'ippolit',pre:'wi_a1',lvl:3,t:'Гнёзда метельниц',d:'Значит, это метельницы бьют крыльями о колокол. Они свили там гнёзда и кидаются на прихожан. Изгони шестерых.',goal:{kill:'wowl',n:6},rew:{caps:5000,xp:900,items:{wgift:1}}},
   wi_a3:{giver:'ippolit',pre:'wi_a2',lvl:4,t:'Тёплый звон',d:'Колокол на морозе треснет. Принеси четыре пера метельницы — обмотаю язык, и звон будет мягким, как до Катастрофы.',goal:{bring:'w_feather',n:4},rew:{caps:8000,xp:1500,items:{wbox:1}}},
   wi_b1:{giver:'olya',lvl:7,t:'Зимний госпиталь',d:'Морозы пришли, а бинтов нет. Обморожения лечить нечем. Принеси пять бинтов.',goal:{bring:'bandage',n:5},rew:{caps:4000,xp:800}},
@@ -11626,7 +11626,7 @@ const WQ={
   wi_b3:{giver:'olya',pre:'wi_b2',lvl:8,t:'Отморозки',d:'Сталкер сказал, его загнали в снег отморозки. Они бродят по Городу и нападают на раненых. Убей пятерых.',goal:{kill:'wzomb',n:5},rew:{caps:10000,xp:2000,items:{wgift:1,medkit:2}}},
   wi_c1:{giver:'vet',lvl:2,t:'Пропал Бублик',d:'Мой пёс Бублик убежал в метель! Последний раз его видели у болота. Поищи следы на западе Гнилого болота. Место отмечено на карте.',goal:{flag:'wiPup1'},rew:{caps:3000,xp:500}},
   wi_c2:{giver:'vet',pre:'wi_c1',lvl:3,t:'Волки на следу',d:'Следы и волчьи рядом… Ледяные волки идут за ним! Перебей четырёх, пока они его не нагнали.',goal:{kill:'wwolf',n:4},rew:{caps:5000,xp:900,items:{wgift:1}}},
-  wi_c3:{giver:'vet',pre:'wi_c2',lvl:4,t:'Бублик, домой!',d:'Охотники видели собаку в развалинах на западе Мёртвого города. Найди Бублика и скажи ему, что я жду. Место отмечено на карте.',goal:{flag:'wiPup2'},rew:{caps:8000,xp:1500,items:{wbox:1}}},
+  wi_c3:{giver:'vet',pre:'wi_c2',lvl:4,t:'Бублик, домой!',d:'Охотники видели собаку в развалинах на западе Рубежа. Найди Бублика и скажи ему, что я жду. Место отмечено на карте.',goal:{flag:'wiPup2'},rew:{caps:8000,xp:1500,items:{wbox:1}}},
   wi_d1:{giver:'zoya',lvl:5,t:'Последний караван',d:'Внучек мой шёл с караваном из Города, да метель их накрыла. Найди их грузовик на востоке Города. Место отмечено на карте.',goal:{flag:'wiTruck'},rew:{caps:4000,xp:800}},
   wi_d2:{giver:'zoya',pre:'wi_d1',lvl:6,t:'Шатун у каравана',d:'Грузовик разорён, а следы огромные… Ледяной шатун! Внучек успел спрятаться. Убей зверя, чтобы он мог вернуться.',goal:{kill:'wbear',n:1},rew:{caps:9000,xp:2000,items:{wgift:1}}},
   wi_d3:{giver:'zoya',pre:'wi_d2',lvl:7,t:'Тулуп для внучка',d:'Вернулся, живой! Только тулуп его волки порвали. Принеси шкуру шатуна — сошью новый, на всю зиму.',goal:{bring:'w_bpelt',n:1},rew:{caps:14000,xp:3000,items:{wbox:2,shampan:1}}}};
@@ -12365,8 +12365,223 @@ function drawCover(c,ch,px,py,x,y){const cx=px+16,by=py+28;c.fillStyle='rgba(20,
 .pk-felt{background:url(gpt-ui_table.png?v=101) center/100% 100% no-repeat!important;border:none!important;box-shadow:0 18px 40px rgba(0,0,0,.6)!important}
 .pk-felt::after{display:none}
 .win.gameWin>.body{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 40%,rgba(0,0,0,.55) 100%),url(gpt-ui_table.png?v=101) center/170% auto!important;border-radius:6px}
-@media (pointer:coarse){.win:has(> .tabs){border-width:40px 30px 21px 21px!important}.win:not(:has(> .tabs)){border-width:14px!important}}`;document.head.append(st)}
+@media (pointer:coarse){.win:has(> .tabs){border-width:18px 26px 12px 14px!important}.win:has(> .tabs)>.body{margin:2px}.win:has(> .tabs)>header{padding:4px 10px}.win:not(:has(> .tabs)){border-width:9px!important}}`;document.head.append(st)}
 {const _ow=openWin;openWin=function(title,build,o){const r=_ow.apply(this,arguments);try{if(/Кости|Шахмат|Шашк|Дурак|Покер|Нард|Карт/.test(String(title))){const w=ov.querySelector('.win');if(w)w.classList.add('gameWin')}}catch(e){}return r}}
+// ================= v102: ПОКРЫТИЯ ИЗ ChatGPT (полы, дороги, снег, земля, болото) =================
+// Лист 4×2 квадратных текстур. Каждая делается бесшовной (края переходят друг в друга) и ложится на 4×4 клетки мира.
+// Нет картинки — остаётся прежний рисунок.
+const GTX={},GTN=256;
+function gtSeam(im,sx,sy,sw,sh){const N=GTN,B=56,F=N+B,mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  const a=mk(F,F);a.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,F,F);
+  const mix=(src,w,h,vert)=>{const o=mk(w,h),x=o.getContext('2d');x.drawImage(src,0,0);const b=mk(vert?w:B,vert?B:h),y=b.getContext('2d');if(vert)y.drawImage(src,0,-N);else y.drawImage(src,-N,0);
+    y.globalCompositeOperation='destination-in';const g=vert?y.createLinearGradient(0,0,0,B):y.createLinearGradient(0,0,B,0);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');y.fillStyle=g;y.fillRect(0,0,b.width,b.height);x.drawImage(b,0,0);return o};
+  return mix(mix(a,N,F,false),N,N,true)}
+function gptTexSheet(name,cols,rows,keys){const im=new Image();im.onload=()=>{try{const cw=im.width/cols,ch=im.height/rows;keys.forEach((k,i)=>{const q=Math.min(cw,ch)*(k==='wood'?.904:.888);/* плитка 70 px и доски 57 px укладываются целое число раз */GTX[k]=gtSeam(im,(i%cols+.5)*cw-q/2,(Math.floor(i/cols)+.5)*ch-q/2,q,q)});try{invalidateTiles()}catch(e){}}catch(e){console.warn('gpt tex',e)}};im.src='gpt-'+name+'.jpg?v=102'}
+function gptTex(c,k,px,py,x,y,a){const t=GTX[k];if(!t)return false;const q=GTN/4,o=c.globalAlpha;c.globalAlpha=o*(a==null?1:a);c.drawImage(t,(((x%4)+4)%4)*q,(((y%4)+4)%4)*q,q,q,px,py,T,T);c.globalAlpha=o;return true}
+{const _f=drawFloor;drawFloor=function(c,px,py,x,y){if(gptTex(c,M&&M.id==='hospital'?'tile':'wood',px,py,x,y)){castShadows(c,px,py,x,y);return}return _f.apply(this,arguments)}}
+{const _f=drawTileFloor;drawTileFloor=function(c,px,py,x,y,h){if(gptTex(c,M.theme==='base'?'concrete':'tile',px,py,x,y)){c.fillStyle='rgba(0,0,0,.18)';if(isWall(tAt(x,y-1)))c.fillRect(px,py,T,4);return}return _f.apply(this,arguments)}}
+{const _f=drawRoad;drawRoad=function(c,px,py,x,y,mid,h){const r=_f.apply(this,arguments);gptTex(c,mid==='hub'||mid==='swamp'?'dirt':'asphalt',px,py,x,y,.75);return r}}
+{const _f=drawGround;drawGround=function(c,px,py,x,y,mid,gk,h){const r=_f.apply(this,arguments);gptTex(c,'dirt',px,py,x,y,gk===','?.25:.5);return r}}
+// вода: мягкий берег. waterOver рисует воду соседних клеток и поверх снега — без ступенек
+let WMASK=null;const isWat=q=>q==='~'||q==='W';
+function waterOver(c,px,py,x,y,a){const K=3;if(!WMASK){WMASK=document.createElement('canvas');WMASK.width=WMASK.height=T*K}const g=WMASK.getContext('2d');let any=false;
+  g.setTransform(K,0,0,K,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,T,T);
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!isWat(tAt(x+dx,y+dy)))continue;any=true;const cx=(dx+.5)*T,cy=(dy+.5)*T,R=T*(.86+hash2(x+dx,y+dy)*.16),q=g.createRadialGradient(cx,cy,0,cx,cy,R);q.addColorStop(0,'#000');q.addColorStop(.82,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,T,T)}
+  if(!any)return;g.globalCompositeOperation='source-in';gptTex(g,'water',0,0,x,y);c.save();c.globalAlpha=a;c.drawImage(WMASK,px,py,T,T);c.restore()}
+{const _f=drawWater;drawWater=function(c,px,py,x,y,deep,t,h){const r=_f.apply(this,arguments);if(!GTX.water)return r;waterOver(c,px,py,x,y,1);
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(tAt(x+dx,y+dy)!=='W')continue;const cx=px+(dx+.5)*T,cy=py+(dy+.5)*T,q=c.createRadialGradient(cx,cy,0,cx,cy,T*1.1);q.addColorStop(0,'rgba(6,14,8,.42)');q.addColorStop(.4,'rgba(6,14,8,.3)');q.addColorStop(1,'rgba(6,14,8,0)');c.fillStyle=q;c.fillRect(px,py,T,T)}return r}}
+{const _s=snowTile;snowTile=function(c,m,px,py,x,y){const r=_s.apply(this,arguments);if(GTX.water&&m===M&&SNOWG.has(m.g[y][x]))waterOver(c,px,py,x,y,1);return r}}
+// бочка с огнём: снег под ней уже в кэше клеток, землю заново не рисуем (был тёмный квадрат)
+{const _t=drawTile;drawTile=function(c,ch,x,y,mid,t){if(ch==='f'&&M&&snowyAt(M,x,y)){drawFire(c,x*T,y*T,x,y,t);return}return _t.apply(this,arguments)}}
+gptTexSheet('ground1',4,2,['wood','tile','concrete','asphalt','snowroad','snow','dirt','water']);
+// ================= v103: ПОЛУРАЗРУШЕННЫЕ ЗДАНИЯ И КРЫШИ ИЗ ChatGPT =================
+gptTexSheet('roofs1',4,2,['rIron','rZinc','rGreen','rSlate','rTar','wBrick','wPlaster','debris']);
+gptSheet('build1',3,2,['hIron','hSlate','hBrick','hHangar','hBarrack','hBurnt']);
+// материал крыши дома: чаще железо, реже шифер, рубероид
+function roofMat(b){const h=hash2(b.x0*7+3,b.y0*13+5);return h<.34?'rIron':h<.58?'rZinc':h<.7?'rGreen':h<.92?'rSlate':'rTar'}
+// дыры в крыше: 0–2 на дом, одинаковые у всех игроков
+function roofHoles(b){if(b.holes)return b.holes;const out=[],w=b.x1-b.x0+1,hh=b.y1-b.y0+1;const n=w*hh<6?0:hash2(b.x0+51,b.y0+17)<.2?0:w*hh>24?2:1;
+  for(let i=0;i<n;i++){const r=.75+hash2(b.x0+i*9,b.y0+3)*Math.min(1.1,Math.min(w,hh)*.22);const X=b.x0+.4+r+hash2(b.x0+i*31,b.y0+7)*Math.max(0,w-.8-2*r),Y=b.y0+.4+r*.8+hash2(b.x0+5,b.y0+i*23)*Math.max(0,hh-.8-1.6*r);
+    const p=[];for(let k=0;k<14;k++){const a=k/14*6.283,q=r*(.68+hash2(b.x0*3+k*7,b.y0+i*13)*.42);p.push([(X+Math.cos(a)*q)*T,(Y+Math.sin(a)*q*.78)*T])}out.push({X:X*T,Y:Y*T,r:r*T,p})}
+  return b.holes=out}
+const holePath=(c,h,dx=0,dy=0)=>{c.beginPath();h.p.forEach(([x,y],i)=>i?c.lineTo(x+dx,y+dy):c.moveTo(x+dx,y+dy));c.closePath()};
+function drawHoles(c,b,px,py){for(const h of roofHoles(b)){if(h.X+h.r*1.4<px||h.X-h.r*1.4>px+T||h.Y+h.r*1.4<py||h.Y-h.r*1.4>py+T)continue;c.save();c.beginPath();c.rect(px,py,T,T);c.clip();
+  holePath(c,h);c.fillStyle='#0c0a08';c.fill();c.save();holePath(c,h);c.clip();gptTex(c,'debris',px,py,Math.floor(px/T),Math.floor(py/T),.55);
+  const g=c.createRadialGradient(h.X,h.Y+h.r*.3,h.r*.1,h.X,h.Y,h.r);g.addColorStop(0,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.8)');c.fillStyle=g;c.fillRect(px,py,T,T);
+  c.lineWidth=3.4;for(const q of [-.45,.05,.5]){const yy=h.Y+q*h.r;c.strokeStyle='#1a110a';c.beginPath();c.moveTo(h.X-h.r*1.3,yy+1.2);c.lineTo(h.X+h.r*1.3,yy+4*q+1.2);c.stroke();c.strokeStyle='#5f452e';c.lineWidth=2.4;c.beginPath();c.moveTo(h.X-h.r*1.3,yy);c.lineTo(h.X+h.r*1.3,yy+4*q);c.stroke();c.lineWidth=3.4}
+  c.restore();holePath(c,h);c.strokeStyle='rgba(10,6,4,.85)';c.lineWidth=1.8;c.stroke();holePath(c,h,-.7,-1);c.strokeStyle='rgba(235,225,205,.35)';c.lineWidth=.7;c.stroke();c.restore()}}
+const roofsOn=()=>!!(GTX.rIron&&M&&!M.interior);
+{const _r=drawRoof;drawRoof=function(c,px,py,x,y,h){if(!roofsOn())return _r.apply(this,arguments);const b=roofBox(M,x,y),top=y===b.y0,bot=y===b.y1,lft=x===b.x0,rgt=x===b.x1;
+  gptTex(c,roofMat(b),px,py,x+b.x0,y+b.y0);const ym=(b.y0+b.y1+1)/2*T;
+  if(py+T>ym){c.fillStyle='rgba(0,0,0,.2)';c.fillRect(px,Math.max(py,ym),T,py+T-Math.max(py,ym))}if(ym>=py&&ym<py+T){c.fillStyle='rgba(255,240,215,.4)';c.fillRect(px,ym-1.5,T,1.5);c.fillStyle='rgba(0,0,0,.45)';c.fillRect(px,ym,T,2)}
+  if(hs(x,y,820)<.12){c.save();c.translate(px+16,py+16);c.rotate((hs(x,y,821)-.5)*.5);c.fillStyle='rgba(0,0,0,.4)';c.fillRect(-10,-7,22,17);c.fillStyle=hs(x,y,822)<.5?'#4a3a30':'#6c6f70';c.fillRect(-11,-9,22,17);c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.8;for(let i=-8;i<11;i+=4){c.beginPath();c.moveTo(i,-9);c.lineTo(i,8);c.stroke()}c.restore()}
+  drawHoles(c,b,px,py);
+  if(top){c.fillStyle='rgba(255,240,215,.25)';c.fillRect(px,py,T,1.4)}if(lft){c.fillStyle='rgba(255,240,215,.2)';c.fillRect(px,py,1.4,T)}if(bot){c.fillStyle='rgba(0,0,0,.55)';c.fillRect(px,py+T-2.4,T,2.4)}if(rgt){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(px+T-2,py,2,T)}}}
+// зимой на крыше лежат пятна снега, а не сплошное одеяло — видно железо и шифер
+{const _s=snowRoof;snowRoof=function(c,px,py,x,y){if(!roofsOn()||!GTX.snow)return _s.apply(this,arguments);const b=roofBox(M,x,y),H=roofHoles(b);c.save();c.beginPath();c.rect(px,py,T,T);c.clip();
+  for(let gy=Math.floor(y/2)-1;gy<=Math.floor(y/2)+1;gy++)for(let gx=Math.floor(x/2)-1;gx<=Math.floor(x/2)+1;gx++){const hh=hash2(gx*29+3,gy*31+9);if(hh>.52)continue;const cx=(gx*2+hash2(gx*7,gy)*2)*T,cy=(gy*2+hash2(gx,gy*7)*2)*T,r=(.45+hh*1.1)*T;if(H.some(o=>Math.hypot(o.X-cx,o.Y-cy)<o.r+r*.6))continue;
+    c.beginPath();for(let k=0;k<=18;k++){const a=k/18*6.283,q=r*(.72+hash2(gx*11+k%18,gy*5)*.4);c.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q*.62)}c.closePath();c.fillStyle='rgba(60,75,105,.35)';c.save();c.translate(.8,1.8);c.fill();c.restore();c.fillStyle='#eef3f8';c.fill();c.save();c.clip();gptTex(c,'snow',px,py,x,y,.55);c.restore()}
+  c.restore();if(y===b.y1)snowIcicles(c,px,py+T-1,5,x,y,670)}}
+// на верхе стен — рваные полосы снега, кирпич виден
+{const _s=snowWall;snowWall=function(c,px,py,x,y){if(!GTX.wBrick||!GTX.snow||!M||M.interior||!'#B'.includes(tAt(x,y)))return _s.apply(this,arguments);const face=!isWall(tAt(x,y+1)),H=face?13:T;c.save();c.beginPath();c.rect(px,py,T,H+(face?5:0));c.clip();
+  for(let gy=y-1;gy<=y+1;gy++)for(let gx=x-1;gx<=x+1;gx++){const h=hash2(gx*23+5,gy*17+3);if(h>.6)continue;const cx=(gx+hash2(gx*3,gy))*T,cy=(gy+.12+hash2(gx,gy*3)*.5)*T,r=(.3+h*.75)*T;c.beginPath();for(let k=0;k<=14;k++){const a=k/14*6.283,q=r*(.7+hash2(gx*7+k%14,gy*9)*.45);c.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q*.55)}c.closePath();c.fillStyle='#e9eff6';c.fill();c.save();c.clip();gptTex(c,'snow',px,py,x,y,.5);c.restore()}
+  c.restore();if(face&&hs(x,y,684)<.6)snowIcicles(c,px,py+13,5,x,y,660)}}
+// стены: выщербленный кирпич и облезлая штукатурка
+{const _w=drawWall;drawWall=function(c,px,py,x,y,ch,h){if(!GTX.wBrick||!M||M.interior||(ch!=='B'&&ch!=='#'))return _w.apply(this,arguments);const face=!isWall(tAt(x,y+1)),capH=face?13:T;gptTex(c,ch==='B'?'wBrick':'wPlaster',px,py,x,y);
+  c.fillStyle='rgba(20,16,12,.42)';c.fillRect(px,py,T,capH);if(!isWall(tAt(x,y-1))){c.fillStyle='rgba(255,240,215,.28)';c.fillRect(px,py,T,1.5)}if(!isWall(tAt(x-1,y))){c.fillStyle='rgba(255,240,215,.18)';c.fillRect(px,py,1.5,capH)}if(!isWall(tAt(x+1,y))){c.fillStyle='rgba(0,0,0,.4)';c.fillRect(px+T-1.6,py,1.6,capH)}
+  if(!face)return;const fy=py+capH,fh=T-capH;
+  const mid=isWall(tAt(x-1,y))&&isWall(tAt(x+1,y))&&!isWall(tAt(x-1,y+1))&&!isWall(tAt(x+1,y+1));if(mid&&hs(x,y,940)<.38&&x%2===0)wWindow(c,px+9,fy+3,14,fh-7,x,y,hs(x,y,941)<.08);
+  else if(hs(x,y,945)<.13&&GTX.debris){c.save();c.beginPath();const bx=px+6+hs(x,y,946)*8;c.moveTo(bx,fy+fh);c.lineTo(bx+2,fy+5);c.lineTo(bx+6,fy+2);c.lineTo(bx+12,fy+4);c.lineTo(bx+15,fy+fh);c.closePath();c.fillStyle='#0b0907';c.fill();c.strokeStyle='rgba(230,200,170,.4)';c.lineWidth=.8;c.stroke();c.restore()}
+  const g=c.createLinearGradient(0,fy,0,fy+fh);g.addColorStop(0,'rgba(0,0,0,.4)');g.addColorStop(.25,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(10,8,5,.5)');c.fillStyle=g;c.fillRect(px,fy,T,fh)}}
+// входы: выбитый проём, перекошенная створка, битый кирпич по бокам
+{const _d=drawDoorTile;drawDoorTile=function(c,px,py,x,y,h){_d.apply(this,arguments);if(!GTX.debris||!M||M.interior)return;const dn=!SOLID.has(tAt(x,y+1)),dy=py+(dn?12:5),dh=dn?20:22;
+  c.fillStyle='#0d0a07';c.fillRect(px+8,dy+1,16,dh-1);const g=c.createLinearGradient(0,dy,0,dy+dh);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(120,95,65,.35)');c.fillStyle=g;c.fillRect(px+8,dy+1,16,dh-1);
+  const s=hs(x,y,995)<.5?1:-1;c.save();c.translate(px+16+s*7,dy+dh);c.rotate(s*(.14+hs(x,y,996)*.12));const m=hs(x,y,990)>.6;c.fillStyle=m?'#5b4a40':'#6a4c30';c.fillRect(s>0?-8:0,-dh+1,8,dh);c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=.7;c.strokeRect(s>0?-8:0,-dh+1,8,dh);for(const q of [.25,.7]){c.beginPath();c.moveTo(s>0?-8:0,-dh*q);c.lineTo(s>0?0:8,-dh*q);c.stroke()}c.restore();
+  if(dn)for(const q of [-1,1])for(let i=0;i<6;i++){const bx=px+16+q*(9+hs(x,y,1000+i+q*9)*7),by=py+T-1-hs(x,y,1020+i+q*9)*5;c.fillStyle=['#7a3e2c','#8c4c38','#6a6660'][i%3];c.save();c.translate(bx,by);c.rotate(hs(x,y,1040+i)*3);c.fillRect(-2,-1.2,4,2.4);c.restore()}}}
+
+// ================= v103: НОВАЯ СТАРТОВАЯ ЛОКАЦИЯ =================
+// Слева — грунтовка и два двора, в центре — бетонная площадка с ангаром, баром, мастерской и мэрией, справа — река и лес,
+// снизу — асфальтовая дорога: на восток — Рубеж, по грунтовке на юг — Гнилое болото.
+SOLID.add('@');MAPCOL['@']='#5a3a2a';MAPCOL.G=MAPCOL.G||'#7d7a74';SNOWG.add('@');
+const HUB2={yard:[15,1,47,27],road:[29,30],dirt:[12,13],
+  blds:[{k:'hHangar',x:17,y:2,w:11,h:8,s:'ЛАВКА',to:'shops'},{k:'hBarrack',x:31,y:2,w:9,h:7,s:'БАР',to:'bar'},{k:'hSlate',x:17,y:19,w:9,h:7,s:'МАСТЕР',to:'workshop'},{k:'hBrick',x:31,y:18,w:9,h:8,s:'МЭРИЯ',to:'mayor'},
+    {k:'hIron',x:1,y:3,w:9,h:7},{k:'hBurnt',x:1,y:15,w:9,h:7},{k:'hSlate',x:33,y:35,w:9,h:7,flip:1}],
+  lamps:[[3.5,28.4],[10.5,28.4],[16.5,28.4],[23.5,28.4],[30.5,28.4],[37.5,28.4],[44.5,28.4],[51.5,28.4],[58.5,28.4],[14.4,4.5],[14.4,12.5],[14.4,20.5],[14.4,34.5],[14.4,40.5],[35.5,10.3],[22.5,11.2]],
+  cars:[],
+  veh:[{k:'vRed',x:42,y:4,w:4},{k:'vArmy',x:41,y:7,w:4,flip:1},{k:'vApc',x:43,y:10,w:4},{k:'vFire',x:41,y:16,w:5},{k:'vTractor',x:43,y:19,w:3,flip:1},{k:'vArmy',x:41,y:22,w:4},{k:'vRed',x:22,y:36,w:4,flip:1},{k:'vCar',x:49,y:26,w:3},{k:'vRock',x:56,y:25,w:4},{k:'vWell',x:55,y:33,w:2}]};
+gptSheet('veh1',4,2,['vRed','vArmy','vApc','vFire','vTractor','vCar','vRock','vWell']);
+function buildHub2(){const m=MAPS.hub,W=64,H=44,g=grid(W,H,'.'),R=rng(1207);const In=(x,y,a)=>x>=a[0]&&x<=a[2]&&y>=a[1]&&y<=a[3];
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(!In(x,y,HUB2.yard)&&R()<.45)g[y][x]=',';
+  for(let x=0;x<W;x++){g[0][x]='F';g[H-1][x]='F'}for(let y=0;y<H;y++){g[y][0]='F';g[y][W-1]='F'}
+  // река на северо-востоке
+  for(let y=1;y<24;y++){const cx=50.5+y*.42+Math.sin(y*.55)*1.3;for(let x=48;x<W-1;x++)if(Math.abs(x-cx)<1.9)g[y][x]='W'}
+  for(const y of HUB2.road)for(let x=1;x<W;x++)g[y][x]='=';for(const x of HUB2.dirt)for(let y=1;y<H;y++)g[y][x]='=';
+  for(const b of HUB2.blds){for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)g[y][x]='@';b.door=[b.x+(b.w>>1),b.y+b.h-1];if(b.to)g[b.door[1]][b.door[0]]='D'}
+  // бетонный забор двора и дворов слева
+  for(let x=15;x<=47;x++)if(x<19||(x>24&&x<28)||x>38)g[27][x]='G';for(let y=1;y<=27;y++)if(y>23&&y<27)g[y][47]='G';
+  for(let y=2;y<=26;y++)if((y<10||y>12)&&(y<22||y>24))g[y][11]='G';for(let x=1;x<=11;x++){g[13][x]='G';g[26][x]='G'}g[1][11]='G';
+  for(const [x,y] of HUB2.cars)g[y][x]='c';for(const v of HUB2.veh)for(let x=v.x;x<v.x+v.w;x++){g[v.y][x]='@';if(v.k==='vRock'||v.k==='vFire')g[v.y-1][x]='@'}for(const [x,y] of [[41,2],[41,3],[16,18],[28,21],[28,22],[3,12],[9,24]])g[y][x]='L';for(const [x,y] of [[40,13],[16,9],[30,9],[2,24],[27,26]])g[y][x]='o';
+  // костры
+  for(const [x,y] of [[26,14],[33,13],[6,24],[44,36]])g[y][x]='f';
+  // деревья: полосы вдоль реки и дорог, редкие — в поле
+  const free=(x,y)=>(g[y][x]==='.'||g[y][x]===',')&&!In(x,y,HUB2.yard);
+  for(let y=2;y<H-2;y++)for(let x=1;x<W-2;x++){if(!free(x,y))continue;let p=.035;const river=[...Array(5).keys()].some(i=>g[y][x+i-2]==='W');if(river)p=.42;else if(x>47&&y<26)p=.2;else if(y>=32&&y<=33&&x>18&&x<48)p=.4;else if(x<11&&y>30&&y<35)p=.35;
+    if(Math.abs(x-12.5)<2.5||(y>26&&y<32)||(x>29&&x<48&&y>34&&y<43))p=0;if(R()<p&&![[-1,0],[0,-1]].some(([a,b])=>g[y+b][x+a]==='T'&&R()<.7))g[y][x]='T';else if(R()<.015&&!(y>26&&y<32))g[y][x]='r'}
+  m.g=g;m.w=W;m.h=H;m.name='Ржавый Колокол';
+  // выходы
+  const ex=m.exits,E=t=>ex.find(e=>e.to===t);const r=E('ruins'),s=E('swamp');Object.assign(r,{x:W-1,y:29,w:1,h:2,label:'Рубеж'});Object.assign(s,{x:12,y:H-1,w:2,h:1});
+  const back=(id,x,y)=>{const e=MAPS[id].exits.find(e=>e.to==='hub');if(e){e.tx=x;e.ty=y}};back('ruins',W-3,29);back('swamp',12,H-3);
+  for(const k in HUBSIGN)delete HUBSIGN[k];for(const b of HUB2.blds)if(b.to){Object.assign(E(b.to),{x:b.door[0],y:b.door[1]});back(b.to,b.door[0],b.door[1]+1);HUBSIGN[b.door.join()]=b.s}
+  // стоянка
+  for(const f of [...m.fires,...ALLFIRES.filter(f=>f.id==='hub')])Object.assign(f,{x:26,y:14,sx:24.5,sy:15.5});
+  m.lamps=HUB2.lamps.map(([x,y])=>[x-(x===14.4?1.2:0),y+(y===28.4?1.3:0),1]);
+  // жители
+  const at=(id,x,y,fx,fy)=>{const n=NPCS.find(n=>n.id===id);if(!n)return;Object.assign(n,{x,y});if(fx!=null)n.a=Math.atan2(fy-y,fx-x)};
+  at('zoya',25,12,26,14);at('pasha',29,14,26,14);at('hr_semen',25,15,26,14);at('hr_lena',27,15,26,14);
+  at('hr_kolya',32,12,33,13);at('hr_valya',34,12,33,13);at('hr_tim',33,14,33,13);at('grom',38,12);at('auction',28,19);at('vet',36,16);at('mihalych',6,11);
+  at('hr_bors',5,23,6,24);at('hr_masha',7,23,6,24);at('hr_gena',6,25,6,24);at('hr_storozh',15,28,12,29);at('hr_poet',50,27,52,20);at('ny_ded',18,11);at('ny_sneg',17,15);
+  for(const n of NPCS)if(n.map==='hub'&&!walkable(g[n.y]?.[n.x]??'#')){const p=rrFree(m,n.x,n.y,1,5);n.x=p[0];n.y=p[1]}
+  // праздник: гирлянды, снеговики, навесы
+  NY.lamps.splice(0,NY.lamps.length,...HUB2.lamps);NY.snow.splice(0,NY.snow.length,[16.5,12.5],[24.5,17.4],[41.5,14.5],[10.5,11.6]);NY.blds=[];delete CANO.hub;delete RRP.lidaHub;delete NRP.trader;TREES.map=null;
+  for(const k in miniCache)delete miniCache[k];try{if(S&&M===m&&hitsSolid(P.x,P.y,.28))enterMap('hub',20.5,16.5)}catch(e){}}
+try{buildHub2()}catch(e){console.error('v103 hub',e)}
+// навесы торговцев — мятое железо и шифер с пятнами снега
+{const _dc=drawCanopies;drawCanopies=function(c){if(!M||M.interior)return;if(!GTX.rIron||!GTX.snow)return _dc.apply(this,arguments);canoList(M).forEach((r,n)=>{const X0=r.x0*T,X1=(r.x1+1)*T,Yf=(r.y1+1)*T-2,Yb=r.y0*T+6,H=50;const inside=P.x>r.x0-.3&&P.x<r.x1+1.3&&P.y>r.y0-1.5&&P.y<r.y1+1.4;c.save();c.globalAlpha=inside?.4:1;
+  for(const [px,py] of [[X0+3,Yb],[X1-3,Yb],[X0+3,Yf],[X1-3,Yf]]){c.fillStyle='#4a3826';c.fillRect(px-1.8,py-H,3.6,H);c.fillStyle='rgba(20,14,8,.5)';c.fillRect(px+1,py-H,.8,H)}
+  const t=Yb-H+2,b=Yf-H+4,l=X0-6,q=X1+6;c.fillStyle='#16100a';c.fillRect(l,b,q-l,3.5);c.beginPath();c.moveTo(l+5,t);c.lineTo(q-5,t);c.lineTo(q,b);c.lineTo(l,b);c.closePath();c.save();c.clip();const k=['rIron','rZinc','rSlate','rGreen'][n%4];
+  for(let y=t;y<b;y+=T)for(let x=l;x<q;x+=T)gptTex(c,k,x,y,Math.round((x-l)/T)+n,Math.round((y-t)/T)+n);const g=c.createLinearGradient(0,t,0,b);g.addColorStop(0,'rgba(255,240,215,.18)');g.addColorStop(1,'rgba(0,0,0,.28)');c.fillStyle=g;c.fillRect(l,t,q-l,b-t);
+  for(let i=0;i<4;i++){const x=l+8+hash2(i*5,r.x0)*(q-l-16),y=t+5+hash2(i*7,r.y0)*(b-t-10),R=7+hash2(i,r.x0+r.y0)*9;c.fillStyle='rgba(238,243,248,.92)';c.beginPath();for(let j=0;j<12;j++){const a=j/12*6.283,v=R*(.7+hash2(i*9+j,r.x0)*.5);c.lineTo(x+Math.cos(a)*v*1.3,y+Math.sin(a)*v*.55)}c.closePath();c.fill()}
+  c.restore();c.strokeStyle='#17100a';c.lineWidth=.9;c.stroke();c.restore()})}}
+const hubOut=()=>M&&M.id==='hub'&&!M.interior;
+const inYard=(x,y)=>x>=15&&x<=47&&y>=1&&y<=27;
+// покрытия: бетон площадки и асфальт дороги видны из-под тонкого снега
+function hubPatch(c,px,py,x,y,k){for(let gy=Math.floor(y/2)-1;gy<=Math.floor(y/2)+1;gy++)for(let gx=Math.floor(x/2)-1;gx<=Math.floor(x/2)+1;gx++){const h=hash2(gx*41+7,gy*37+11);if(h>k)continue;const cx=(gx*2+hash2(gx*5,gy)*2)*T,cy=(gy*2+hash2(gx,gy*5)*2)*T,r=(.8+h*2)*T,q=c.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,'rgba(232,239,247,.85)');q.addColorStop(.55,'rgba(226,234,243,.5)');q.addColorStop(1,'rgba(226,234,243,0)');c.fillStyle=q;c.fillRect(px,py,T,T)}}
+{const _s=snowTile;snowTile=function(c,m,px,py,x,y){if(m.id!=='hub'||!GTX.concrete)return _s.apply(this,arguments);const ch=m.g[y][x],rd=ch==='='&&(y===29||y===30),yd=inYard(x,y);if(ch==='='&&!rd&&GTX.dirt){c.save();c.beginPath();c.rect(px,py,T,T);c.clip();gptTex(c,'dirt',px,py,x,y);const X0=12*T;for(const q of [13,49]){c.fillStyle='rgba(25,16,9,.4)';c.fillRect(X0+q-3,py,6,T);c.fillStyle='rgba(225,232,240,.35)';c.fillRect(X0+q+3,py,1.6,T)}hubPatch(c,px,py,x,y,.3);const lf=x===12,g=c.createLinearGradient(lf?px:px+T,0,lf?px+11:px+T-11,0);g.addColorStop(0,'rgba(236,242,248,.95)');g.addColorStop(1,'rgba(236,242,248,0)');c.fillStyle=g;c.fillRect(px,py,T,T);c.restore();return}if(!rd&&!yd)return _s.apply(this,arguments);
+  c.save();c.beginPath();c.rect(px,py,T,T);c.clip();gptTex(c,rd?'asphalt':'concrete',px,py,x,y);if(yd){c.fillStyle='rgba(205,212,220,.16)';c.fillRect(px,py,T,T);if(y%6===0){c.fillStyle='rgba(0,0,0,.3)';c.fillRect(px,py,T,1.2)}if(x%7===1){c.fillStyle='rgba(0,0,0,.3)';c.fillRect(px,py,1.2,T)}}
+  else{if(y===30&&x%3!==2){c.fillStyle='rgba(225,215,180,.55)';c.fillRect(px+2,py-1.2,T-4,2.4)}}
+  hubPatch(c,px,py,x,y,yd?.34:.28);if(rd){const g=c.createLinearGradient(0,y===29?py:py+T,0,y===29?py+12:py+T-12);g.addColorStop(0,'rgba(236,242,248,.95)');g.addColorStop(1,'rgba(236,242,248,0)');c.fillStyle=g;c.fillRect(px,py,T,T)}
+  c.restore();const h=hash2(x,y);try{if(ch==='o')drawBarrel(c,px,py,x,y,h);else if(ch==='L')drawCrate(c,px,py,x,y,m.id);else if(ch==='c'){drawCar(c,px,py,x,y,h)}else if('UVG'.includes(ch))drawCover(c,ch,px,py,x,y)}catch(e){}}}
+// здания — большие рисунки поверх клеток куска карты
+function hubBlds(c){
+  for(const r of canoList(M))for(let y=r.y0;y<=r.y1;y++)for(let x=r.x0;x<=r.x1;x++)gptTex(c,'wood',x*T,y*T,x,y);
+  for(const b of HUB2.blds){const o=GPT.spr[b.k],X=(b.x+b.w/2)*T,Y=(b.y+b.h)*T+3,w=b.w*T*1.05;c.save();c.fillStyle='rgba(20,28,45,.35)';c.beginPath();c.ellipse(X+8,Y-4,w*.52,12,0,0,7);c.fill();
+  if(b.to)gptTex(c,'concrete',b.door[0]*T,b.door[1]*T,...b.door);if(o){const h=Math.min(o.height*w/o.width,(b.h+1.4)*T);c.translate(X,0);if(b.flip)c.scale(-1,1);c.drawImage(o,-w/2,Y-h,w,h)}else{c.fillStyle='#5c4636';c.fillRect(b.x*T,b.y*T,b.w*T,b.h*T);c.fillStyle='#2a1e16';c.fillRect((b.x+(b.w>>1))*T+6,(b.y+b.h-1)*T+8,20,24)}c.restore()}
+  for(let y=1;y<27;y++)for(let x=48;x<M.w-1;x++)if(tAt(x,y)==='W'){const X=x*T+16,Y=y*T+16,g=c.createRadialGradient(X,Y,0,X,Y,T*1.05);g.addColorStop(0,'rgba(58,92,122,.5)');g.addColorStop(.6,'rgba(70,108,138,.3)');g.addColorStop(1,'rgba(70,108,138,0)');c.fillStyle=g;c.fillRect(X-T*1.05,Y-T*1.05,T*2.1,T*2.1);if(hs(x,y,870)<.3){c.fillStyle='rgba(214,230,242,.75)';c.beginPath();for(let k=0;k<9;k++){const a=k/9*6.283,r=(6+hs(x,y,871)*8)*(.7+hs(x,y,872+k)*.5);c.lineTo(X+Math.cos(a)*r*1.3,Y+Math.sin(a)*r*.7)}c.closePath();c.fill();c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=.7;c.stroke()}}
+  for(const v of HUB2.veh){const o=GPT.spr[v.k];if(!o)continue;const X=(v.x+v.w/2)*T,Y=(v.y+1)*T+2,w=v.w*T*1.04,h=o.height*w/o.width;c.save();c.fillStyle='rgba(15,20,32,.38)';c.beginPath();c.ellipse(X+3,Y-5,w*.5,9,0,0,7);c.fill();c.translate(X,0);if(v.flip)c.scale(-1,1);c.drawImage(o,-w/2,Y-h,w,h);c.restore()}}
+{const _tc=tileChunk;tileChunk=function(cx,cy,scale){const c=_tc(cx,cy,scale);if(hubOut()&&!c.__h){c.__h=1;const x2=c.getContext('2d'),px=TCH*T;x2.setTransform(scale,0,0,scale,-cx*px*scale,-cy*px*scale);hubBlds(x2)}return c}}
+{const _t=drawTile;drawTile=function(c,ch,x,y,mid,t){if(ch==='D'&&hubOut()){const s=HUBSIGN[x+','+y];if(s){const X=x*T+16,Y=y*T-9;c.save();c.font='700 7px "IBM Plex Mono",monospace';c.textAlign='center';const w=c.measureText(s).width+10;c.fillStyle='#17120c';c.fillRect(X-w/2-1,Y-7,w+2,11);c.fillStyle='#d8c79c';c.fillRect(X-w/2,Y-6,w,9);c.fillStyle='#2a1c0e';c.fillText(s,X,Y+1.2);c.restore()}return}return _t.apply(this,arguments)}}
+// свет: ночью площадка темнее, а фонари освещают дорогу
+{const _d=darkLevel;let raw=null;darkLevel=function(cyc){if(hubOut()){const out=Math.max(0,Math.cos(cyc*Math.PI*2))*.62*.75;return Math.min(out,.44)}return _d.apply(this,arguments)}}
+
+
+// ================= v103: ПИТОМЦЫ ИЗ ChatGPT =================
+// Лист породы: 4×2 — бег ×4 (у птиц — полёт), сидит, спит, атакует, несёт находку. Грузится, только когда порода нужна.
+const PETG={},PETQ=[];
+function petSheet(b){let o=PETG[b];if(o)return o.fr?o:null;o=PETG[b]={fr:null};const im=new Image();im.onload=()=>{try{const cw=im.width/4,ch=im.height/2,k=Math.min(1,240/cw),fr=[];const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+  for(let i=0;i<8;i++){const X=Math.round(i%4*cw),Y=Math.round((i>>2)*ch),W=Math.floor(cw),H=Math.floor(ch),d=x.getImageData(X,Y,W,H).data;const cc=new Uint32Array(W),rc=new Uint32Array(H);for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++)if(d[(yy*W+xx)*4+3]>70){cc[xx]++;rc[yy]++}
+    let x0=0,x1=W-1,y0=0,y1=H-1;while(x0<x1&&cc[x0]<4)x0++;while(x1>x0&&cc[x1]<4)x1--;while(y0<y1&&rc[y0]<4)y0++;while(y1>y0&&rc[y1]<4)y1--;const w=x1-x0+1,h=y1-y0+1,f=document.createElement('canvas');f.width=Math.ceil(w*k);f.height=Math.ceil(h*k);const q=f.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(cv,X+x0,Y+y0,w,h,0,0,f.width,f.height);fr.push({c:f,w:w/cw,h:h/cw})}
+  o.fr=fr;for(const j of PETQ.splice(0))if(j.b===b)j.f();else PETQ.push(j)}catch(e){console.warn('pet',b,e)}};im.src='gpt-pet-'+b+'.png?v=103';return null}
+const PETW={dog:47,cat:40,bird:43};
+const PF={run:0,sit:4,lie:5,atk:6,carry:7};
+// v: {st, ph, lift, t} — состояние; без него выводим из скорости
+function petPaint(c,x,y,b,dir,v,acc,alpha){const sh=petSheet(b);if(!sh)return false;const B=BREEDS[b],bird=B.k==='bird',W=PETW[B.k]*B.s;let i=0,dy=0,rot=0;const st=v.st;
+  if(st==='run'){i=Math.floor(v.ph)%4;dy=bird?-16-Math.sin(v.ph*1.57)*1.6:[0,-1.2,-3,-.8][i]}else if(st==='sit')i=4;else if(st==='lie'){i=5}else if(st==='atk'){i=6;dy=-4-Math.sin(Math.min(1,v.t)*Math.PI)*6;if(bird)dy-=8}else if(st==='carry'){i=7;dy=bird?-16+Math.sin(v.ph*2)*1.5:-Math.abs(Math.sin(v.ph*1.6))*1.5;rot=bird?0:Math.sin(v.ph*1.6)*.03}else if(st==='fly'){i=[0,1,2,3,2,1][Math.floor(v.ph)%6];dy=-16-Math.sin(v.ph)*1.6}
+  const f=sh.fr[i],w=f.w*W,h=f.h*W;if(st==='sit'||st==='lie')dy+=0;const br=st==='lie'?1+Math.sin(now/700)*.025:st==='sit'?1+Math.sin(now/420)*.012:1;
+  c.save();c.translate(x,y+7*B.s);c.fillStyle='rgba(15,20,35,.3)';c.beginPath();c.ellipse(0,0,w*(dy<-10?.28:.4),2.4*B.s,0,0,7);c.fill();c.translate(0,dy-(v.lift||0));c.rotate(rot*dir);c.scale(dir,br);const a=alpha!=null?alpha:acc&&acc.body==='pet_camo'?.55:1;c.globalAlpha*=a;c.imageSmoothingQuality='high';c.drawImage(f.c,-w/2,-h,w,h);
+  // снаряжение: жилетка и ошейник/бандана — поверх рисунка
+  if(acc&&acc.body==='pet_vest'&&!bird&&st!=='sit'){c.fillStyle='rgba(70,88,56,.82)';c.beginPath();c.roundRect(-w*.17,-h*.74,w*.3,h*.36,2);c.fill();c.strokeStyle='rgba(20,24,14,.8)';c.lineWidth=.6;c.stroke()}
+  if(acc&&acc.neck&&!bird){const nx=st==='sit'?w*.16:st==='lie'?w*.2:w*.25,ny=st==='sit'?-h*.62:st==='lie'?-h*.42:-h*.66;c.strokeStyle=acc.neck==='pet_bandana'?'#b02a22':'#2c2c30';c.lineWidth=acc.neck==='pet_bandana'?2.2:1.6;c.beginPath();c.moveTo(nx-w*.05,ny-h*.1);c.lineTo(nx+w*.03,ny+h*.12);c.stroke()}
+  if(v.ball){c.fillStyle='#d8453a';c.beginPath();c.arc(w*.46,-h*.6,1.9,0,7);c.fill()}
+  c.restore();if(st==='lie'&&now%2600<1700){const q=(now%2600)/1700;c.save();c.globalAlpha=(1-q)*.8;c.fillStyle='#dfe9f5';c.font='700 '+(5+q*4)+'px sans-serif';c.fillText('z',x+dir*w*.35+q*5,y-6-q*12);c.restore()}return true}
+// чужие питомцы: состояние — по тому, движется ли он
+const PEERP=[];
+{const _d=drawPet;drawPet=function(c,x,y,b,a,ph,acc,alpha){const B=BREEDS[b];if(!B)return;const dir=Math.cos(a)<0?-1:1;if(alpha===1){const sh=petSheet(b);if(sh){const f=sh.fr[4].c,k=Math.min(22/f.width,22/f.height);c.imageSmoothingQuality='high';c.drawImage(f,12-f.width*k/2,12-f.height*k/2,f.width*k,f.height*k);return}return _d.apply(this,arguments)}
+  if(PET&&Math.abs(x-PET.x*T)<.01&&Math.abs(y-PET.y*T)<.01){const v=PET.v||{st:'run',ph:0};if(petPaint(c,x,y,b,PET.dir||dir,v,acc,alpha))return;return _d.apply(this,arguments)}
+  let e=null;for(const q of PEERP)if(q.b===b&&Math.hypot(q.x-x,q.y-y)<26){e=q;break}if(!e){e={b,x,y,ph:0,mv:now,dir};PEERP.push(e);if(PEERP.length>30)PEERP.shift()}const d=Math.hypot(e.x-x,e.y-y);if(d>.2){e.mv=now;e.ph+=d*.12;if(Math.abs(e.x-x)>.3)e.dir=x>e.x?1:-1}e.x=x;e.y=y;const idle=now-e.mv;const bird=B.k==='bird';
+  if(bird&&idle<=5000)e.ph=now/95;if(petPaint(c,x,y,b,e.dir,{st:idle>14000?'lie':idle>5000||(idle>350&&!bird)?'sit':bird?'fly':'run',ph:e.ph},acc,alpha))return;return _d.apply(this,arguments)}}
+// значки в меню перерисовываются, когда лист породы загрузился
+{const _i=petIcon;petIcon=function(b,acc,size){const cv=_i.apply(this,arguments);if(!(PETG[b]&&PETG[b].fr))PETQ.push({b,f:()=>{try{const n=_i(b,acc,size),x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.drawImage(n,0,0)}catch(e){}}});return cv}}
+
+// ---------- поведение: отдых, игра с хозяином, атака, находки ----------
+const PLOOT=['cells','bandage','scrap','wire','a545','a9','water','rag'];
+const PLAY={idle:0,next:0,fetch:0,task:null};
+function petStep(tx,ty,sp,dt){const bird=BREEDS[actPet().b].k==='bird',dx=tx-PET.x,dy=ty-PET.y,d=Math.hypot(dx,dy);if(d<.12)return d;const s=Math.min(d,sp*dt);if(bird){PET.x+=dx/d*s;PET.y+=dy/d*s}else moveBody(PET,dx/d*s,dy/d*s,.22);return d}
+{const _t=petTick;petTick=function(dt){const p=actPet();if(!p||!M){PLAY.task=null;return _t.apply(this,arguments)}if(!PET)petSpawn();const B=BREEDS[p.b],bird=B.k==='bird',bm=S.petBeacon,safe=M.safe||M.interior,hungry=p.hunger<20;
+  const ox=PET.x,oy=PET.y,cd0=PET.cd,foes=!safe&&rtFor(M.id).enemies.some(e=>foeOk(e)&&Math.hypot(e.x-P.x,e.y-P.y)<9);
+  if(P.moving||P.swing>0||now-(P.lastShot||0)<1500)PLAY.idle=0;else PLAY.idle+=dt;
+  let k=PLAY.task;if(k&&(k.m!==M.id||bm||foes||now>k.end||(k.t==='play'&&PLAY.idle===0)))k=PLAY.task=null;
+  // находки птиц теперь приносятся в когтях — прежнюю мгновенную выдачу отключаем
+  if(bird)petT.loot=Infinity;
+  if(!k&&!bm&&!hungry&&!foes){
+    if(!PLAY.fetch)PLAY.fetch=now+(bird?(p.b==='pigeon'?60000:90000)-p.st.agi*6000:150000-p.st.agi*8000);
+    if(!safe&&now>PLAY.fetch){PLAY.fetch=0;for(let i=0;i<14;i++){const a=Math.random()*6.28,r=4+Math.random()*3,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(!solidTile(Math.floor(x),Math.floor(y))&&(bird||los(P.x,P.y,x,y))){PLAY.task=k={t:'loot',m:M.id,x,y,ph:0,end:now+24000};break}}}
+    else if(PLAY.idle>7&&now>PLAY.next){PLAY.next=now+26000+Math.random()*24000;for(let i=0;i<10;i++){const a=Math.random()*6.28,x=P.x+Math.cos(a)*2.6,y=P.y+Math.sin(a)*2;if(!solidTile(Math.floor(x),Math.floor(y))&&los(P.x,P.y,x,y)){PLAY.task=k={t:'play',m:M.id,x,y,ph:0,n:0,t0:now,end:now+14000};break}}}}
+  let st=null,ball=false,lift=0;
+  if(k){const sp=4.2+p.st.spd*.5;
+    if(k.t==='loot'){if(k.ph===0){if(petStep(k.x,k.y,sp,dt)<.35){k.ph=1;k.w=now+700}}else if(k.ph===1){st='sit';if(now>k.w)k.ph=2}else{st='carry';if(petStep(P.x,P.y+.35,sp,dt)<.8){const pool=PLOOT.filter(i=>ITEMS[i]),id=pool[Math.floor(Math.random()*pool.length)];add(id,1);log('🐾 '+p.name+' принёс(ла) находку: '+ITEMS[id].n+'.','good');floatText(PET.x,PET.y-1,'+ '+ITEMS[id].n,'#b8e07a');petXp(p,5);dirty=true;PLAY.task=null}}}
+    else{ // игра: хозяин бросает мячик, питомец догоняет и возвращает
+      if(k.ph===0){k.ang=Math.atan2(k.y-P.y,k.x-P.x);P.swing=Math.max(P.swing||0,0);if(now-k.t0>260){k.ph=1;k.t0=now;k.fx=P.x;k.fy=P.y}}
+      else if(k.ph===1){if(petStep(k.x,k.y,sp*1.15,dt)<.4&&now-k.t0>600){k.ph=2}}
+      else if(k.ph===2){ball=true;if(petStep(P.x+Math.cos(k.ang)*.8,P.y+Math.sin(k.ang)*.6,sp,dt)<.3){k.ph=3;k.t0=now;floatText(P.x,P.y-1.4,'♥','#ff7a8a')}}
+      else{lift=Math.abs(Math.sin((now-k.t0)/170))*7;st='sit';if(now-k.t0>1500){if(++k.n<2){const a=k.ang+1.4;const x=P.x+Math.cos(a)*2.6,y=P.y+Math.sin(a)*2;if(!solidTile(Math.floor(x),Math.floor(y))){k.x=x;k.y=y}k.ph=0;k.t0=now}else{PLAY.task=null;petXp(p,1)}}}}
+    if(now>petT.hungry){petT.hungry=now+90000;p.hunger=Math.max(0,p.hunger-1);dirty=true}}
+  else if(bird&&!bm&&!foes&&PLAY.idle>5){ // птица садится рядом
+    if(petStep(P.x-.9,P.y+.5,3.2,dt)<.3)st=PLAY.idle>20?'lie':'sit';if(now>petT.hungry){petT.hungry=now+90000;p.hunger=Math.max(0,p.hunger-1);dirty=true}}
+  else _t.apply(this,arguments);
+  if(!PET||!actPet())return;
+  const dx=PET.x-ox,dy=PET.y-oy,mv=Math.hypot(dx,dy);if(Math.abs(dx)>.004)PET.dir=dx>0?1:-1;
+  // удар: таймер атаки только что перезапустился
+  if(PET.cd>cd0+.3&&!safe&&(PET.tg||B.k!=='dog')&&foes){PET.atk=now;const t=PET.tg||rtFor(M.id).enemies.filter(foeOk).sort((a,b)=>Math.hypot(a.x-PET.x,a.y-PET.y)-Math.hypot(b.x-PET.x,b.y-PET.y))[0];if(t)PET.dir=t.x>PET.x?1:-1}
+  PET.vs=(PET.vs||0)*.8+(dt>0?mv/dt:0)*.2;PET.an=(PET.an||0)+(bird?dt*11:mv*4.4);
+  if(PET.atk&&now-PET.atk<430)st='atk';else if(!st||(st==='sit'&&PET.vs>1&&!lift))st=bird?(bm&&PET.vs<.3?'sit':'fly'):PET.vs>.35?'run':(PLAY.idle>18&&!foes?'lie':'sit');
+  PET.v={st,ph:PET.an,t:(now-(PET.atk||0))/430,ball,lift}}}
+// мячик в полёте и на земле
+{const _a=drawAutumnFx;drawAutumnFx=function(c){try{const k=PLAY.task;if(k&&M&&k.m===M.id&&k.t==='play'&&k.ph===1&&PET){const q=Math.min(1,(now-k.t0)/600),x=(k.fx+(k.x-k.fx)*q)*T,y=(k.fy+(k.y-k.fy)*q)*T,z=Math.sin(q*Math.PI)*26+(1-q)*10;c.fillStyle='rgba(15,20,35,.3)';c.beginPath();c.ellipse(x,y+2,2.4,1,0,0,7);c.fill();c.fillStyle='#d8453a';c.beginPath();c.arc(x,y-z,2.2,0,7);c.fill();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.arc(x-.7,y-z-.7,.7,0,7);c.fill()}
+  else if(k&&M&&k.m===M.id&&k.t==='loot'&&k.ph<2){const x=k.x*T,y=k.y*T;c.fillStyle='#8a6a44';c.beginPath();c.ellipse(x,y,4,3,0,0,7);c.fill();c.strokeStyle='#2a1c10';c.lineWidth=.8;c.stroke()}}catch(e){}return _a.apply(this,arguments)}}
+// хозяин во время игры присаживается к питомцу
+{const _h=drawHuman;drawHuman=function(c,x,y,o){const k=PLAY.task;if(k&&k.t==='play'&&S&&o&&o.eq===S.eq&&o.lk===S.lk&&!P.moving&&!P.sit&&!P.prone&&!P.crouch&&k.ph!==1){P.crouch=true;try{return _h.call(this,c,x,y,{...o,weapon:undefined===o.weapon?undefined:null,aim:k.ang,view:viewOf(k.ang)})}finally{P.crouch=false}}return _h.apply(this,arguments)}}
+// вкладка «Питомцы»: на узком экране кнопки уходят под описание
+{const _v=TABVIEW.pets;TABVIEW.pets=function(b){const q=_v.apply(this,arguments);for(const r of b.querySelectorAll('.row')){r.style.flexWrap='wrap';r.style.alignItems='flex-start';const g=r.querySelector('.grow');if(g){g.style.flex='1 1 190px';g.style.minWidth='0'}const a=r.lastElementChild;if(a&&a!==g)a.style.cssText+=';display:flex;flex-wrap:wrap;gap:6px;align-items:center'}return q}}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
