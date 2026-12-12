@@ -8868,7 +8868,7 @@ function c3Draw(c,x,y,o){if(C3.st!==2)return false;const op=c3Opts(o);
   const cv=c3Get(op,pose,dir,nd,frame);if(!cv)return false;
   // тень под ногами
   const fy=y+C3.FEET,sg=c.createRadialGradient(x,fy,.5,x,fy,11);sg.addColorStop(0,'rgba(0,0,0,.45)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;ellp(c,x,fy,11,3.8);c.fill();
-  const k=C3.W/C3.SZ;c.drawImage(cv,x-C3.ax*k,fy-C3.ay*k,C3.W,C3.W);
+  const k=C3.W/C3.SZ;c3Blit(c,cv,x-C3.ax*k,fy-C3.ay*k,C3.W);
   if(o.flashT&&now-o.flashT<60&&op.weapon){const mx=x+Math.cos(a)*20,my=y-9+Math.sin(a)*12;c.fillStyle='rgba(255,220,120,.9)';circ(c,mx,my,3.4);c.fillStyle='rgba(255,255,230,.95)';circ(c,mx,my,1.8)}
   if(o.flash){c.fillStyle='rgba(255,255,255,.3)';ellp(c,x,y-4,10,18);c.fill()}
   if(o.reload){c.strokeStyle='rgba(242,182,92,.9)';c.lineWidth=1.5;c.beginPath();c.arc(x,y-34,3.5,-Math.PI/2,-Math.PI/2+Math.PI*2*o.reload);c.stroke()}
@@ -12031,7 +12031,7 @@ function v97Pose(c,x,y,o,st,mv,ex){let op=c3Opts(o);if(st==='roll')op=Object.ass
   const pose=st==='roll'?'tuck':st==='crouch'?(aiming&&op.weapon?'caim':'crouch'):st,nd=pose==='caim'?16:8,a=st==='roll'&&ex&&typeof ex.ra==='number'?ex.ra:typeof o.aim==='number'?o.aim:Math.PI/2,dir=((Math.round(a/(Math.PI*2)*nd)%nd)+nd)%nd;
   const frame=st==='reload'||st==='creload'?Math.min(9,Math.floor(ex.p*10)):st==='roll'?Math.min(7,Math.floor(ex.p*8)):st==='swing'?Math.min(5,Math.floor(ex.p*6)):mv&&st!=='sit'?Math.floor((((o.phase||0)/(Math.PI*2))%1+1)%1*4):-1;const cv=c3Get(op,pose,dir,nd,frame);if(!cv)return false;
   const fy=y+C3.FEET,rx=st==='prone'?15:11,sg=c.createRadialGradient(x,fy,.5,x,fy,rx);sg.addColorStop(0,'rgba(0,0,0,.45)');sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;ellp(c,x,fy,rx,st==='prone'?6:3.8);c.fill();
-  const k=C3.W/C3.SZ;c.drawImage(cv,x-C3.ax*k,fy-C3.ay*k,C3.W,C3.W);
+  const k=C3.W/C3.SZ;c3Blit(c,cv,x-C3.ax*k,fy-C3.ay*k,C3.W);
   if(st==='swing'&&ex.p>.28&&ex.p<.8){const q=Math.min(1,(ex.p-.28)/.37),fade=ex.p>.65?1-(ex.p-.65)/.15:1,s0=a+1.25;c.save();c.lineCap='round';
     for(const [lw,al] of [[5,.18],[2.4,.55]]){c.strokeStyle='rgba(235,240,255,'+(al*fade)+')';c.lineWidth=lw;c.beginPath();c.arc(x,y-4,17,s0,s0-2.5*q,true);c.stroke()}c.restore()}
   if(o.flashT&&now-o.flashT<60&&op.weapon){const mx=x+Math.cos(a)*20,my=y-(st==='prone'?2:6)+Math.sin(a)*12;c.fillStyle='rgba(255,220,120,.9)';circ(c,mx,my,3.4);c.fillStyle='rgba(255,255,230,.95)';circ(c,mx,my,1.8)}
@@ -12632,6 +12632,73 @@ const MOBV=new WeakMap();
   if(!e.dying&&!e.corpse&&e.hp<d.hp&&e.hp>0){const bw=d.boss?36:20,yy=gy-sh.fr[4].h*W-5+(fly?-15:0);c.fillStyle='rgba(0,0,0,.75)';c.fillRect(x-bw/2-1,yy,bw+2,4);c.fillStyle=d.boss?'#e0602a':'#c4452f';c.fillRect(x-bw/2,yy+1,bw*Math.max(0,e.hp)/d.hp,2)}}}
 // листы врагов этой локации подгружаются при входе, а не в бою
 {const _em=enterMap;enterMap=function(){const r=_em.apply(this,arguments);try{const s=new Set(rtFor(M.id).enemies.map(e=>MOBF[e.type]||e.type));let n=0;for(const k of s)if(MOBW[k])setTimeout(()=>mobSheet(k),200+180*n++)}catch(e){}return r}}
+
+// ================= v105: ТОЛПА ИГРОКОВ БЕЗ РЫВКОВ =================
+// Снимки 3D-персонажей не делаются во время рисования кадра. Нужная поза встаёт в очередь, после кадра снимается
+// пачкой (сразу несколько сторон за один проход), не дольше нескольких мс. Пока её нет — ближайший готовый снимок.
+const C5={sh:new Map(),by:new Map(),want:new Map(),job:null,ms:2.5,skip:0,seen:new Map(),crowd:0,own:'',ownT:-1e9,cw:0};
+const c5Cap=()=>coarse()?90:170;
+function c5Own(){if(now-C5.ownT>300||now<C5.ownT){C5.ownT=now;try{C5.own=c3Key(c3Opts({lk:S.lk,eq:S.eq,weapon:curW()}));C5.own0=c3Key(c3Opts({lk:S.lk,eq:S.eq,weapon:null}))}catch(e){}}return C5.own}
+const c5Is=lk=>{const o=c5Own();return lk===o||lk===C5.own0};
+const c5Cell=(sh,d)=>sh&&sh.ok[d]?{im:sh.cv,sx:d*sh.S,s:sh.S}:null;
+// ближайшая готовая сторона
+function c5Near(sh,ang){if(!sh||!sh.n)return null;let b=-1,bd=9;for(let d=0;d<sh.nd;d++)if(sh.ok[d]){const q=Math.abs(angDiff(d/sh.nd*Math.PI*2,ang));if(q<bd){bd=q;b=d}}return b<0?null:{c:c5Cell(sh,b),d:bd}}
+c3Get=function(op,pose,dir,nd,frame){const lk=c3Key(op),me=c5Is(lk),ang=dir/nd*Math.PI*2;
+  C5.seen.set(lk,now);if(!me){if(nd===16){nd=8;dir=Math.round(dir/2)%8}if(C5.crowd>4&&frame>=0&&(pose==='carry'||pose==='aim'))frame=[0,-1,2,-1][frame]}
+  const key=lk+'#'+pose+'#'+nd+'#'+frame,sh=C5.sh.get(key);if(sh){sh.t=now;if(sh.ok[dir])return c5Cell(sh,dir)}
+  const w=C5.want.get(key);if(w){w.t=now;w.dir=dir}else C5.want.set(key,{key,lk,op,pose,nd,frame,dir,t:now,t0:now,me});
+  // замена: та же поза → любая поза этого персонажа → (первые мгновения) любой готовый
+  let best=null,bs=1e9;for(const q of C5.by.get(lk)||[]){const n=c5Near(q,ang);if(!n)continue;const s=n.d*2+(q.pose===pose?0:3)+(q.frame===frame?0:q.frame<0?.4:.8);if(s<bs){bs=s;best=n.c;q.t=now}}
+  if(best)return best;if(me)return null;let g=null;for(const q of C5.sh.values())if(q.pose==='carry'&&q.frame<0&&q.n===q.nd){g=q;break}const n=g&&c5Near(g,ang);return n?n.c:null};
+function c5Drop(k){const s=C5.sh.get(k);if(!s)return;C5.sh.delete(k);const l=C5.by.get(s.lk);if(l){const i=l.indexOf(s);if(i>=0)l.splice(i,1);if(!l.length)C5.by.delete(s.lk)}s.cv.width=s.cv.height=0}
+function c5Room(){if(C5.sh.size<c5Cap())return true;let k=null,t=1e15;for(const [q,s] of C5.sh)if(s.t<t&&!(C5.job&&C5.job.key===q)){t=s.t;k=q}if(k===null||now-t<2500)return false;c5Drop(k);return true}
+// шейдеры не выбрасываем вместе с моделью, иначе видеокарта собирает их заново (рывок 30-50 мс)
+function c5Keep(){for(const p of (C3.R.info&&C3.R.info.programs)||[])if(!p._k5){p._k5=1;p.usedTimes++}}
+function c5Free(ch){c5Keep();ch.traverse(m=>{if(!m.isMesh)return;if(!m.geometry.userData.keep)m.geometry.dispose();const mt=m.material;if(mt&&!mt.userData.keep){if(mt.map&&!mt.map.userData.keep)mt.map.dispose();mt.dispose()}})}
+// контур и свечение — сразу на полоску из n снимков
+function c5Ink(src,n,S,to,ds){const W=S*n,mk=k=>{let c=C5[k];if(!c){c=C5[k]=document.createElement('canvas')}if(c.width<W||c.height!==S){c.width=Math.max(W,c.width);c.height=S}return c};
+  const a=mk('_a'),b=mk('_b'),x=a.getContext('2d'),s=b.getContext('2d');x.clearRect(0,0,a.width,S);x.drawImage(src,0,0,W,S,0,0,W,S);
+  s.globalCompositeOperation='source-over';s.clearRect(0,0,b.width,S);s.drawImage(a,0,0);s.globalCompositeOperation='source-in';s.fillStyle='#9a6cff';s.fillRect(0,0,b.width,S);
+  const o=mk('_c'),y=o.getContext('2d');y.clearRect(0,0,o.width,S);
+  if(CB96.on){y.save();y.filter='blur('+(S/48).toFixed(1)+'px)';for(let i=0;i<3;i++)y.drawImage(b,0,0);y.restore();s.fillStyle='#0b0a12';s.fillRect(0,0,b.width,S);const d=S/65,e=d*.7;for(const [p,q] of [[-d,0],[d,0],[0,-d],[0,d],[-e,-e],[e,-e],[-e,e],[e,e]])y.drawImage(b,p,q)}
+  y.drawImage(a,0,0);ds.forEach((d,i)=>{to.clearRect(d*S,0,S,S);to.drawImage(o,i*S,0,S,S,d*S,0,S,S)})}
+function c5Pick(){let b=null,bs=1e9;for(const [k,w] of C5.want){if(now-w.t>1500||now<w.t){C5.want.delete(k);continue}const has=C5.by.has(w.lk);
+    const s=(w.me?0:has?20:5)+(w.frame<0?0:3)+(w.pose==='carry'?0:1)-Math.min(4,(now-w.t0)/800);if(s<bs){bs=s;b=w}}
+  if(b){C5.want.delete(b.key);return b}
+  // простой: заранее готовим позы своего персонажа
+  for(const [k,q] of V97Q){if(now-q.t>4000){V97Q.delete(k);continue}const lk=c3Key(q.op);for(const f of q.fr||[-1]){const key=lk+'#'+q.pose+'#'+q.nd+'#'+f;if(!C5.sh.has(key))return {key,lk,op:q.op,pose:q.pose,nd:q.nd,frame:f,dir:0,me:true}}}
+  if(S&&M&&C5.sh.size<c5Cap()-20)try{const op=c3Opts({lk:S.lk,eq:S.eq,weapon:curW()}),lk=c3Key(op);for(const pose of op.weapon?['carry','aim']:['carry'])for(const f of [-1,0,1,2,3]){const nd=pose==='aim'?16:8,key=lk+'#'+pose+'#'+nd+'#'+f;if(!C5.sh.has(key))return {key,lk,op,pose,nd,frame:f,dir:0,me:true}}}catch(e){}
+  return null}
+function c5Pump(){if(typeof C3==='undefined'||C3.st!==2||!S)return;
+  if(C5.skip>0){C5.skip--;return}let j=C5.job;
+  if(!j){const w=c5Pick();if(!w||C5.sh.has(w.key)&&C5.sh.get(w.key).n===w.nd)return;if(!c5Room())return;const Z=C3.SZ,cv=document.createElement('canvas');cv.width=Z*w.nd;cv.height=Z;
+    const sh={key:w.key,lk:w.lk,pose:w.pose,nd:w.nd,frame:w.frame,S:Z,cv,x:cv.getContext('2d'),ok:new Array(w.nd).fill(false),n:0,t:now};c5Drop(w.key);C5.sh.set(w.key,sh);if(!C5.by.has(w.lk))C5.by.set(w.lk,[]);C5.by.get(w.lk).push(sh);
+    const ds=[];for(let i=0;i<w.nd;i++)ds.push(i);ds.sort((a,b)=>{const q=d=>{const z=Math.abs(d-w.dir);return Math.min(z,w.nd-z)};return q(a)-q(b)});j=C5.job={key:w.key,w,sh,ds,ch:null}}
+  const t0=performance.now();try{const Z=j.sh.S,R=C3.R;if(!j.ch){j.ch=CH3D.build(j.w.pose,Object.assign({walk:j.w.frame<0?-1:j.w.pose==='reload'||j.w.pose==='creload'||j.w.pose==='tuck'||j.w.pose==='swing'?j.w.frame/4:j.w.frame/4},j.w.op));if(performance.now()-t0>2){C5.skip=performance.now()-t0>9?1:0;return}}
+    const lim=coarse()?4:5,n=Math.max(1,Math.min(4,Math.floor(lim/Math.max(.2,C5.ms)),j.ds.length)),ds=j.ds.splice(0,n);
+    if(R.domElement.width!==Z*8||R.domElement.height!==Z)R.setSize(Z*8,Z,false);R.setClearColor(0,0);R.setScissorTest(false);R.setViewport(0,0,Z*8,Z);R.clear();const ac=R.autoClear;R.autoClear=false;C3.sc.add(j.ch);
+    ds.forEach((d,i)=>{j.ch.rotation.y=Math.PI/2-d/j.w.nd*Math.PI*2;R.setViewport(i*Z,0,Z,Z);R.render(C3.sc,C3.cam)});C3.sc.remove(j.ch);R.autoClear=ac;R.setViewport(0,0,Z*8,Z);
+    c5Ink(R.domElement,ds.length,Z,j.sh.x,ds);for(const d of ds){j.sh.ok[d]=true;j.sh.n++}
+    if(!j.ds.length){c5Free(j.ch);C5.job=null}
+    const el=performance.now()-t0;C5.ms=C5.ms*.7+Math.min(30,el/ds.length)*.3;C5.skip=el>12?3:el>7?1:0}
+  catch(e){console.warn('3D sheet',e);try{C3.sc.remove(j.ch)}catch(q){}C5.job=null;C3.st=-1}}
+// одиночные снимки (окна с персонажем) используют тот же холст — возвращаем ему нужный размер
+{const _r=c3Render;c3Render=function(){const R=C3.R;if(R.domElement.width!==C3.SZ||R.domElement.height!==C3.SZ)R.setSize(C3.SZ,C3.SZ,false);R.setViewport(0,0,C3.SZ,C3.SZ);return _r.apply(this,arguments)}}
+{const _s=c3Setup;c3Setup=function(){_s();try{c5Keep()}catch(e){}}}
+v97Fill=function(){};
+{const _rd=render;render=function(t){let n=0;for(const [k,q] of C5.seen){if(now-q>2000||now<q)C5.seen.delete(k);else n++}C5.crowd=n;const r=_rd(t);c5Pump();return r}}
+function c3Blit(c,q,x,y,w){if(q.im)c.drawImage(q.im,q.sx,0,q.s,q.s,x,y,w,w);else c.drawImage(q,x,y,w,w)}
+// Звук выстрела собирается один раз и хранится готовой записью; чужих выстрелов одновременно — не больше 8.
+const GS={buf:new Map(),live:0,last:new Map(),mk:0};
+{const _g=sfx.gun;
+function gsMake(id){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,rc=SND.ctx;if(!O||!rc)return;GS.buf.set(id,null);const so=sndOut;let off;try{off=new O(1,Math.ceil(rc.sampleRate*1.9),rc.sampleRate);SND.ctx=off;sndOut=()=>{const g=off.createGain();g.gain.value=1;g.connect(off.destination);return g};_g.call(sfx,id)}catch(e){off=null}finally{SND.ctx=rc;sndOut=so}
+  if(!off)return;off.oncomplete=e=>GS.buf.set(id,e.renderedBuffer);try{const p=off.startRendering();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+sfx.gun=function(id,x,y){const c=SND.ctx;if(!c||SND.muted||c.state!=='running')return;const me=x==null,k=id||'-';
+  if(!me){if(Math.hypot(x-P.x,y-P.y)>18||GS.live>=8)return;const l=GS.last.get(k);if(l!=null&&now-l<45&&now>=l)return;GS.last.set(k,now)}
+  const b=GS.buf.get(k==='-'?id:k);if(!b){if(b===undefined)gsMake(id);return _g.call(sfx,id,x,y)}
+  const o=sndOut(x,y,me?.95:.8);if(!o)return;const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=.97+Math.random()*.06;s.connect(o);if(!me)GS.live++;s.onended=()=>{if(!me)GS.live=Math.max(0,GS.live-1);try{s.disconnect();o.disconnect()}catch(e){}};s.start()}}
+// вспышек от выстрелов одновременно — не больше 8
+{const _l=light;light=function(x,y,r,ttl,col){if(col==='muzzle'){let n=0,f=-1;for(let i=0;i<fxLights.length;i++)if(fxLights[i].col==='muzzle'){if(f<0)f=i;n++}if(n>=8)fxLights.splice(f,1)}return _l(x,y,r,ttl,col)}}
 
 // ================= ЗАПУСК =================
 async function boot(data){resize();requestAnimationFrame(frame);initOnline();
