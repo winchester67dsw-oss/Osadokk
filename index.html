@@ -1559,6 +1559,7 @@ function updateWeather(dt){if(now>weather.next){weather.next=now+90000+Math.rand
 
 // ================= РЕНДЕР =================
 const coarse=()=>window.matchMedia('(pointer:coarse)').matches;
+function mobTop(e){try{const k=MOBF[e.type]||e.type,s=MOBG[k];if(s&&s.fr&&MOBW[k])return s.fr[4].h*MOBW[k]+2}catch(x){}return e.type==='queen'?50:42}
 function render(t){
   const W=cv.width,H=cv.height;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0b0a07';ctx.fillRect(0,0,W,H);if(!M)return;
   const ppx=P.x*T,ppy=P.y*T;
@@ -1584,7 +1585,7 @@ function render(t){
   for(const n of npcsHere()){const x=(n.x+.5)*T,y=(n.y+.5)*T;if(x<CX-80||x>CX+VW+80||y<CY-80||y>CY+VH+90)continue;const near=Math.hypot(P.x-n.x-.5,P.y-n.y-.5)<3.5;const lookA=near?Math.atan2(P.y-n.y-.5,P.x-n.x-.5):n.a;
     ents.push({y:n.y+.5,f:()=>n.dog?drawDog(ctx,x,y+2,0,0):drawHuman(ctx,x,y-2,{lk:n.lk,eq:n.eq,view:viewOf(lookA),aim:n.eq.w1?lookA+.9:lookA,weapon:n.eq.w1,moving:!!n.mv,phase:n.ph||0}),lab:()=>label(ctx,x,y-32,n.n,n.dog?'#ebe1cc':'#f2b65c')})}
   if(r.corpses){r.corpses=r.corpses.filter(corpseLive);const nk=nearCorpses(),many=nk.length>1;for(const k of r.corpses){const x=k.x*T,y=k.y*T;if(x<CX-80||x>CX+VW+80||y<CY-80||y>CY+VH+90)continue;const near=k===nk[0];ents.push({y:k.y-.3,f:()=>drawEnemy(ctx,k,x,y-4,t),lab:near?()=>label(ctx,x,y-30,(IS_COARSE?'ДЕЛО':'E')+' — обыскать'+(many?' ('+nk.length+' тел)':''),'#f2b65c'):null})}}
-  for(const e of r.enemies){if(!e.alive)continue;if(typeof dsHide==='function'&&dsHide(e))continue;const x=e.x*T,y=e.y*T;if(x<CX-80||x>CX+VW+80||y<CY-80||y>CY+VH+90)continue;if(seeHid(e,e.x,e.y,0))continue;ents.push({y:e.y,f:()=>drawEnemy(ctx,e,x,y-4,t),lab:EN[e.type].boss&&!e.dying?()=>label(ctx,x,y-(e.type==='queen'?50:42),EN[e.type].n,'#ec7a62'):null})}
+  for(const e of r.enemies){if(!e.alive)continue;if(typeof dsHide==='function'&&dsHide(e))continue;const x=e.x*T,y=e.y*T;if(x<CX-80||x>CX+VW+80||y<CY-80||y>CY+VH+90)continue;if(seeHid(e,e.x,e.y,0))continue;ents.push({y:e.y,f:()=>drawEnemy(ctx,e,x,y-4,t),lab:EN[e.type].boss&&!e.dying?()=>label(ctx,x,y-mobTop(e),EN[e.type].n,'#ec7a62'):null})}
   if(room){for(const p of room.peers()){if(p.sameTab||p.kind!=='viewer')continue;const pr=p.presence||{};if(pr.m!==M.id||typeof pr.x!=='number'||typeof pr.y!=='number')continue;
     let pp=peerPos.get(p.peer);if(!pp){pp={x:pr.x,y:pr.y,ph:0,sh:pr.sh,ft:0};peerPos.set(p.peer,pp)}const ox=pp.x,oy=pp.y;pp.x+=(pr.x-pp.x)*.25;pp.y+=(pr.y-pp.y)*.25;const mvd=Math.hypot(pp.x-ox,pp.y-oy);pp.ph+=mvd*7;
     if(pr.sh!==pp.sh){pp.sh=pr.sh;pp.ft=now;sfx.gun(pr.w,pp.x,pp.y)}
